@@ -5,7 +5,7 @@ import { Building } from "@aircraft/building";
 import { Researcher } from "@aircraft/modules/researcher";
 
 import { Chunk } from "@chunks/chunk";
-import { chunkManager } from "../../main";
+import { chunkManager } from "../../../main";
 
 import { compasses } from "@compass/manager";
 import { researchManager } from "@research/manager";

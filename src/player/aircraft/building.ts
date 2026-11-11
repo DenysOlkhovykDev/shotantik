@@ -21,6 +21,7 @@ import { Resource } from "@resources/resource";
 
 import { getRadialPoint } from "@utils/basic-geometry";
 import { questList } from "@questlist/manager";
+import { shootingManager } from "@shooting/manager";
 
 export interface BuildingConfig {
   storageCenter: {
@@ -156,6 +157,8 @@ export abstract class Building extends Container {
     questList.hideDisplay();
 
     researchManager.hideMenu();
+
+    shootingManager.setIsSelectingTargetMode(false);
 
     if (needResetConstructionSettings) {
       aircraft.resetConstructionSource();

@@ -23,6 +23,7 @@
       "@speed/*": ["./src/ui/speed/*"],
       "@research/*": ["./src/ui/research/*"],
       "@questlist/*": ["./src/ui/questlist/*"],
+      "@shooting/*": ["./src/ui/shooting/*"],
       "@tutorial/*": ["./src/ui/tutorial/*"],
       //World
       "@chunks/*": ["./src/world/chunks/*"], 
