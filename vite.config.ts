@@ -26,6 +26,7 @@ export default defineConfig(({ mode }) => ({
       "@themes": path.resolve(__dirname, "src/ui/themes"),
       "@research": path.resolve(__dirname, "src/ui/research"),
       "@questlist": path.resolve(__dirname, "src/ui/questlist"),
+      "@shooting": path.resolve(__dirname, "src/ui/shooting"),
       "@tutorial": path.resolve(__dirname, "src/ui/tutorial"),
       "@ui-config": path.resolve(__dirname, "src/ui/ui-config"),
       //World

@@ -2,7 +2,7 @@ import { Application, Container, FederatedPointerEvent, Text } from "pixi.js";
 
 import { aircraft } from "@aircraft/aircraft";
 
-import { onGroundObjects } from "@objects/research-points";
+import { onGroundObjects } from "@objects/research-points/research-points";
 import { createTestSituation } from "@test-situations/test-situation";
 import { moveWorld } from "@moving/moving";
 import { ChunkManager } from "@chunks/manager";
@@ -18,6 +18,9 @@ import { researchManager } from "@research/manager";
 import { cameraSettings } from "@camera/manager";
 import { questList } from "@questlist/manager";
 import { logo } from "@logo/logo";
+import { shootingManager } from "@shooting/manager";
+import { targetsManager } from "@objects/targets/manager";
+import { bulletPool } from "@objects/bullets/pool";
 import { gameScreen, getGameScreenCenter } from "@ui-config";
 
 import { getIsGameReady, setIsGameReady } from "@test-infra/game-ready";
@@ -78,6 +81,7 @@ constructionManager.initialize();
 UIcontainer.addChild(constructionManager);
 researchManager.initialize();
 UIcontainer.addChild(researchManager);
+UIcontainer.addChild(shootingManager);
 UIcontainer.addChild(header);
 UIcontainer.addChild(compasses);
 UIcontainer.addChild(tutorials);
@@ -91,6 +95,9 @@ worldLayer.addChild(chunkManager);
 
 createTestSituation(worldLayer);
 aircraft.initializeAircraft(worldLayer);
+
+worldLayer.addChild(targetsManager);
+worldLayer.addChild(bulletPool);
 
 app.stage.addChild(worldLayer);
 app.stage.addChild(UIcontainer);
@@ -112,7 +119,12 @@ app.stage.on(
 app.stage.on("pointerdown", (event) => {
   cameraSettings.onPointerDown(event);
 
-  clickToBuild(event);
+  if (shootingManager.getIsSelectingTargetMode()) {
+    const position = targetsManager.toLocal(event.global);
+    shootingManager.selectTarget(position.x, position.y);
+  } else {
+    clickToBuild(event);
+  }
 });
 
 app.stage.on("pointermove", (event) => {
@@ -172,9 +184,15 @@ app.ticker.add((delta) => {
     const frameTime = now - previousFrameTime;
     previousFrameTime = now;
 
+    shootingManager.getIsSelectingTargetMode();
+
+    const speedModifier =
+      speedButton.getSpeedModifier() *
+      (shootingManager.getIsSelectingTargetMode() ? 0.2 : 1);
+
     const deltaTime = isTest
-      ? 1 * speedButton.getSpeedModifier()
-      : delta.deltaTime * speedButton.getSpeedModifier();
+      ? 1 * speedModifier
+      : delta.deltaTime * speedModifier;
 
     updateAlways();
 
@@ -236,6 +254,8 @@ function updateGame(deltaTime: number) {
 
     onGroundObjects.deleteOldAndCreateNewTarget();
   }
+
+  bulletPool.moveActiveBullets(deltaTime);
 
   compasses.updateCompasses();
 
