@@ -1,35 +1,35 @@
 export interface resourceTheme {
-  label: string;
+  resourceType: string;
   color: string;
 }
 
 export const resourceThemes: resourceTheme[] = [
   {
-    label: "Battery",
+    resourceType: "Battery",
     color: "#a8b1db",
   },
   {
-    label: "Gear",
+    resourceType: "Gear",
     color: "#b7ded3",
   },
   {
-    label: "Gum",
+    resourceType: "Gum",
     color: "#caa5c3",
   },
   {
-    label: "Metal",
+    resourceType: "Metal",
     color: "#dba8a8",
   },
   {
-    label: "Organic",
+    resourceType: "Organic",
     color: "#bad895",
   },
   {
-    label: "Truss",
+    resourceType: "Truss",
     color: "#d6de90",
   },
   {
-    label: "Water",
+    resourceType: "Water",
     color: "#a8d0db",
   },
 ];

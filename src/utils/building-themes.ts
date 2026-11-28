@@ -1,47 +1,47 @@
 export interface buildingTheme {
-  label: string;
+  buildingType: string;
   color: string;
 }
 
 export const buildingThemes: buildingTheme[] = [
   {
-    label: "Collector",
+    buildingType: "Collector",
     color: "#a8d0db",
   },
   {
-    label: "Farm",
+    buildingType: "Farm",
     color: "#bad895",
   },
   {
-    label: "Extractor",
+    buildingType: "Extractor",
     color: "#dba8a8",
   },
   {
-    label: "Assembler",
+    buildingType: "Assembler",
     color: "#d6de90",
   },
   {
-    label: "Mixer",
+    buildingType: "Mixer",
     color: "#caa5c3",
   },
   {
-    label: "Grinder",
+    buildingType: "Grinder",
     color: "#b7ded3",
   },
   {
-    label: "Platform",
+    buildingType: "Platform",
     color: "#b8b09f",
   },
   {
-    label: "Engine",
+    buildingType: "Engine",
     color: "#a8b1db",
   },
   {
-    label: "Road",
+    buildingType: "Road",
     color: "#dbcaa8",
   },
   {
-    label: "Researcher",
+    buildingType: "Researcher",
     color: "#ca9cf3",
   },
 ];

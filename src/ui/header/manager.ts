@@ -3,7 +3,6 @@ import { Container } from "pixi.js";
 import { aircraft } from "@aircraft/aircraft";
 
 import { constructionManager } from "@construction/manager";
-import { Display } from "@header/display";
 import { InfoButton } from "@header/info-button";
 import { InfoBoard } from "@header/info-board";
 import { DeleteButton } from "@header/delete-button";
@@ -11,7 +10,6 @@ import { DeleteButton } from "@header/delete-button";
 import { getHeaderPosition } from "@utils/ui-config";
 
 class Header extends Container {
-  private display: Display;
   private infoButton: InfoButton;
   private deleteButton: DeleteButton;
   private infoBoard: InfoBoard;
@@ -19,7 +17,6 @@ class Header extends Container {
   constructor() {
     super();
 
-    this.display = new Display();
     this.infoBoard = new InfoBoard();
     this.infoButton = new InfoButton(
       () => this.infoBoard.show(),
@@ -27,11 +24,10 @@ class Header extends Container {
     );
     this.deleteButton = new DeleteButton();
 
-    this.infoBoard.position.set(0, 100);
-    this.infoButton.position.set(-50, 40);
-    this.deleteButton.position.set(10, 40);
+    this.infoBoard.position.set(0, 60);
+    this.infoButton.position.set(-50, 0);
+    this.deleteButton.position.set(10, 0);
 
-    this.addChild(this.display);
     this.addChild(this.infoBoard);
     this.addChild(this.infoButton);
     this.addChild(this.deleteButton);
@@ -48,16 +44,13 @@ class Header extends Container {
       const buildingType = aircraft.getSelectedNodeType();
 
       if (buildingType !== undefined) {
-        this.display.show(buildingType);
         this.infoButton.show();
         this.deleteButton.show();
       } else {
-        this.display.hide();
         this.infoButton.hide();
         this.deleteButton.hide();
       }
     } else {
-      this.display.hide();
       this.infoButton.hide();
       this.deleteButton.hide();
     }
