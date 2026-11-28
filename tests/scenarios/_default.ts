@@ -5,6 +5,7 @@ import {
   getPositionOfEngineUpgradeButton,
   getPositionOfResearchingProgressBar,
   getQuestListButtonPosition,
+  getPositionWhereToPlaceCollector,
 } from "@utils/ui-config";
 
 import {
@@ -126,8 +127,8 @@ to build first`,
         needOkButton: false,
         target: {
           type: "coordinates",
-          x: getQuestListButtonPosition().x + 20,
-          y: getQuestListButtonPosition().y + 25,
+          x: getQuestListButtonPosition().x,
+          y: getQuestListButtonPosition().y,
         },
       },
       {
@@ -187,8 +188,8 @@ here`,
         needOkButton: false,
         target: {
           type: "coordinates",
-          x: 275,
-          y: 575,
+          x: getPositionWhereToPlaceCollector().x,
+          y: getPositionWhereToPlaceCollector().y,
         },
       },
       {

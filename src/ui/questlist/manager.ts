@@ -36,6 +36,12 @@ export class QuestListManager extends Container {
 
     this.display = new QuestListDisplay();
 
+    this.display.createDisplay(
+      getQuestListMenuPosition().x,
+      getQuestListMenuPosition().y,
+      new Map([...this.quests].filter(([, quest]) => quest.isActive)),
+    );
+
     this.hideDisplay();
 
     this.addChild(this.display);

@@ -15,7 +15,7 @@ export class QuestListButton extends Container {
     strokeWidth: 6,
     strokeColor: "#000000",
 
-    rows: { y: [12.5, 25, 37.5], xS: 10, xE: 30 },
+    rows: { xS: -10, xE: 10, y: [-12, 0, 12] },
     rowWidth: 4,
 
     indicatorRadius: 7,
@@ -29,8 +29,8 @@ export class QuestListButton extends Container {
 
     this.button
       .roundRect(
-        0,
-        0,
+        -QuestListButton.params.width / 2,
+        -QuestListButton.params.height / 2,
         QuestListButton.params.width,
         QuestListButton.params.height,
         QuestListButton.params.borderRadius,
@@ -59,8 +59,8 @@ export class QuestListButton extends Container {
 
     this.indicator
       .circle(
-        QuestListButton.params.width,
-        0,
+        -QuestListButton.params.width / 2 + QuestListButton.params.width,
+        -QuestListButton.params.height / 2,
         QuestListButton.params.indicatorRadius,
       )
       .fill(QuestListButton.params.indicatorColor);

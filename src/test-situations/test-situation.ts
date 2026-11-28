@@ -36,6 +36,7 @@ import { multipleConstructionOfBuildings } from "@test-scenarios/multiple-constr
 import { multipleConstructionOfDifferentBuildings } from "@test-scenarios/multiple-construction-of-different-buildings";
 import { multipleDelivering } from "@test-scenarios/multiple-delivering";
 import { productionPriorities } from "@test-scenarios/production-priorities";
+import { questlistManagement } from "@test-scenarios/questlist-management";
 import { researchingTechnologies } from "@test-scenarios/researching-technologies";
 import { reuseResources } from "@test-scenarios/reuse-resources";
 import { sceneRender } from "@test-scenarios/scene-render";
@@ -158,6 +159,7 @@ const scenarios: Record<string, Scenario> = {
     multipleConstructionOfDifferentBuildings,
   "multiple-delivering": multipleDelivering,
   "production-priorities": productionPriorities,
+  "questlist-management": questlistManagement,
   "researching-technologies": researchingTechnologies,
   "reuse-resources": reuseResources,
   "scene-render": sceneRender,
