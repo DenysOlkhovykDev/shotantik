@@ -91,3 +91,95 @@ export async function swipeCanvas(
     steps: 10,
   });
 }
+
+export async function zoomCanvas(
+  page: Page,
+  x: number,
+  y: number,
+  scale: number,
+) {
+  const canvas = page.locator("canvas");
+  const box = await canvas.boundingBox();
+
+  if (!box) {
+    throw new Error("Canvas is not visible");
+  }
+
+  const gameWidth = 720;
+  const gameHeight = 1280;
+
+  const scaleX = box.width / gameWidth;
+  const scaleY = box.height / gameHeight;
+
+  const centerX = box.x + x * scaleX;
+  const centerY = box.y + y * scaleY;
+
+  const distance = 50;
+  const startDistance = distance;
+  const endDistance = distance * scale;
+
+  const client = await page.context().newCDPSession(page);
+
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [
+      { x: centerX - startDistance, y: centerY },
+      { x: centerX + startDistance, y: centerY },
+    ],
+  });
+
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [
+      { x: centerX - endDistance, y: centerY },
+      { x: centerX + endDistance, y: centerY },
+    ],
+  });
+
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+
+  await client.detach();
+}
+
+export async function scrollCanvas(
+  page: Page,
+  x: number,
+  y: number,
+  deltaY: number,
+  steps = 10,
+) {
+  const canvas = page.locator("canvas");
+  const box = await canvas.boundingBox();
+
+  if (!box) {
+    throw new Error("Canvas is not visible");
+  }
+
+  const gameWidth = 720;
+  const gameHeight = 1280;
+
+  const scaleX = box.width / gameWidth;
+  const scaleY = box.height / gameHeight;
+
+  await page.mouse.move(box.x + x * scaleX, box.y + y * scaleY);
+
+  for (let i = 0; i < steps; i++) {
+    await page.mouse.wheel(0, deltaY / steps);
+  }
+}
+
+export async function zoomCanvasByWheel(
+  page: Page,
+  x: number,
+  y: number,
+  targetZoom: number,
+  currentZoom = 1,
+  zoomSpeed = 0.001,
+) {
+  const deltaY = -Math.log(targetZoom / currentZoom) / zoomSpeed;
+
+  await scrollCanvas(page, x, y, deltaY, 20);
+}

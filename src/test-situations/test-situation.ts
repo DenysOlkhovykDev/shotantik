@@ -12,6 +12,7 @@ import { createUiElementsByScenario } from "@test-situations/test-ui-elements";
 import { defaultScenario } from "@test-scenarios/_default";
 import { defaultPlusAllBuildings } from "@test-scenarios/_default+all-buildings";
 import { autoConstructionOfBuildings } from "@test-scenarios/auto-construction-of-buildings";
+import { cameraMoving } from "@test-scenarios/camera-moving";
 import { collisionBlueprints } from "@test-scenarios/collision-blueprints";
 import { constructionMenu } from "@test-scenarios/construction-menu";
 import { constructionOfBuildings } from "@test-scenarios/construction-of-buildings";
@@ -134,6 +135,7 @@ const scenarios: Record<string, Scenario> = {
   "default all-buildings": defaultPlusAllBuildings,
   // tests
   "auto-construction-of-buildings": autoConstructionOfBuildings,
+  "camera-moving": cameraMoving,
   "collision-blueprints": collisionBlueprints,
   "construction-menu": constructionMenu,
   "construction-of-buildings": constructionOfBuildings,
