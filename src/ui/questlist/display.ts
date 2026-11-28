@@ -94,12 +94,12 @@ export class QuestListDisplay extends Container {
   private draw(quests: Map<string, Quest>) {
     this.removeChild();
 
-    this.makeDisplayBackground();
+    this.makeDisplayBackground(quests.size === 0);
 
     this.makeDisplayItems(quests);
   }
 
-  private makeDisplayBackground() {
+  private makeDisplayBackground(noQuests: boolean) {
     this.displayBackground.clear();
 
     this.displayBackground
@@ -115,7 +115,7 @@ export class QuestListDisplay extends Container {
     this.addChild(this.displayBackground);
 
     const text = new Text({
-      text: "Quests",
+      text: noQuests ? "No quests" : "Quests",
       style: this.headerTextStyle,
     });
 

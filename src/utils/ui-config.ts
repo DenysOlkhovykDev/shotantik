@@ -44,8 +44,8 @@ export function getQuestListMenuPosition() {
 
 export function getQuestListButtonPosition() {
   return {
-    x: 20,
-    y: gameScreen.height - gameScreen.height / 18,
+    x: 40,
+    y: gameScreen.height - gameScreen.height / 28,
   };
 }
 
@@ -53,6 +53,13 @@ export function getCollectorPositionInConstructionMenu() {
   return {
     x: 228,
     y: 915,
+  };
+}
+
+export function getPositionWhereToPlaceCollector() {
+  return {
+    x: 275,
+    y: 575,
   };
 }
 
