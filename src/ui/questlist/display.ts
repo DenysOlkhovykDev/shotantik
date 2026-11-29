@@ -192,7 +192,7 @@ export class QuestListDisplay extends Container {
     container.addChild(text);
   }
 
-  private createBuildingImage(buildingName: string, container: Container) {
+  private createBuildingImage(buildingType: string, container: Container) {
     const background = new Graphics()
       .roundRect(
         this.columnWidth - QuestListDisplay.params.rowHeight,
@@ -201,11 +201,14 @@ export class QuestListDisplay extends Container {
         QuestListDisplay.params.rowHeight,
         QuestListDisplay.params.borderRadius - QuestListDisplay.params.gap,
       )
-      .fill(buildingThemes.find((item) => item.label === buildingName)?.color);
+      .fill(
+        buildingThemes.find((item) => item.buildingType === buildingType)
+          ?.color,
+      );
 
     container.addChild(background);
 
-    const BuildingClass = buildingMap[buildingName] || Platform;
+    const BuildingClass = buildingMap[buildingType] || Platform;
 
     const building = new BuildingClass(
       this.columnWidth - QuestListDisplay.params.rowHeight / 2,
@@ -220,7 +223,7 @@ export class QuestListDisplay extends Container {
     container.addChild(building);
   }
 
-  private createResourceImage(resourceName: string, container: Container) {
+  private createResourceImage(resourceType: string, container: Container) {
     const background = new Graphics()
       .roundRect(
         this.columnWidth - QuestListDisplay.params.rowHeight,
@@ -229,11 +232,14 @@ export class QuestListDisplay extends Container {
         QuestListDisplay.params.rowHeight,
         QuestListDisplay.params.borderRadius - QuestListDisplay.params.gap,
       )
-      .fill(resourceThemes.find((item) => item.label === resourceName)?.color);
+      .fill(
+        resourceThemes.find((item) => item.resourceType === resourceType)
+          ?.color,
+      );
 
     container.addChild(background);
 
-    const resource = createResource(resourceName);
+    const resource = createResource(resourceType);
 
     resource.scale = 1.5;
     resource.position.set(

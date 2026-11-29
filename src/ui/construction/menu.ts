@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, Graphics } from "pixi.js";
 
 import { buildingMap } from "@aircraft/aircraft";
 import { Platform } from "@aircraft/modules/platform";
@@ -24,7 +24,7 @@ export class ConstructionMenu extends Container {
       "Platform",
       "Engine",
       "Road",
-    ].includes(item.label),
+    ].includes(item.buildingType),
   );
 
   private menuBackground = new Graphics();
@@ -37,9 +37,6 @@ export class ConstructionMenu extends Container {
     borderRadius: 26,
 
     backgroundColor: "#cfcbc8",
-
-    buildingLabelX: 10,
-    buildingLabelY: 10,
   };
 
   private rows!: number;
@@ -119,14 +116,12 @@ export class ConstructionMenu extends Container {
   }
 
   private createMenuItem(item: buildingTheme, container: Container) {
-    this.createMenuItemBackground(item.color, container, item.label);
+    this.createMenuItemBackground(item.color, container, item.buildingType);
 
-    this.createBuildingLabel(item.label, container);
-
-    if (item.label === "Road") {
+    if (item.buildingType === "Road") {
       this.createRoadImage(container);
     } else {
-      this.createBuildingImage(item.label, container);
+      this.createBuildingImage(item.buildingType, container);
     }
   }
 
@@ -154,29 +149,13 @@ export class ConstructionMenu extends Container {
     container.addChild(background);
   }
 
-  private createBuildingLabel(label: string, container: Container) {
-    const text = new Text({
-      text: label,
-      style: {
-        fill: "#000000",
-        fontSize: 15,
-      },
-    });
-
-    text.x = ConstructionMenu.params.buildingLabelX;
-    text.y = ConstructionMenu.params.buildingLabelY;
-
-    text.eventMode = "none";
-    container.addChild(text);
-  }
-
   private createRoadImage(container: Container) {
     const road = Road.crateRoadImage(
-      ConstructionMenu.params.columnWidth,
-      ConstructionMenu.params.rowHeight,
+      ConstructionMenu.params.columnWidth / 1.7,
+      ConstructionMenu.params.rowHeight / 1.8,
     );
 
-    road.scale = 0.5;
+    road.scale = 0.7;
     road.eventMode = "none";
 
     container.addChild(road);
@@ -190,12 +169,12 @@ export class ConstructionMenu extends Container {
     const BuildingClass = buildingMap[buildingName] || Platform;
 
     const building = new BuildingClass(
-      ConstructionMenu.params.columnWidth / 2,
-      ConstructionMenu.params.rowHeight / 2,
+      ConstructionMenu.params.columnWidth / 2.5,
+      ConstructionMenu.params.rowHeight / 2.7,
       true,
     );
 
-    building.scale = 0.5;
+    building.scale = 0.8;
     building.eventMode = "none";
     building.contentContainer.filters = [];
 

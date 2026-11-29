@@ -24,7 +24,7 @@ export class ResearchMenu extends Container {
         "Grinder",
         "Engine",
         "Road",
-      ].includes(item.label),
+      ].includes(item.buildingType),
     )
     .map((item) => ({
       ...item,
@@ -35,13 +35,14 @@ export class ResearchMenu extends Container {
   private researchingProgressBar = new Graphics();
   private menuItemsContainers: Container[] = [];
 
+  private valueTextElements: Text[] = [];
   private levelTextElements: Text[] = [];
   private upgradesInfoDisplay = new Text();
 
   private rows = this.menuItems.length + 2;
 
   private static params = {
-    columnWidth: 300,
+    columnWidth: 350,
     rowHeight: 60,
     gap: 10,
     borderRadius: 26,
@@ -120,35 +121,41 @@ export class ResearchMenu extends Container {
   private createMenuItem(item: ResearchMenuItem, container: Container) {
     this.createInfoBlock(item, container);
 
-    this.createUpgradeButton(container, item);
+    this.createUpgradeButton(item, container);
   }
 
   private createInfoBlock(item: ResearchMenuItem, container: Container) {
     this.createInfoBackground(item.color, container);
 
-    if (item.label === "Road") {
+    if (item.buildingType === "Road") {
       this.createRoadImage(container);
     } else {
-      this.createBuildingImage(item.label, container);
+      this.createBuildingImage(item.buildingType, container);
     }
 
-    this.createInfoText(item.label, item.level, container);
+    if (item.buildingType === "Road" || item.buildingType === "Engine") {
+      this.createIncreaseSpeedSymbol(container);
+    } else {
+      this.createDecreaseTimeSymbol(container);
+    }
+
+    this.createInfoText(item, container);
   }
 
   private createInfoBackground(backgroundColor: string, container: Container) {
-    const labelPartWidth = (ResearchMenu.params.columnWidth / 3) * 2;
+    const valuePartWidth = (ResearchMenu.params.columnWidth / 3) * 2;
     const levelPartX =
-      labelPartWidth -
+      valuePartWidth -
       ResearchMenu.params.borderRadius -
       ResearchMenu.params.gap;
     const levelPartWidth = ResearchMenu.params.columnWidth / 5;
-    const buildingImagePartWidth = ResearchMenu.params.columnWidth / 5;
+    const buildingImagePartWidth = ResearchMenu.params.rowHeight;
 
     const background = new Graphics()
       .roundRect(
         0,
         0,
-        labelPartWidth,
+        valuePartWidth,
         ResearchMenu.params.rowHeight,
         ResearchMenu.params.borderRadius - ResearchMenu.params.gap,
       )
@@ -184,46 +191,6 @@ export class ResearchMenu extends Container {
     container.addChild(background);
   }
 
-  private createInfoText(label: string, level: number, container: Container) {
-    const textStyle = {
-      fill: "#000000",
-      fontSize: 20,
-    };
-
-    const textGap = 5;
-    const labelX = ResearchMenu.params.columnWidth / 5 + textGap;
-    const levelX =
-      (ResearchMenu.params.columnWidth / 3) * 2 -
-      ResearchMenu.params.borderRadius -
-      ResearchMenu.params.gap +
-      textGap;
-    const textY = (ResearchMenu.params.rowHeight / 10) * 3;
-
-    const labelText = new Text({
-      text: label,
-      style: textStyle,
-    });
-
-    labelText.x = labelX;
-    labelText.y = textY;
-
-    labelText.eventMode = "none";
-    container.addChild(labelText);
-
-    const levelText = new Text({
-      text: "Lvl: " + level,
-      style: textStyle,
-    });
-
-    levelText.x = levelX;
-    levelText.y = textY;
-
-    levelText.eventMode = "none";
-
-    this.levelTextElements.push(levelText);
-    container.addChild(levelText);
-  }
-
   private createRoadImage(container: Container) {
     const road = Road.crateRoadImage(
       ResearchMenu.params.rowHeight,
@@ -252,7 +219,91 @@ export class ResearchMenu extends Container {
     container.addChild(building);
   }
 
-  private createUpgradeButton(container: Container, item: ResearchMenuItem) {
+  private createIncreaseSpeedSymbol(container: Container) {
+    const graphic = new Graphics();
+
+    const x = ResearchMenu.params.rowHeight * 1.5;
+    const y = ResearchMenu.params.rowHeight / 2;
+    const size = 12;
+
+    graphic
+      .arc(x, y, size + 5, (2 * Math.PI) / 3, Math.PI / 3)
+      .closePath()
+      .fill("#d5d5d5")
+      .stroke({ width: 3, color: "#000000", join: "round" })
+      .moveTo(x, y)
+      .lineTo(x + size, y - size)
+      .stroke({ width: 4, color: "#000000", join: "round" });
+
+    container.addChild(graphic);
+  }
+
+  private createDecreaseTimeSymbol(container: Container) {
+    const graphic = new Graphics();
+
+    const x = ResearchMenu.params.rowHeight * 1.5;
+    const y = ResearchMenu.params.rowHeight / 2;
+    const size = 6;
+
+    graphic
+      .circle(x, y, size * 3.5)
+      .fill("#000000")
+      .circle(x, y, size * 3)
+      .fill("#d5d5d5")
+      .moveTo(x, y - size * 2)
+      .lineTo(x, y)
+      .lineTo(x + size * 2, y + size * 2)
+      .stroke({ width: 4, color: "#000000" });
+
+    container.addChild(graphic);
+  }
+
+  private createInfoText(item: ResearchMenuItem, container: Container) {
+    const textStyle = {
+      fill: "#000000",
+      fontSize: 20,
+    };
+
+    const textGap = 5;
+    const valueX = ResearchMenu.params.rowHeight * 2 + textGap;
+    const levelX =
+      (ResearchMenu.params.columnWidth / 3) * 2 -
+      ResearchMenu.params.borderRadius -
+      ResearchMenu.params.gap +
+      textGap;
+    const textY = (ResearchMenu.params.rowHeight / 10) * 3;
+
+    const valueText = new Text({
+      text: this.getItemValueChangeInPercent(
+        this.getItemCurrentValue(item.buildingType),
+        this.getItemValueForLevel(item.buildingType, item.level + 1),
+      ),
+      style: textStyle,
+    });
+
+    valueText.x = valueX;
+    valueText.y = textY;
+
+    valueText.eventMode = "none";
+
+    this.valueTextElements.push(valueText);
+    container.addChild(valueText);
+
+    const levelText = new Text({
+      text: "Lvl: " + item.level,
+      style: textStyle,
+    });
+
+    levelText.x = levelX;
+    levelText.y = textY;
+
+    levelText.eventMode = "none";
+
+    this.levelTextElements.push(levelText);
+    container.addChild(levelText);
+  }
+
+  private createUpgradeButton(item: ResearchMenuItem, container: Container) {
     const buttonX = (ResearchMenu.params.columnWidth / 5) * 4;
     const buttonWidth = ResearchMenu.params.columnWidth / 5;
 
@@ -289,37 +340,84 @@ export class ResearchMenu extends Container {
       if (this.useOneUpgradePoint()) {
         item.level++;
 
-        if (item.label === "Road") {
-          const baseSpeed = 1;
-          const maxSpeed = 3;
-
-          Worker.movingSpeed =
-            maxSpeed - (maxSpeed - baseSpeed) / (1 + (item.level - 1) * 0.1);
-        } else if (item.label === "Engine") {
+        if (item.buildingType === "Road") {
+          Worker.movingSpeed = this.getItemValueForLevel(
+            item.buildingType,
+            item.level,
+          );
+        } else if (item.buildingType === "Engine") {
           const EngineClass = buildingMap["Engine"];
 
-          if (EngineClass && "speedModifier" in EngineClass) {
-            const baseSpeed = 1;
-            const maxSpeed = 5;
-
-            EngineClass.speedModifier =
-              maxSpeed - (maxSpeed - baseSpeed) / (1 + (item.level - 1) * 0.1);
-          }
+          EngineClass.speedModifier = this.getItemValueForLevel(
+            item.buildingType,
+            item.level,
+          );
         } else {
-          const BuildingClass = buildingMap[item.label] || Platform;
+          const BuildingClass = buildingMap[item.buildingType] || Platform;
 
           if (
             BuildingClass.craftRecipe !== undefined &&
             BuildingClass.craftRecipe.duration !== undefined
           ) {
-            BuildingClass.craftRecipe.duration -=
-              BuildingClass.craftRecipe.duration / 3;
+            BuildingClass.craftRecipe.duration = this.getItemValueForLevel(
+              item.buildingType,
+              item.level,
+            );
           }
         }
       }
     });
 
     container.addChild(button);
+  }
+
+  private getItemCurrentValue(name: string) {
+    if (name === "Road") {
+      return Worker.movingSpeed;
+    } else if (name === "Engine") {
+      const EngineClass = buildingMap["Engine"];
+
+      if (EngineClass.speedModifier !== undefined) {
+        return EngineClass.speedModifier;
+      }
+    } else {
+      const BuildingClass = buildingMap[name] || Platform;
+
+      if (
+        BuildingClass.craftRecipe !== undefined &&
+        BuildingClass.craftRecipe.duration !== undefined
+      ) {
+        return BuildingClass.craftRecipe.duration;
+      }
+    }
+    return 0;
+  }
+
+  private getItemValueForLevel(name: string, level: number) {
+    const x = level;
+
+    if (name === "Road") {
+      return Math.pow(x - 1, 0.8) / 3 + 1;
+    } else if (name === "Engine") {
+      return Math.pow(x - 1, 0.8) / 3 + 1;
+    } else if (
+      name === "Collector" ||
+      name === "Farm" ||
+      name === "Extractor"
+    ) {
+      return 64 * Math.pow(x - 0.415, -0.415);
+    } else if (name === "Mixer" || name === "Assembler" || name === "Grinder") {
+      return 160 * Math.pow(x - 0.415, -0.415);
+    }
+    return 0;
+  }
+
+  private getItemValueChangeInPercent(current: number, next: number) {
+    const percent = ((next - current) / current) * 100;
+
+    const result = `${percent > 0 ? "+" : ""}${percent.toFixed(1)}%`;
+
+    return result;
   }
 
   private createUpgradesInfoDisplay() {
@@ -376,6 +474,16 @@ export class ResearchMenu extends Container {
   ) {
     for (let i = 0; i < this.levelTextElements.length; i++) {
       this.levelTextElements[i].text = "Lvl: " + this.menuItems[i].level;
+    }
+
+    for (let i = 0; i < this.valueTextElements.length; i++) {
+      this.valueTextElements[i].text = this.getItemValueChangeInPercent(
+        this.getItemCurrentValue(this.menuItems[i].buildingType),
+        this.getItemValueForLevel(
+          this.menuItems[i].buildingType,
+          this.menuItems[i].level + 1,
+        ),
+      );
     }
 
     this.researchingProgressBar.clear();

@@ -51,8 +51,8 @@ export function getQuestListButtonPosition() {
 
 export function getCollectorPositionInConstructionMenu() {
   return {
-    x: 228,
-    y: 915,
+    x: 218,
+    y: 900,
   };
 }
 
@@ -80,7 +80,7 @@ export function getHeaderPosition() {
 export function getHeaderDeleteButtonPosition() {
   return {
     x: getHeaderPosition().x + 10,
-    y: getHeaderPosition().y + 40,
+    y: getHeaderPosition().y,
   };
 }
 

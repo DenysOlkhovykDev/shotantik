@@ -67,7 +67,9 @@ export function checkFirstTargetReached() {
 
   firstTargetReached = true;
 
-  const researcher = buildingThemes.find((item) => item.label === "Researcher");
+  const researcher = buildingThemes.find(
+    (item) => item.buildingType === "Researcher",
+  );
 
   if (researcher) {
     constructionManager.addMenuElement(researcher);

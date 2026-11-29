@@ -58,9 +58,9 @@ export class ConstructionDisplay extends Container {
     }
   }
 
-  private createDisplayBackground(buildingName: string) {
+  private createDisplayBackground(buildingType: string) {
     const backgroundColor = buildingThemes.find(
-      (item) => item.label === buildingName,
+      (item) => item.buildingType === buildingType,
     )?.color;
 
     const hotbar = new Graphics();
