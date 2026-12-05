@@ -112,12 +112,12 @@ export abstract class Building extends Container {
     this.x = this.positionX;
     this.y = this.positionY;
 
-    this.addChild(this.recipeSign);
     this.addChild(this.DEBUGTaskDisplay);
     this.buildingContainer.addChild(this.shadowFilter);
     this.buildingContainer.addChild(this.contentContainer);
     this.buildingContainer.addChild(this.resourceStorage);
     this.addChild(this.buildingContainer);
+    this.addChild(this.recipeSign);
 
     this.geometry.applyGeometryTransform();
   }
