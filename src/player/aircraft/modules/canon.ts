@@ -75,6 +75,6 @@ export class Canon extends Building {
   protected onClick(event: FederatedPointerEvent) {
     super.onClick(event, false);
 
-    shootingManager.setIsSelectingTargetMode(true);
+    shootingManager.showModeButton();
   }
 }

@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js";
 
 export class ConstructionButton extends Container {
   private static plus = {
-    size: 50,
+    size: 34,
 
     strokeWidth: 20,
     strokeColor: "#000000",
@@ -21,13 +21,14 @@ export class ConstructionButton extends Container {
     this.graphic.circle(0, 0, ConstructionButton.plus.size).fill({ alpha: 0 });
 
     this.graphic
-      .moveTo(-ConstructionButton.plus.size / 2 - 2, 0)
-      .lineTo(ConstructionButton.plus.size / 2 + 2, 0)
-      .moveTo(0, -ConstructionButton.plus.size / 2 - 2)
-      .lineTo(0, ConstructionButton.plus.size / 2 + 2)
+      .moveTo(-ConstructionButton.plus.size / 2, 0)
+      .lineTo(ConstructionButton.plus.size / 2, 0)
+      .moveTo(0, -ConstructionButton.plus.size / 2)
+      .lineTo(0, ConstructionButton.plus.size / 2)
       .stroke({
         width: ConstructionButton.plus.strokeWidth,
         color: ConstructionButton.plus.strokeColor,
+        cap: "square",
       });
 
     this.graphic
@@ -38,6 +39,7 @@ export class ConstructionButton extends Container {
       .stroke({
         width: ConstructionButton.plus.baseWidth,
         color: ConstructionButton.plus.baseColor,
+        cap: "square",
       });
 
     this.addChild(this.graphic);

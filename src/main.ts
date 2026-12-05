@@ -119,12 +119,7 @@ app.stage.on(
 app.stage.on("pointerdown", (event) => {
   cameraSettings.onPointerDown(event);
 
-  if (shootingManager.getIsSelectingTargetMode()) {
-    const position = targetsManager.toLocal(event.global);
-    shootingManager.selectTarget(position.x, position.y);
-  } else {
-    clickToBuild(event);
-  }
+  onPointerDown(event);
 });
 
 app.stage.on("pointermove", (event) => {
@@ -149,6 +144,15 @@ app.stage.on("pointerupoutside", (event) => {
   cameraSettings.stopPanning(event.pointerId);
 });
 
+function onPointerDown(event: FederatedPointerEvent) {
+  if (shootingManager.getIsSelectingTarget()) {
+    const position = targetsManager.toLocal(event.global);
+    shootingManager.selectTarget(position.x, position.y);
+  } else {
+    clickToBuild(event);
+  }
+}
+
 function clickToBuild(event: FederatedPointerEvent) {
   const buildingType = constructionManager.getBuildingType();
 
@@ -171,6 +175,8 @@ function clickToBuild(event: FederatedPointerEvent) {
 
     researchManager.hideMenu();
 
+    shootingManager.hideModeButton();
+
     joystick.hide();
   }
 }
@@ -184,17 +190,19 @@ app.ticker.add((delta) => {
     const frameTime = now - previousFrameTime;
     previousFrameTime = now;
 
-    shootingManager.getIsSelectingTargetMode();
-
     const speedModifier =
       speedButton.getSpeedModifier() *
-      (shootingManager.getIsSelectingTargetMode() ? 0.2 : 1);
+      (shootingManager.getIsSelectingTarget() ? 0.2 : 1);
 
     const deltaTime = isTest
       ? 1 * speedModifier
       : delta.deltaTime * speedModifier;
 
     updateAlways();
+
+    if (!pauseButton.isPaused()) {
+      updateGame(deltaTime);
+    }
 
     if (import.meta.env.VITE_IS_DEBUG_UI_UX === "true") {
       DEBUG_INFO.position.set(100, 100);
@@ -209,10 +217,6 @@ CSS canvas: ${rect.width.toFixed(0)}x${rect.height.toFixed(0)}
 Pixi screen: ${app.screen.width}x${app.screen.height}
 CSS→Pixi: ${scaleX.toFixed(2)}x${scaleY.toFixed(2)}
 Viewport: ${innerWidth}x${innerHeight}, DPR: ${devicePixelRatio}`;
-    }
-
-    if (!pauseButton.isPaused()) {
-      updateGame(deltaTime);
     }
   }
 });

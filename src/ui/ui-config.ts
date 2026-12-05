@@ -93,3 +93,10 @@ export function getCameraResetButtonPosition() {
     y: 40,
   };
 }
+
+export function getShootingButtonPosition() {
+  return {
+    x: getGameScreenCenter().x,
+    y: gameScreen.height - gameScreen.height / 15,
+  };
+}
