@@ -1,8 +1,7 @@
 import { Scenario } from "@test-situations/test-situation";
-import {
-  findFirstBlueprint,
-  hasPlacedFirstBlueprint,
-} from "@utils/tutorial-conditions";
+
+import { hasPlacedFirstBlueprint } from "@utils/tutorial-conditions";
+import { findFirstBlueprint } from "@utils/tutorial-positions";
 
 export const showingTutorials: Scenario = {
   aircraft: {

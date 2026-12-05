@@ -156,6 +156,14 @@ export class Tutorial extends Container {
               width: 4,
               color: "#ff0000",
             });
+
+          this.overlay
+            .moveTo(this.pointerX, this.pointerY - 100)
+            .lineTo(this.pointerX, this.pointerY + 100)
+            .stroke({
+              width: 4,
+              color: "#ff0000",
+            });
         }
       }
     } else {

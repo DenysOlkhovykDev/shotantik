@@ -69,4 +69,11 @@ export function createAirCraftByScenario(scenario: AircraftScenario) {
       buildingsMap.get(blueprintRoad.to),
     );
   }
+
+  if (scenario.location !== undefined) {
+    aircraft.x = scenario.location.x;
+    aircraft.y = scenario.location.y;
+
+    aircraft.rotation = scenario.location.rotation;
+  }
 }

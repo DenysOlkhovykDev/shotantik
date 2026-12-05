@@ -1,19 +1,21 @@
 import { Scenario } from "@test-situations/test-situation";
-import {
-  getConstructionButtonPosition,
-  getCollectorPositionInConstructionMenu,
-  getPositionOfEngineUpgradeButton,
-  getPositionOfResearchingProgressBar,
-  getQuestListButtonPosition,
-  getPositionWhereToPlaceCollector,
-} from "@utils/ui-config";
 
 import {
-  closeGameAboutTutorial,
-  closeNotEnoughResourcesTutorial,
+  getConstructionButtonPosition,
+  getPositionOfResearchingProgressBar,
+  getQuestListButtonPosition,
+} from "@utils/ui-config";
+import {
+  getCollectorPositionInConstructionMenu,
+  getPositionOfEngineUpgradeButton,
+  getPositionWhereToPlaceCollector,
   findFirstBlueprint,
   findFirstBuilding,
   findFirstBuildingByName,
+} from "@utils/tutorial-positions";
+import {
+  closeGameAboutTutorial,
+  closeNotEnoughResourcesTutorial,
   hasAtLeastOneBlueprint,
   hasCheckedQuests,
   hasBuilt,
@@ -30,7 +32,7 @@ import {
   hasOpenedQuestListDisplay,
   hasPlacedSecondBlueprint,
   hasSelectedBuildingFromConstructionMenu,
-  isFirstTargetReached,
+  hasFirstTargetReached,
   isShownCraftSignOn,
   hasClosedRecipeSignTutorial,
   closeRecipeSignTutorial,
@@ -139,7 +141,7 @@ the first module`,
         needOkButton: false,
         target: {
           type: "coordinates",
-          x: 160,
+          x: 157,
           y: 1085,
         },
       },
@@ -269,7 +271,7 @@ follow the
 green compass 
 arrow`,
         showCondition: () => hasBuilt("Engine"),
-        hideCondition: () => hasClickedOnEngine(),
+        hideCondition: () => hasClickedOnEngine() || hasFirstTargetReached(),
         needOkButton: false,
         target: {
           type: "finder",
@@ -281,8 +283,8 @@ arrow`,
 new module.
 Build it to unlock
 upgrades`,
-        showCondition: () => isFirstTargetReached(),
-        hideCondition: () => false,
+        showCondition: () => hasFirstTargetReached(),
+        hideCondition: () => hasBuilt("Researcher"),
         needOkButton: true,
         target: { type: "none" },
       },
@@ -398,23 +400,43 @@ your modules`,
         hideCondition: () => hasBuilt("Grinder"),
       },
       {
+        name: "wait for engine",
+        text: "Wait until it is built",
+        building: "Engine",
+        showCondition: () =>
+          hasBuilt("Collector") &&
+          hasBuilt("Farm") &&
+          hasBuilt("Extractor") &&
+          hasBuilt("Grinder") &&
+          hasBuilt("Assembler") &&
+          hasBuilt("Mixer") &&
+          !hasBuilt("Engine"),
+        hideCondition: () => hasBuilt("Engine"),
+      },
+      {
         name: "follow the green arrow",
         text: "Follow the green arrow",
         showCondition: () => hasBuilt("Engine"),
-        hideCondition: () => isFirstTargetReached(),
+        hideCondition: () => hasFirstTargetReached(),
       },
       {
         name: "build researcher",
         text: "Build x1",
         building: "Researcher",
-        showCondition: () => isFirstTargetReached(),
+        showCondition: () => hasFirstTargetReached(),
         hideCondition: () => hasBuilt("Researcher"),
+      },
+      {
+        name: "explore the world",
+        text: "Explore the world",
+        showCondition: () => hasClosedResearchMenu(),
+        hideCondition: () => false,
       },
     ],
 
     compasses: [
       {
-        condition: () => hasBuilt("Engine") && !isFirstTargetReached(),
+        condition: () => hasBuilt("Engine") && !hasFirstTargetReached(),
         x: 1500,
         y: 100,
       },

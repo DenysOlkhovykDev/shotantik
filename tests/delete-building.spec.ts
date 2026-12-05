@@ -7,10 +7,7 @@ import {
   setGameReady,
 } from "@test-infra/test-infra";
 
-import {
-  getGameScreenCenter,
-  getHeaderDeleteButtonPosition,
-} from "@utils/ui-config";
+import { getGameScreenCenter, getHeaderPosition } from "@utils/ui-config";
 
 const testName = "delete-building";
 
@@ -25,11 +22,7 @@ test(testName, async ({ page }) => {
     getGameScreenCenter().y,
   );
 
-  await clickCanvas(
-    page,
-    getHeaderDeleteButtonPosition().x,
-    getHeaderDeleteButtonPosition().y,
-  );
+  await clickCanvas(page, getHeaderPosition().x + 10, getHeaderPosition().y);
 
   const screenshot = await page.locator("canvas").screenshot();
 
