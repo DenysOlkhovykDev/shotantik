@@ -49,20 +49,6 @@ export function getQuestListButtonPosition() {
   };
 }
 
-export function getCollectorPositionInConstructionMenu() {
-  return {
-    x: 218,
-    y: 900,
-  };
-}
-
-export function getPositionWhereToPlaceCollector() {
-  return {
-    x: 275,
-    y: 575,
-  };
-}
-
 export function getJoyStickPosition() {
   return {
     x: getGameScreenCenter().x,
@@ -77,13 +63,6 @@ export function getHeaderPosition() {
   };
 }
 
-export function getHeaderDeleteButtonPosition() {
-  return {
-    x: getHeaderPosition().x + 10,
-    y: getHeaderPosition().y,
-  };
-}
-
 export function getPauseButtonPosition() {
   return {
     x: 20,
@@ -95,13 +74,6 @@ export function getSpeedButtonPosition() {
   return {
     x: 70,
     y: 20,
-  };
-}
-
-export function getPositionOfEngineUpgradeButton() {
-  return {
-    x: 480,
-    y: 995,
   };
 }
 

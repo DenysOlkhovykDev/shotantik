@@ -10,7 +10,9 @@ import { createTestWorld } from "@test-situations/test-world";
 import { createUiElementsByScenario } from "@test-situations/test-ui-elements";
 
 import { defaultScenario } from "@test-scenarios/_default";
-import { defaultPlusAllBuildings } from "@test-scenarios/_default+all-buildings";
+import { defaultPlusStageTwo } from "@test-scenarios/_default+stage-2";
+import { defaultPlusStageThree } from "@test-scenarios/_default+stage-3";
+
 import { autoConstructionOfBuildings } from "@test-scenarios/auto-construction-of-buildings";
 import { cameraMoving } from "@test-scenarios/camera-moving";
 import { collisionBlueprints } from "@test-scenarios/collision-blueprints";
@@ -87,6 +89,12 @@ export interface AircraftScenario {
     from: string;
     to: string;
   }[];
+
+  location?: {
+    x: number;
+    y: number;
+    rotation: number;
+  };
 }
 
 export interface UiElementsScenario {
@@ -132,7 +140,8 @@ export interface Scenario {
 
 const scenarios: Record<string, Scenario> = {
   default: defaultScenario,
-  "default all-buildings": defaultPlusAllBuildings,
+  "default stage-2": defaultPlusStageTwo,
+  "default stage-3": defaultPlusStageThree,
   // tests
   "auto-construction-of-buildings": autoConstructionOfBuildings,
   "camera-moving": cameraMoving,

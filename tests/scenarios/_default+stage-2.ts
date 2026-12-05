@@ -2,7 +2,7 @@ import { Scenario } from "@test-situations/test-situation";
 
 import { defaultScenario } from "@test-scenarios/_default";
 
-export const defaultPlusAllBuildings: Scenario = {
+export const defaultPlusStageTwo: Scenario = {
   aircraft: {
     buildings: [
       ...defaultScenario.aircraft.buildings,
@@ -26,9 +26,7 @@ export const defaultPlusAllBuildings: Scenario = {
   },
   uiElements: {
     tutorials: [...(defaultScenario.uiElements?.tutorials ?? [])],
-
     quests: [...(defaultScenario.uiElements?.quests ?? [])],
-
     compasses: [...(defaultScenario.uiElements?.compasses ?? [])],
   },
 

@@ -56,7 +56,7 @@ export function hasClickedOnEngine() {
 
 let firstTargetReached = false;
 
-export function isFirstTargetReached() {
+export function hasFirstTargetReached() {
   return firstTargetReached;
 }
 
@@ -90,59 +90,6 @@ export function hasClickedOnResearcher() {
 
 export function hasClosedResearchMenu() {
   return hasClickedOnUpgradeEngineButton() && !researchManager.isMenuVisible();
-}
-
-export function findFirstBlueprint() {
-  if (aircraft.blueprints.length > 0) {
-    const blueprint = aircraft.blueprints[0];
-    return {
-      x: blueprint.x,
-      y: blueprint.y,
-    };
-  } else {
-    return {
-      x: 0,
-      y: 0,
-    };
-  }
-}
-
-export function findFirstBuilding() {
-  if (aircraft.buildings.length > 0) {
-    const building = aircraft.buildings[0];
-    return {
-      x: building.x,
-      y: building.y,
-    };
-  } else {
-    return {
-      x: 0,
-      y: 0,
-    };
-  }
-}
-
-export function findFirstBuildingByName(name: string) {
-  if (aircraft.buildings.length > 0) {
-    const buildings = aircraft.buildings.filter((b) => b.buildingType === name);
-
-    if (buildings.length > 0) {
-      return {
-        x: buildings[0].x,
-        y: buildings[0].y,
-      };
-    } else {
-      return {
-        x: 0,
-        y: 0,
-      };
-    }
-  } else {
-    return {
-      x: 0,
-      y: 0,
-    };
-  }
 }
 
 let hasClosedGameAboutTutorialFlag = false;

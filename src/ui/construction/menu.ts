@@ -155,7 +155,7 @@ export class ConstructionMenu extends Container {
       ConstructionMenu.params.rowHeight / 1.8,
     );
 
-    road.scale = 0.7;
+    road.scale = 0.6;
     road.eventMode = "none";
 
     container.addChild(road);
@@ -170,11 +170,11 @@ export class ConstructionMenu extends Container {
 
     const building = new BuildingClass(
       ConstructionMenu.params.columnWidth / 2.5,
-      ConstructionMenu.params.rowHeight / 2.7,
+      ConstructionMenu.params.rowHeight / 2.5,
       true,
     );
 
-    building.scale = 0.8;
+    building.scale = 0.75;
     building.eventMode = "none";
     building.contentContainer.filters = [];
 
