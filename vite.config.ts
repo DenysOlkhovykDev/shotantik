@@ -21,8 +21,9 @@ export default defineConfig(({ mode }) => ({
       "@joystick": path.resolve(__dirname, "src/ui/joystick"),
       "@pause": path.resolve(__dirname, "src/ui/pause"),
       "@speed": path.resolve(__dirname, "src/ui/speed"),
-      "@research": path.resolve(__dirname, "src/ui/research"),
       "@questlist": path.resolve(__dirname, "src/ui/questlist"),
+      "@research": path.resolve(__dirname, "src/ui/research"),
+      "@shooting": path.resolve(__dirname, "src/ui/shooting"),
       "@tutorial": path.resolve(__dirname, "src/ui/tutorial"),
       //World
       "@chunks": path.resolve(__dirname, "src/world/chunks"),

@@ -1,6 +1,6 @@
 import { Container } from "pixi.js";
 
-import { onGroundObjects } from "@objects/research-points";
+import { onGroundObjects } from "@objects/research-points/research-points";
 
 import { WorldObjects } from "@test-situations/test-situation";
 

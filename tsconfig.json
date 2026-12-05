@@ -21,8 +21,9 @@
       "@joystick/*": ["./src/ui/joystick/*"],
       "@pause/*": ["./src/ui/pause/*"],
       "@speed/*": ["./src/ui/speed/*"],
-      "@research/*": ["./src/ui/research/*"],
       "@questlist/*": ["./src/ui/questlist/*"],
+      "@research/*": ["./src/ui/research/*"],
+      "@shooting/*": ["./src/ui/shooting/*"],
       "@tutorial/*": ["./src/ui/tutorial/*"],
       //World
       "@chunks/*": ["./src/world/chunks/*"], 

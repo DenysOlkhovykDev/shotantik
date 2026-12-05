@@ -33,11 +33,7 @@ export class BlueprintRoad {
 
     this.drawDashedLine(from, to);
 
-    this.graphic.eventMode = "static";
-
-    this.graphic.on("pointerdown", (e) => {
-      e.stopPropagation();
-    });
+    this.graphic.eventMode = "none";
   }
 
   private drawDashedLine(from: Building, to: Building, dash = 8, gap = 14) {
