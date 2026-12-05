@@ -166,6 +166,7 @@ export abstract class Building extends Container {
     researchManager.hideMenu();
 
     shootingManager.hideModeButton();
+    shootingManager.hideUpgradeMenu();
 
     if (needResetConstructionSettings) {
       aircraft.resetConstructionSource();

@@ -29,7 +29,6 @@ export const sceneRender: Scenario = {
 
       { from: "p7", id: "p8", type: "Platform", x: 0, y: 300 },
       { from: "p8", id: "grinder", type: "Grinder", x: -100, y: 300 },
-      { from: "p8", id: "canon", type: "Canon", x: 200, y: 300 },
 
       { from: "p8", id: "p9", type: "Platform", x: 0, y: 400 },
       { from: "p9", id: "portal", type: "Portal", x: 100, y: 400 },

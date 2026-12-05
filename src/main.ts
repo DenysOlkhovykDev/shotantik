@@ -176,6 +176,7 @@ function clickToBuild(event: FederatedPointerEvent) {
     researchManager.hideMenu();
 
     shootingManager.hideModeButton();
+    shootingManager.hideUpgradeMenu();
 
     joystick.hide();
   }

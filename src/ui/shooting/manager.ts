@@ -8,17 +8,22 @@ import { ModeButton } from "./mode-button";
 import { CancelButton } from "./cancel-button";
 
 import { getShootingButtonPosition } from "@ui-config";
+import { UpgradeMenu } from "./menu";
 
 class ShootingManager extends Container {
   private modeButton: ModeButton;
   private cancelButton: CancelButton;
+  private upgradeMenu: UpgradeMenu;
 
   private isSelectingTarget = false;
 
   constructor() {
     super();
 
-    this.modeButton = new ModeButton(this.setIsSelectingTarget.bind(this));
+    this.modeButton = new ModeButton(
+      this.setIsSelectingTarget.bind(this),
+      this.showUpgradeMenu.bind(this),
+    );
 
     this.modeButton.position.set(
       getShootingButtonPosition().x,
@@ -39,6 +44,18 @@ class ShootingManager extends Container {
     this.hideCancelButton();
 
     this.addChild(this.cancelButton);
+
+    this.upgradeMenu = new UpgradeMenu();
+
+    this.upgradeMenu.position.set(
+      getShootingButtonPosition().x,
+      getShootingButtonPosition().y,
+      // !
+    );
+
+    this.hideUpgradeMenu();
+
+    this.addChild(this.upgradeMenu);
   }
 
   public setIsSelectingTarget(value: boolean) {
@@ -100,6 +117,20 @@ class ShootingManager extends Container {
 
   public isCancelButtonVisible() {
     return this.cancelButton.isVisible();
+  }
+
+  public showUpgradeMenu() {
+    this.upgradeMenu.show();
+
+    this.hideModeButton();
+  }
+
+  public hideUpgradeMenu() {
+    this.upgradeMenu.hide();
+  }
+
+  public isUpgradeMenuVisible() {
+    return this.upgradeMenu.isVisible();
   }
 }
 

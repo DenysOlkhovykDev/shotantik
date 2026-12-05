@@ -1,26 +1,45 @@
 import { Container, Graphics } from "pixi.js";
 
 export class Target extends Container {
+  private static params = {
+    x: 0,
+    y: 0,
+
+    radiuses: [30, 20, 8],
+    strokeWidth: 4,
+    strokeColor: "#ff0000",
+    outLine: 35,
+    inLine: 15,
+  };
+
   constructor() {
     super();
 
-    const button = new Graphics();
+    const target = new Graphics();
 
-    button.circle(0, 0, 40).stroke({ width: 4, color: "#ff0000" });
-    button.circle(0, 0, 30).stroke({ width: 4, color: "#ff0000" });
-    button.circle(0, 0, 10).stroke({ width: 4, color: "#ff0000" });
+    for (let i = 0; i < Target.params.radiuses.length; i++) {
+      target
+        .circle(Target.params.x, Target.params.y, Target.params.radiuses[i])
+        .stroke({
+          width: Target.params.strokeWidth,
+          color: Target.params.strokeColor,
+        });
+    }
 
-    button
-      .moveTo(0, -50)
-      .lineTo(0, -20)
-      .moveTo(0, 50)
-      .lineTo(0, 20)
-      .moveTo(-50, 0)
-      .lineTo(-20, 0)
-      .moveTo(50, 0)
-      .lineTo(20, 0)
-      .stroke({ width: 4, color: "#ff0000" });
+    target
+      .moveTo(Target.params.x, Target.params.y - Target.params.outLine)
+      .lineTo(Target.params.x, Target.params.y - Target.params.inLine)
+      .moveTo(Target.params.x, Target.params.y + Target.params.outLine)
+      .lineTo(Target.params.x, Target.params.y + Target.params.inLine)
+      .moveTo(Target.params.x - Target.params.outLine, Target.params.y)
+      .lineTo(Target.params.x - Target.params.inLine, Target.params.y)
+      .moveTo(Target.params.x + Target.params.outLine, Target.params.y)
+      .lineTo(Target.params.x + Target.params.inLine, Target.params.y)
+      .stroke({
+        width: Target.params.strokeWidth,
+        color: Target.params.strokeColor,
+      });
 
-    this.addChild(button);
+    this.addChild(target);
   }
 }

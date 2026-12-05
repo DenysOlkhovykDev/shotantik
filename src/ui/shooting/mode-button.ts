@@ -1,5 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 
+import { makeGear } from "@utils/basic-graphic";
+
 export class ModeButton extends Container {
   private shootingPart = new Graphics();
   private upgradePart = new Graphics();
@@ -12,6 +14,12 @@ export class ModeButton extends Container {
     backgroundStrokeWidth: 6,
     backgroundStrokeColor: "#000000",
     backgroundColor: "#e9afaf",
+
+    targetRadiuses: [30, 20, 8],
+    targetStrokeWidth: 4,
+    targetStrokeColor: "#ff0000",
+    outLine: 35,
+    inLine: 15,
   };
 
   private static upgrade = {
@@ -22,9 +30,21 @@ export class ModeButton extends Container {
     backgroundStrokeWidth: 6,
     backgroundStrokeColor: "#000000",
     backgroundColor: "#b0e9af",
+
+    amountOfTeeth: 8,
+    innerRadius: 20,
+    outerRadius: 30,
+
+    baseColor: "#0fbe0d",
+    strokewidth: 0,
+    centerRadius: 10,
+    centerColor: "#b0e9af",
   };
 
-  constructor(private setIsSelectingTargetMode: (value: boolean) => void) {
+  constructor(
+    private setIsSelectingTargetMode: (value: boolean) => void,
+    private showUpgradeMenu: () => void,
+  ) {
     super();
 
     this.createShootingPart();
@@ -51,26 +71,32 @@ export class ModeButton extends Container {
       })
       .fill(ModeButton.shoot.backgroundColor);
 
-    this.shootingPart
-      .circle(ModeButton.shoot.x, 0, 30)
-      .stroke({ width: 4, color: "#ff0000" });
-    this.shootingPart
-      .circle(ModeButton.shoot.x, 0, 20)
-      .stroke({ width: 4, color: "#ff0000" });
-    this.shootingPart
-      .circle(ModeButton.shoot.x, 0, 6)
-      .stroke({ width: 4, color: "#ff0000" });
+    for (let i = 0; i < ModeButton.shoot.targetRadiuses.length; i++) {
+      this.shootingPart
+        .circle(
+          ModeButton.shoot.x,
+          ModeButton.shoot.y,
+          ModeButton.shoot.targetRadiuses[i],
+        )
+        .stroke({
+          width: ModeButton.shoot.targetStrokeWidth,
+          color: ModeButton.shoot.targetStrokeColor,
+        });
+    }
 
     this.shootingPart
-      .moveTo(ModeButton.shoot.x, -40)
-      .lineTo(ModeButton.shoot.x, -10)
-      .moveTo(ModeButton.shoot.x, 40)
-      .lineTo(ModeButton.shoot.x, 10)
-      .moveTo(ModeButton.shoot.x - 40, 0)
-      .lineTo(ModeButton.shoot.x - 10, 0)
-      .moveTo(ModeButton.shoot.x + 40, 0)
-      .lineTo(ModeButton.shoot.x + 10, 0)
-      .stroke({ width: 4, color: "#ff0000" });
+      .moveTo(ModeButton.shoot.x, ModeButton.shoot.y - ModeButton.shoot.outLine)
+      .lineTo(ModeButton.shoot.x, ModeButton.shoot.y - ModeButton.shoot.inLine)
+      .moveTo(ModeButton.shoot.x, ModeButton.shoot.y + ModeButton.shoot.outLine)
+      .lineTo(ModeButton.shoot.x, ModeButton.shoot.y + ModeButton.shoot.inLine)
+      .moveTo(ModeButton.shoot.x - ModeButton.shoot.outLine, ModeButton.shoot.y)
+      .lineTo(ModeButton.shoot.x - ModeButton.shoot.inLine, ModeButton.shoot.y)
+      .moveTo(ModeButton.shoot.x + ModeButton.shoot.outLine, ModeButton.shoot.y)
+      .lineTo(ModeButton.shoot.x + ModeButton.shoot.inLine, ModeButton.shoot.y)
+      .stroke({
+        width: ModeButton.shoot.targetStrokeWidth,
+        color: ModeButton.shoot.targetStrokeColor,
+      });
 
     this.shootingPart.eventMode = "static";
 
@@ -101,7 +127,33 @@ export class ModeButton extends Container {
       })
       .fill(ModeButton.upgrade.backgroundColor);
 
+    this.upgradePart.eventMode = "static";
+
+    this.upgradePart.on("pointerdown", (e) => {
+      this.showUpgradeMenu();
+      e.stopPropagation();
+    });
+
     this.addChild(this.upgradePart);
+
+    const gear = new Graphics();
+
+    makeGear(
+      gear,
+      ModeButton.upgrade.amountOfTeeth,
+      ModeButton.upgrade.innerRadius,
+      ModeButton.upgrade.outerRadius,
+      ModeButton.upgrade.baseColor,
+      ModeButton.upgrade.strokewidth,
+      ModeButton.upgrade.centerRadius,
+      ModeButton.upgrade.centerColor,
+    );
+
+    gear.position.set(ModeButton.upgrade.x, ModeButton.upgrade.y);
+
+    gear.eventMode = "none";
+
+    this.addChild(gear);
   }
 
   public show() {

@@ -8,6 +8,8 @@ import {
   makeBasicCircle,
 } from "@utils/basic-graphic";
 
+export type CanonType = "common" | "huge" | "electric" | "fire" | "mine";
+
 export class Canon extends Building {
   static readonly buildingConfig: BuildingConfig = {
     storageCenter: { x: 0, y: 0 },
@@ -33,6 +35,8 @@ export class Canon extends Building {
     baseColor: "#8d8b85",
     centerColor: "#ddd9d2",
   };
+
+  private canonType: CanonType = "common";
 
   constructor(x: number, y: number, isDecorative = false) {
     super(x, y, "Canon", isDecorative);
