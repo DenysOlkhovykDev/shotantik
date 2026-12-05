@@ -67,11 +67,7 @@ export class Road {
         });
     }
 
-    this.graphic.eventMode = "static";
-
-    this.graphic.on("pointerdown", (e) => {
-      e.stopPropagation();
-    });
+    this.graphic.eventMode = "none";
   }
 
   static crateRoadImage(x: number, y: number) {

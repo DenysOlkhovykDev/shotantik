@@ -1,4 +1,5 @@
 import { FederatedPointerEvent, Container, Texture, Graphics } from "pixi.js";
+
 import { aircraft } from "@aircraft/aircraft";
 import {
   Recipe,
@@ -13,15 +14,16 @@ import { shadowFilter } from "@aircraft/building-parts/shadow-filter";
 
 import { Road } from "@roads/road";
 import { Task } from "@tasks/task";
+import { Resource } from "@resources/resource";
+
 import { constructionManager } from "@construction/manager";
 import { joystick } from "@joystick/joystick";
 import { researchManager } from "@research/manager";
 import { cameraSettings } from "@camera/manager";
-import { Resource } from "@resources/resource";
-
-import { getRadialPoint } from "@utils/basic-geometry";
 import { questList } from "@questlist/manager";
 import { shootingManager } from "@shooting/manager";
+
+import { getRadialPoint } from "@utils/basic-geometry";
 
 export interface BuildingConfig {
   storageCenter: {
@@ -131,12 +133,15 @@ export abstract class Building extends Container {
     this.eventMode = "static";
     this.on("pointerdown", (event: FederatedPointerEvent) => {
       cameraSettings.onPointerDown(event);
+
       event.stopPropagation();
     });
     this.on("pointertap", (event: FederatedPointerEvent) => {
       if (cameraSettings.isPointerGesture()) return;
 
-      this.onClick(event);
+      if (!shootingManager.getIsSelectingTarget()) {
+        this.onClick(event);
+      }
     });
   }
 
@@ -158,7 +163,7 @@ export abstract class Building extends Container {
 
     researchManager.hideMenu();
 
-    shootingManager.setIsSelectingTargetMode(false);
+    shootingManager.hideModeButton();
 
     if (needResetConstructionSettings) {
       aircraft.resetConstructionSource();

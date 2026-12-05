@@ -13,19 +13,16 @@ import {
 } from "@utils/ui-config";
 
 export class ConstructionManager extends Container {
-  private button: ConstructionButton | undefined = undefined;
+  private button: ConstructionButton;
   private menu: ConstructionMenu | undefined = undefined;
-  private display: ConstructionDisplay | undefined = undefined;
+  private display: ConstructionDisplay;
 
   private buildingType: string | undefined = undefined;
 
-  public initialize() {
+  constructor() {
+    super();
+
     this.button = new ConstructionButton();
-    this.menu = new ConstructionMenu(
-      this.setBuildingType,
-      getConstructionMenuPosition().x,
-      getConstructionMenuPosition().y,
-    );
     this.display = new ConstructionDisplay();
 
     this.button.eventMode = "static";
@@ -42,6 +39,21 @@ export class ConstructionManager extends Container {
 
     this.addChild(this.button);
 
+    this.display.position.set(
+      getConstructionDisplayPosition().x,
+      getConstructionDisplayPosition().y,
+    );
+
+    this.addChild(this.display);
+  }
+
+  public initialize() {
+    this.menu = new ConstructionMenu(
+      this.setBuildingType,
+      getConstructionMenuPosition().x,
+      getConstructionMenuPosition().y,
+    );
+
     this.menu.eventMode = "static";
 
     this.menu.on("pointerdown", (e) => {
@@ -53,13 +65,6 @@ export class ConstructionManager extends Container {
     this.hideMenu();
 
     this.addChild(this.menu);
-
-    this.display.position.set(
-      getConstructionDisplayPosition().x,
-      getConstructionDisplayPosition().y,
-    );
-
-    this.addChild(this.display);
   }
 
   public showMenu() {
@@ -95,30 +100,21 @@ export class ConstructionManager extends Container {
   }
 
   public showButton() {
-    if (this.button) {
-      this.button.show();
-    }
+    this.button.show();
   }
 
   public hideButton() {
-    if (this.button) {
-      this.button.hide();
-    }
+    this.button.hide();
   }
 
   public updateDisplay() {
     const buildingType = this.getBuildingType();
 
-    if (this.display) {
-      this.display.update(buildingType);
-    }
+    this.display.update(buildingType);
   }
 
   public isButtonVisible() {
-    if (this.button) {
-      return this.button.isVisible();
-    }
-    return false;
+    return this.button.isVisible();
   }
 
   public setBuildingType = (type: string | undefined) => {

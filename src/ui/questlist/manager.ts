@@ -13,11 +13,13 @@ import {
 
 export class QuestListManager extends Container {
   private display: QuestListDisplay | undefined = undefined;
-  private button: QuestListButton | undefined = undefined;
+  private button: QuestListButton;
 
   public quests = new Map<string, Quest>();
 
-  initialize() {
+  constructor() {
+    super();
+
     this.button = new QuestListButton();
 
     this.button.eventMode = "static";
@@ -33,7 +35,9 @@ export class QuestListManager extends Container {
     );
 
     this.addChild(this.button);
+  }
 
+  initialize() {
     this.display = new QuestListDisplay();
 
     this.display.createDisplay(
@@ -58,9 +62,7 @@ export class QuestListManager extends Container {
     if (this.display) {
       this.display.show();
     }
-    if (this.button) {
-      this.button.hideIndicator();
-    }
+    this.button.hideIndicator();
   }
 
   public hideDisplay() {
@@ -77,10 +79,7 @@ export class QuestListManager extends Container {
   }
 
   public isButtonIndicatorVisible() {
-    if (this.button) {
-      return this.button.isIndicatorVisible();
-    }
-    return false;
+    return this.button.isIndicatorVisible();
   }
 
   public getCurrentQuestsAmount() {
@@ -108,7 +107,7 @@ export class QuestListManager extends Container {
         new Map([...this.quests].filter(([, quest]) => quest.isActive)),
       );
 
-      if (this.button && !this.isDisplayVisible()) {
+      if (!this.isDisplayVisible()) {
         this.button.showIndicator();
       }
     }
