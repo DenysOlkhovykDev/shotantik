@@ -1,6 +1,6 @@
 import { Container, Graphics, FederatedPointerEvent } from "pixi.js";
 
-import { getJoyStickPosition } from "@utils/ui-config";
+import { getJoyStickPosition } from "@ui-config";
 
 class Joystick extends Container {
   private base: Graphics;

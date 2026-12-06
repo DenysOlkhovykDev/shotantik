@@ -7,12 +7,9 @@ import {
   setGameReady,
   skipFrames,
 } from "@test-infra/test-infra";
+import { getMixerPositionInConstructionMenu } from "@test-infra/test-positions";
 
-import {
-  getConstructionButtonPosition,
-  getGameScreenCenter,
-  getCollectorPositionInConstructionMenu,
-} from "@utils/ui-config";
+import { getConstructionButtonPosition, getGameScreenCenter } from "@ui-config";
 
 const testName = "construction-menu";
 
@@ -49,8 +46,8 @@ test(testName, async ({ page }) => {
 
   await clickCanvas(
     page,
-    getCollectorPositionInConstructionMenu().x,
-    getCollectorPositionInConstructionMenu().y,
+    getMixerPositionInConstructionMenu().x,
+    getMixerPositionInConstructionMenu().y,
   );
 
   await skipFrames(page, 2);
@@ -91,8 +88,8 @@ test(testName, async ({ page }) => {
 
   await clickCanvas(
     page,
-    getCollectorPositionInConstructionMenu().x,
-    getCollectorPositionInConstructionMenu().y,
+    getMixerPositionInConstructionMenu().x,
+    getMixerPositionInConstructionMenu().y,
   );
 
   await clickCanvas(
@@ -122,8 +119,8 @@ test(testName, async ({ page }) => {
 
   await clickCanvas(
     page,
-    getCollectorPositionInConstructionMenu().x,
-    getCollectorPositionInConstructionMenu().y,
+    getMixerPositionInConstructionMenu().x,
+    getMixerPositionInConstructionMenu().y,
   );
 
   await clickCanvas(

@@ -6,7 +6,7 @@ import { constructionManager } from "@construction/manager";
 import { joystick } from "@joystick/joystick";
 import { researchManager } from "@research/manager";
 
-import { buildingThemes } from "@utils/building-themes";
+import { buildingThemes } from "@themes/building-themes";
 import { questList } from "@questlist/manager";
 
 export function hasAtLeastOneBlueprint() {

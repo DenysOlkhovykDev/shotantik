@@ -5,12 +5,12 @@ import { ConstructionMenu } from "@construction/menu";
 import { ConstructionDisplay } from "@construction/display";
 import { header } from "@header/manager";
 
-import { buildingTheme } from "@utils/building-themes";
+import { buildingTheme } from "@themes/building-themes";
 import {
   getConstructionDisplayPosition,
   getConstructionButtonPosition,
   getConstructionMenuPosition,
-} from "@utils/ui-config";
+} from "@ui-config";
 
 export class ConstructionManager extends Container {
   private button: ConstructionButton | undefined = undefined;

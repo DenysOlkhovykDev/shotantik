@@ -10,7 +10,7 @@ import {
 
 import { Road } from "@roads/road";
 
-import { buildingThemes, buildingTheme } from "@utils/building-themes";
+import { buildingThemes, buildingTheme } from "@themes/building-themes";
 
 export class ConstructionMenu extends Container {
   public menuItems: buildingTheme[] = buildingThemes.filter((item) =>

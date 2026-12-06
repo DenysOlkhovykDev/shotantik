@@ -7,7 +7,7 @@ import {
   skipFrames,
 } from "@test-infra/test-infra";
 
-import { getGameScreenCenter } from "@utils/ui-config";
+import { getGameScreenCenter } from "@ui-config";
 
 const testName = "researching-technologies";
 

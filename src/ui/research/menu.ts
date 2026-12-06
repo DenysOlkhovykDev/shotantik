@@ -6,7 +6,7 @@ import { Platform } from "@aircraft/modules/platform";
 import { Road } from "@roads/road";
 import { Worker } from "@workers/worker";
 
-import { buildingThemes, buildingTheme } from "@utils/building-themes";
+import { buildingThemes, buildingTheme } from "@themes/building-themes";
 
 interface ResearchMenuItem extends buildingTheme {
   level: number;

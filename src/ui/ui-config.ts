@@ -1,4 +1,7 @@
-import { gameScreen } from "@utils/game-config";
+export const gameScreen = {
+  width: 720,
+  height: 1280,
+};
 
 export function getGameScreenCenter() {
   return {

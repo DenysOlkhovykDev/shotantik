@@ -9,7 +9,7 @@ import { QuestListButton } from "@questlist/button";
 import {
   getQuestListButtonPosition,
   getQuestListMenuPosition,
-} from "@utils/ui-config";
+} from "@ui-config";
 
 export class QuestListManager extends Container {
   private display: QuestListDisplay | undefined = undefined;

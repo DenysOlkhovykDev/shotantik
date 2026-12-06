@@ -8,7 +8,7 @@ import {
   skipFrames,
 } from "@test-infra/test-infra";
 
-import { getQuestListButtonPosition } from "@utils/ui-config";
+import { getQuestListButtonPosition } from "@ui-config";
 
 const testName = "questlist-management";
 

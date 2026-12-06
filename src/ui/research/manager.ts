@@ -2,7 +2,7 @@ import { Container } from "pixi.js";
 
 import { ResearchMenu } from "@research/menu";
 
-import { getResearchMenuPosition } from "@utils/ui-config";
+import { getResearchMenuPosition } from "@ui-config";
 
 export class ResearchManager extends Container {
   private menu: ResearchMenu | undefined = undefined;

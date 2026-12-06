@@ -3,7 +3,7 @@ import { Container, Graphics } from "pixi.js";
 import { getGlobalWorldCoordinates } from "../../main";
 
 import { getDistance } from "@utils/basic-geometry";
-import { getGameScreenCenter } from "@utils/ui-config";
+import { getGameScreenCenter } from "@ui-config";
 
 export class Compass extends Container {
   static arrow = {

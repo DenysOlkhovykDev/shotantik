@@ -7,7 +7,7 @@ import {
   setGameReady,
 } from "@test-infra/test-infra";
 
-import { getGameScreenCenter, getHeaderPosition } from "@utils/ui-config";
+import { getGameScreenCenter, getHeaderPosition } from "@ui-config";
 
 const testName = "delete-blueprint";
 

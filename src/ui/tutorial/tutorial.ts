@@ -2,8 +2,7 @@ import { Container, Graphics, Text, TextStyle } from "pixi.js";
 
 import { joystick } from "@joystick/joystick";
 
-import { getGameScreenCenter } from "@utils/ui-config";
-import { gameScreen } from "@utils/game-config";
+import { gameScreen, getGameScreenCenter } from "@ui-config";
 
 export type TargetType =
   | {

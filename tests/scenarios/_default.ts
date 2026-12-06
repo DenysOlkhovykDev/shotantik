@@ -4,7 +4,7 @@ import {
   getConstructionButtonPosition,
   getPositionOfResearchingProgressBar,
   getQuestListButtonPosition,
-} from "@utils/ui-config";
+} from "@ui-config";
 import {
   getCollectorPositionInConstructionMenu,
   getPositionOfEngineUpgradeButton,

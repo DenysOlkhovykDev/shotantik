@@ -7,7 +7,7 @@ import { Road } from "@roads/road";
 
 import { constructionManager } from "@construction/manager";
 
-import { buildingThemes } from "@utils/building-themes";
+import { buildingThemes } from "@themes/building-themes";
 
 export class ConstructionDisplay extends Container {
   private static display = {

@@ -2,7 +2,7 @@ import { Container, FederatedPointerEvent } from "pixi.js";
 
 import { resetButton } from "@camera/reset-button";
 
-import { getCameraResetButtonPosition } from "@utils/ui-config";
+import { getCameraResetButtonPosition } from "@ui-config";
 
 class CameraSettings extends Container {
   private zoom = 1;

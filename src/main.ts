@@ -16,17 +16,17 @@ import { tutorials } from "@tutorial/manager";
 import { header } from "@header/manager";
 import { researchManager } from "@research/manager";
 import { cameraSettings } from "@camera/manager";
+import { questList } from "@questlist/manager";
+import { logo } from "@logo/logo";
+import { gameScreen, getGameScreenCenter } from "@ui-config";
 
-import { getGameScreenCenter } from "@utils/ui-config";
-import { gameScreen, getIsGameReady, setIsGameReady } from "@utils/game-config";
+import { getIsGameReady, setIsGameReady } from "@test-infra/game-ready";
 import {
   isCurrentTargetReached,
   checkFirstTargetReached,
 } from "@utils/tutorial-conditions";
-import { setTestRandom } from "@utils/initializers";
-import { logo } from "@utils/logo";
+import { setTestRandom } from "@utils/random";
 import { rotatePointByCenter } from "@utils/basic-geometry";
-import { questList } from "@questlist/manager";
 
 export const app = new Application();
 
