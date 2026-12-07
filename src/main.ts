@@ -16,17 +16,17 @@ import { tutorials } from "@tutorial/manager";
 import { header } from "@header/manager";
 import { researchManager } from "@research/manager";
 import { cameraSettings } from "@camera/manager";
+import { questList } from "@questlist/manager";
+import { logo } from "@logo/logo";
+import { gameScreen, getGameScreenCenter } from "@ui-config";
 
-import { getGameScreenCenter } from "@utils/ui-config";
-import { gameScreen, getIsGameReady, setIsGameReady } from "@utils/game-config";
+import { getIsGameReady, setIsGameReady } from "@test-infra/game-ready";
 import {
   isCurrentTargetReached,
   checkFirstTargetReached,
 } from "@utils/tutorial-conditions";
-import { setTestRandom } from "@utils/initializers";
-import { logo } from "@utils/logo";
+import { setTestRandom } from "@utils/random";
 import { rotatePointByCenter } from "@utils/basic-geometry";
-import { questList } from "@questlist/manager";
 
 export const app = new Application();
 
@@ -214,8 +214,6 @@ function updateGame(deltaTime: number) {
     cameraSettings.getZoom(),
   );
 
-  const shipPosition = getWorldCoordinates();
-
   const { x: cameraX, y: cameraY } = rotatePointByCenter(
     cameraSettings.offsetX,
     cameraSettings.offsetY,
@@ -224,7 +222,7 @@ function updateGame(deltaTime: number) {
     aircraft.rotation,
   );
 
-  chunkManager.update(shipPosition.x + cameraX, shipPosition.y + cameraY);
+  chunkManager.update(aircraft.x + cameraX, aircraft.y + cameraY);
   onGroundObjects.checkCollision();
 
   aircraft.workers.moveWorkers(deltaTime);
@@ -241,19 +239,7 @@ function updateGame(deltaTime: number) {
 
   compasses.updateCompasses();
 
-  tutorials.updateTutorials();
-
-  questList.updateQuests();
-
   researchManager.updateResearchProgress(deltaTime);
-}
-
-export function getWorldCoordinates() {
-  return { x: aircraft.x, y: aircraft.y };
-}
-
-export function getWorldRotation() {
-  return -aircraft.rotation;
 }
 
 export function getGlobalWorldCoordinates(x: number, y: number) {

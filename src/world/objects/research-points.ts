@@ -1,5 +1,7 @@
 import { Container } from "pixi.js";
 
+import { eventManager } from "@events/manager";
+
 import { aircraft } from "@aircraft/aircraft";
 import { Building } from "@aircraft/building";
 import { Researcher } from "@aircraft/modules/researcher";
@@ -56,6 +58,7 @@ class OnGroundObjects extends Container {
           );
 
           if (this.objectsOnGround[i].isCollide) {
+            eventManager.researchPointCollide();
             break;
           }
         }

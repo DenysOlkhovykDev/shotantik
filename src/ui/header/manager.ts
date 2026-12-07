@@ -7,7 +7,7 @@ import { InfoButton } from "@header/info-button";
 import { InfoBoard } from "@header/info-board";
 import { DeleteButton } from "@header/delete-button";
 
-import { getHeaderPosition } from "@utils/ui-config";
+import { getHeaderPosition } from "@ui-config";
 
 class Header extends Container {
   private infoButton: InfoButton;

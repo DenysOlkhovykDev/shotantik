@@ -8,7 +8,7 @@ import {
   initGame,
 } from "@test-infra/test-infra";
 
-import { getPauseButtonPosition } from "@utils/ui-config";
+import { getPauseButtonPosition } from "@ui-config";
 
 const testName = "interface-pause";
 

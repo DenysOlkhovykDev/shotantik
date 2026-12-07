@@ -1,7 +1,8 @@
 import { Container, Graphics } from "pixi.js";
 
+import { getGameScreenCenter } from "@ui-config";
+
 import { getMiddlePoint, getRadialPoint } from "@utils/basic-geometry";
-import { getGameScreenCenter } from "@utils/ui-config";
 
 class Logo extends Container {
   constructor() {

@@ -6,6 +6,7 @@
     "strict": true,
     "types": ["node"],
     "paths": {
+      "@events/*": ["./src/events/*"],
       //Player
       "@aircraft/*": ["./src/player/aircraft/*"],
       "@tasks/*": ["./src/player/tasks/*"],
@@ -19,11 +20,14 @@
       "@construction/*": ["./src/ui/construction/*"],
       "@header/*": ["./src/ui/header/*"],
       "@joystick/*": ["./src/ui/joystick/*"],
+      "@logo/*": ["./src/ui/logo/*"],
       "@pause/*": ["./src/ui/pause/*"],
       "@speed/*": ["./src/ui/speed/*"],
+      "@themes/*": ["./src/ui/themes/*"],
       "@research/*": ["./src/ui/research/*"],
       "@questlist/*": ["./src/ui/questlist/*"],
       "@tutorial/*": ["./src/ui/tutorial/*"],
+      "@ui-config": ["./src/ui/ui-config"],
       //World
       "@chunks/*": ["./src/world/chunks/*"], 
       "@objects/*": ["./src/world/objects/*"],

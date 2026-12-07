@@ -1,6 +1,8 @@
 import { Container, Graphics, FederatedPointerEvent } from "pixi.js";
 
-import { getJoyStickPosition } from "@utils/ui-config";
+import { eventManager } from "@events/manager";
+
+import { getJoyStickPosition } from "@ui-config";
 
 class Joystick extends Container {
   private base: Graphics;
@@ -117,6 +119,7 @@ class Joystick extends Container {
 
   show() {
     this.visible = true;
+    eventManager.showJoyStick();
   }
 
   hide() {

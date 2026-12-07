@@ -8,6 +8,7 @@ import {
   generateTextureFromOrigin,
   makeBasicCircle,
 } from "@utils/basic-graphic";
+import { eventManager } from "@events/manager";
 
 export class Platform extends Building {
   static readonly buildingConfig: BuildingConfig = {
@@ -101,5 +102,7 @@ export class Platform extends Building {
     }
 
     aircraft.setConstructionSource(this);
+
+    eventManager.platformClicked();
   }
 }

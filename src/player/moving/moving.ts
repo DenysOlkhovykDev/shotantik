@@ -6,7 +6,7 @@ import { Engine } from "@aircraft/modules/engine";
 
 import { chunkManager } from "../../main";
 
-import { getGameScreenCenter } from "@utils/ui-config";
+import { getGameScreenCenter } from "@ui-config";
 import { rotatePointByCenter } from "@utils/basic-geometry";
 
 const isTest = import.meta.env.MODE === "test";

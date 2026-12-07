@@ -1,4 +1,5 @@
 import { Graphics, Text } from "pixi.js";
+
 import { Building, BuildingConfig } from "@aircraft/building";
 import { BuildingClass, aircraft } from "@aircraft/aircraft";
 import { RecipeIngredient } from "@aircraft/building-parts/recipe-sign";

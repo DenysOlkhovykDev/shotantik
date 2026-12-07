@@ -1,12 +1,14 @@
 import { Container, Graphics, Text } from "pixi.js";
 
+import { eventManager } from "@events/manager";
+
 import { buildingMap } from "@aircraft/aircraft";
 import { Platform } from "@aircraft/modules/platform";
 
 import { Road } from "@roads/road";
 import { Worker } from "@workers/worker";
 
-import { buildingThemes, buildingTheme } from "@utils/building-themes";
+import { buildingThemes, buildingTheme } from "@themes/building-themes";
 
 interface ResearchMenuItem extends buildingTheme {
   level: number;
@@ -366,6 +368,8 @@ export class ResearchMenu extends Container {
           }
         }
       }
+
+      eventManager.spendResearchPoint();
     });
 
     container.addChild(button);

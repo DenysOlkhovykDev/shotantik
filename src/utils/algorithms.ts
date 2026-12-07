@@ -2,7 +2,6 @@ import { Building } from "@aircraft/building";
 
 import { aircraft } from "@aircraft/aircraft";
 
-// IDK how it works
 export function dijkstra(start: Building) {
   const distances = new Map<Building, number>();
   const previous = new Map<Building, Building>();

@@ -186,10 +186,11 @@ export function createTestSituation(worldLayer: Container) {
     throw new Error("Scenario not found: " + scenarioName);
   }
 
-  createAirCraftByScenario(scenario.aircraft);
   if (scenario.uiElements) {
     createUiElementsByScenario(scenario.uiElements);
   }
+
+  createAirCraftByScenario(scenario.aircraft);
   createTestWorld(worldLayer, scenario.worldObjects);
 
   aircraft.hideCraftSigns();

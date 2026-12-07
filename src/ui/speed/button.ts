@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js";
 
-import { getSpeedButtonPosition } from "@utils/ui-config";
+import { getSpeedButtonPosition } from "@ui-config";
 
 class SpeedButton extends Container {
   private symbol = new Graphics();

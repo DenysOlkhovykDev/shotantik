@@ -6,6 +6,7 @@ export default defineConfig(({ mode }) => ({
 
   resolve: {
     alias: {
+      "@events": path.resolve(__dirname, "src/events"),
       //Player
       "@aircraft": path.resolve(__dirname, "src/player/aircraft"),
       "@tasks": path.resolve(__dirname, "src/player/tasks"),
@@ -19,11 +20,14 @@ export default defineConfig(({ mode }) => ({
       "@construction": path.resolve(__dirname, "src/ui/construction"),
       "@header": path.resolve(__dirname, "src/ui/header"),
       "@joystick": path.resolve(__dirname, "src/ui/joystick"),
+      "@logo": path.resolve(__dirname, "src/ui/logo"),
       "@pause": path.resolve(__dirname, "src/ui/pause"),
       "@speed": path.resolve(__dirname, "src/ui/speed"),
+      "@themes": path.resolve(__dirname, "src/ui/themes"),
       "@research": path.resolve(__dirname, "src/ui/research"),
       "@questlist": path.resolve(__dirname, "src/ui/questlist"),
       "@tutorial": path.resolve(__dirname, "src/ui/tutorial"),
+      "@ui-config": path.resolve(__dirname, "src/ui/ui-config"),
       //World
       "@chunks": path.resolve(__dirname, "src/world/chunks"),
       "@objects": path.resolve(__dirname, "src/world/objects"),

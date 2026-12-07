@@ -9,8 +9,8 @@ import {
 import { buildingMap } from "@aircraft/aircraft";
 import { Platform } from "@aircraft/modules/platform";
 
-import { buildingThemes } from "@utils/building-themes";
-import { resourceThemes } from "@utils/resource-themes";
+import { buildingThemes } from "@themes/building-themes";
+import { resourceThemes } from "@themes/resource-themes";
 import { createResource } from "@resources/create-resources";
 
 export interface Quest {
@@ -92,7 +92,7 @@ export class QuestListDisplay extends Container {
   }
 
   private draw(quests: Map<string, Quest>) {
-    this.removeChild();
+    this.removeChildren();
 
     this.makeDisplayBackground(quests.size === 0);
 

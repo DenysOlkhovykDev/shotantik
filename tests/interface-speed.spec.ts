@@ -7,7 +7,7 @@ import {
   initGame,
 } from "@test-infra/test-infra";
 
-import { getSpeedButtonPosition } from "@utils/ui-config";
+import { getSpeedButtonPosition } from "@ui-config";
 
 const testName = "interface-speed";
 
