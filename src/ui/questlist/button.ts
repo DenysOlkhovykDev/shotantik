@@ -28,6 +28,10 @@ export class QuestListButton extends Container {
     this.button = new Graphics();
 
     this.button
+      .circle(0, 0, QuestListButton.params.width + 10)
+      .fill({ alpha: 0 });
+
+    this.button
       .roundRect(
         -QuestListButton.params.width / 2,
         -QuestListButton.params.height / 2,

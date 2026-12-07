@@ -1,5 +1,7 @@
 import { Container, Graphics, Texture } from "pixi.js";
 
+import { eventManager } from "@events/manager";
+
 import { Building, BuildingConfig } from "@aircraft/building";
 import { Recipe, RecipeIngredient } from "@aircraft/building-parts/recipe-sign";
 import { Platform } from "@aircraft/modules/platform";
@@ -144,6 +146,8 @@ class Aircraft extends Container {
 
     onGroundObjects.checkCollision();
 
+    eventManager.buildingBuilded();
+
     return building;
   }
 
@@ -202,6 +206,8 @@ class Aircraft extends Container {
       blueprint.unsubscribe = unsubscribe;
       blueprint.blueprintToBuilding();
     }
+
+    eventManager.blueprintBuilded();
 
     return blueprint;
   }

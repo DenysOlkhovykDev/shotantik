@@ -1,5 +1,7 @@
 import { Container } from "pixi.js";
 
+import { eventManager } from "@events/manager";
+
 import { constructionManager } from "@construction/manager";
 import { researchManager } from "@research/manager";
 import { joystick } from "@joystick/joystick";
@@ -13,11 +15,13 @@ import {
 
 export class QuestListManager extends Container {
   private display: QuestListDisplay | undefined = undefined;
-  private button: QuestListButton | undefined = undefined;
+  private button: QuestListButton;
 
   public quests = new Map<string, Quest>();
 
-  initialize() {
+  constructor() {
+    super();
+
     this.button = new QuestListButton();
 
     this.button.eventMode = "static";
@@ -33,7 +37,9 @@ export class QuestListManager extends Container {
     );
 
     this.addChild(this.button);
+  }
 
+  initialize() {
     this.display = new QuestListDisplay();
 
     this.display.createDisplay(
@@ -55,17 +61,27 @@ export class QuestListManager extends Container {
 
     joystick.hide();
 
+    const needEvent = !this.isDisplayVisible();
+
     if (this.display) {
       this.display.show();
     }
-    if (this.button) {
-      this.button.hideIndicator();
+    this.button.hideIndicator();
+
+    if (needEvent) {
+      eventManager.questListOpened();
     }
   }
 
   public hideDisplay() {
+    const needEvent = this.isDisplayVisible();
+
     if (this.display) {
       this.display.hide();
+    }
+
+    if (needEvent) {
+      eventManager.questListClosed();
     }
   }
 
@@ -77,10 +93,7 @@ export class QuestListManager extends Container {
   }
 
   public isButtonIndicatorVisible() {
-    if (this.button) {
-      return this.button.isIndicatorVisible();
-    }
-    return false;
+    return this.button.isIndicatorVisible();
   }
 
   public getCurrentQuestsAmount() {
@@ -108,7 +121,7 @@ export class QuestListManager extends Container {
         new Map([...this.quests].filter(([, quest]) => quest.isActive)),
       );
 
-      if (this.button && !this.isDisplayVisible()) {
+      if (!this.isDisplayVisible()) {
         this.button.showIndicator();
       }
     }

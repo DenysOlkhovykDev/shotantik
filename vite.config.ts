@@ -6,6 +6,7 @@ export default defineConfig(({ mode }) => ({
 
   resolve: {
     alias: {
+      "@events": path.resolve(__dirname, "src/events"),
       //Player
       "@aircraft": path.resolve(__dirname, "src/player/aircraft"),
       "@tasks": path.resolve(__dirname, "src/player/tasks"),

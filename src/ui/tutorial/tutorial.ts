@@ -1,4 +1,12 @@
-import { Container, Graphics, Text, TextStyle } from "pixi.js";
+import {
+  Container,
+  Graphics,
+  Text,
+  TextStyle,
+  FederatedPointerEvent,
+} from "pixi.js";
+
+import { eventManager } from "@events/manager";
 
 import { joystick } from "@joystick/joystick";
 
@@ -325,17 +333,23 @@ export class Tutorial extends Container {
 
       this.okButton.eventMode = "static";
       this.okText.eventMode = "none";
-      this.okButton.on("pointerdown", (event) => {
-        this.isActive = false;
-        if (this.afterClose !== undefined) {
-          this.afterClose();
-        }
-        event.stopPropagation();
-      });
+
+      this.okButton.off("pointerdown", this.onOkButtonPointerDown);
+      this.okButton.on("pointerdown", this.onOkButtonPointerDown);
 
       this.messageContainer.addChild(this.okButton, this.okText);
     }
   }
+
+  private readonly onOkButtonPointerDown = (event: FederatedPointerEvent) => {
+    this.isActive = false;
+    if (this.afterClose !== undefined) {
+      this.afterClose();
+    }
+    eventManager.clickOnOkButton();
+
+    event.stopPropagation();
+  };
 
   public updateTutorial() {
     if (this.target.type === "finder" && this.isActive) {
@@ -350,6 +364,7 @@ export class Tutorial extends Container {
     if ((!this.showCondition() && this.visible) || this.hideCondition()) {
       if (this.afterClose !== undefined) {
         this.afterClose();
+        eventManager.afterClose();
       }
       this.isActive = false;
     }

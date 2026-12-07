@@ -1,4 +1,7 @@
 import { FederatedPointerEvent, Container, Texture, Graphics } from "pixi.js";
+
+import { eventManager } from "@events/manager";
+
 import { aircraft } from "@aircraft/aircraft";
 import {
   Recipe,
@@ -167,6 +170,8 @@ export abstract class Building extends Container {
     aircraft.selectBuilding(this);
     this.shadowFilter.createSelectShadow(this.contentContainer);
     this.showRecipeState();
+
+    eventManager.buildingClicked();
   }
 
   // Geometry

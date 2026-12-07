@@ -214,8 +214,6 @@ function updateGame(deltaTime: number) {
     cameraSettings.getZoom(),
   );
 
-  const shipPosition = getWorldCoordinates();
-
   const { x: cameraX, y: cameraY } = rotatePointByCenter(
     cameraSettings.offsetX,
     cameraSettings.offsetY,
@@ -224,7 +222,7 @@ function updateGame(deltaTime: number) {
     aircraft.rotation,
   );
 
-  chunkManager.update(shipPosition.x + cameraX, shipPosition.y + cameraY);
+  chunkManager.update(aircraft.x + cameraX, aircraft.y + cameraY);
   onGroundObjects.checkCollision();
 
   aircraft.workers.moveWorkers(deltaTime);
@@ -241,19 +239,7 @@ function updateGame(deltaTime: number) {
 
   compasses.updateCompasses();
 
-  tutorials.updateTutorials();
-
-  questList.updateQuests();
-
   researchManager.updateResearchProgress(deltaTime);
-}
-
-export function getWorldCoordinates() {
-  return { x: aircraft.x, y: aircraft.y };
-}
-
-export function getWorldRotation() {
-  return -aircraft.rotation;
 }
 
 export function getGlobalWorldCoordinates(x: number, y: number) {

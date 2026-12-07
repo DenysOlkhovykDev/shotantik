@@ -36,6 +36,7 @@ import {
   isShownCraftSignOn,
   hasClosedRecipeSignTutorial,
   closeRecipeSignTutorial,
+  isCurrentTargetReached,
 } from "@utils/tutorial-conditions";
 
 export const defaultScenario: Scenario = {
@@ -98,9 +99,7 @@ what it need`,
         hideCondition: () => false,
         needOkButton: true,
         target: { type: "finder", findTarget: () => findFirstBlueprint() },
-        afterClose: () => {
-          closeRecipeSignTutorial();
-        },
+        afterClose: () => closeRecipeSignTutorial(),
       },
       {
         text: `We don't have 
@@ -115,9 +114,7 @@ resources`,
         hideCondition: () => false,
         needOkButton: true,
         target: { type: "none" },
-        afterClose: () => {
-          closeNotEnoughResourcesTutorial();
-        },
+        afterClose: () => closeNotEnoughResourcesTutorial(),
       },
       {
         text: `Open the quest 
@@ -232,7 +229,8 @@ resources`,
           hasBuilt("Farm") &&
           hasBuilt("Extractor") &&
           !hasBuilt("Engine"),
-        hideCondition: () => false,
+        hideCondition: () =>
+          hasBuilt("Grinder") || hasBuilt("Assembler") || hasBuilt("Mixer"),
         needOkButton: true,
         target: { type: "none" },
       },
@@ -270,7 +268,7 @@ module, then
 follow the 
 green compass 
 arrow`,
-        showCondition: () => hasBuilt("Engine"),
+        showCondition: () => !hasBuilt("Researcher") && hasBuilt("Engine"),
         hideCondition: () => hasClickedOnEngine() || hasFirstTargetReached(),
         needOkButton: false,
         target: {
@@ -283,7 +281,7 @@ arrow`,
 new module.
 Build it to unlock
 upgrades`,
-        showCondition: () => hasFirstTargetReached(),
+        showCondition: () => isCurrentTargetReached(),
         hideCondition: () => hasBuilt("Researcher"),
         needOkButton: true,
         target: { type: "none" },

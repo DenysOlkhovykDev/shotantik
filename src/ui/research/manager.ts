@@ -1,5 +1,7 @@
 import { Container } from "pixi.js";
 
+import { eventManager } from "@events/manager";
+
 import { ResearchMenu } from "@research/menu";
 
 import { getResearchMenuPosition } from "@ui-config";
@@ -59,11 +61,13 @@ export class ResearchManager extends Container {
     }
 
     if (this.isMenuVisible()) {
-      this.showMenu();
+      this.updateMenu();
     }
   }
 
   public showMenu() {
+    const needEvent = !this.isMenuVisible();
+
     if (this.menu) {
       this.menu.show(
         this.researchProgress.goal,
@@ -72,11 +76,21 @@ export class ResearchManager extends Container {
         this.researchProgress.unusedPoints,
       );
     }
+
+    if (needEvent) {
+      eventManager.showResearchMenu();
+    }
   }
 
   public hideMenu() {
+    const needEvent = this.isMenuVisible();
+
     if (this.menu) {
       this.menu.hide();
+    }
+
+    if (needEvent) {
+      eventManager.hideResearchMenu();
     }
   }
 
@@ -85,6 +99,17 @@ export class ResearchManager extends Container {
       return this.menu.visible;
     }
     return false;
+  }
+
+  private updateMenu() {
+    if (this.menu) {
+      this.menu.show(
+        this.researchProgress.goal,
+        this.researchProgress.current,
+        this.researchProgress.usedPoints,
+        this.researchProgress.unusedPoints,
+      );
+    }
   }
 }
 

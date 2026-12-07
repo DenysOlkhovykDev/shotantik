@@ -92,7 +92,7 @@ export class QuestListDisplay extends Container {
   }
 
   private draw(quests: Map<string, Quest>) {
-    this.removeChild();
+    this.removeChildren();
 
     this.makeDisplayBackground(quests.size === 0);
 

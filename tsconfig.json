@@ -6,6 +6,7 @@
     "strict": true,
     "types": ["node"],
     "paths": {
+      "@events/*": ["./src/events/*"],
       //Player
       "@aircraft/*": ["./src/player/aircraft/*"],
       "@tasks/*": ["./src/player/tasks/*"],
