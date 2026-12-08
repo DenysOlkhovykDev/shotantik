@@ -19,12 +19,15 @@ export class ConstructionDisplay extends Container {
   };
 
   private static cancelButton = {
-    x: -100,
-    width: 40,
-    height: 40,
+    x: 60,
+    y: -40,
+    width: 20,
+    height: 20,
 
-    strokeWidth: 8,
+    strokeWidth: 5,
     strokeColor: "#ff0000",
+
+    backgroundColor: "#eba1a1",
   };
 
   constructor() {
@@ -78,35 +81,41 @@ export class ConstructionDisplay extends Container {
     const cancelButton = new Graphics();
 
     cancelButton
-      .rect(
-        ConstructionDisplay.cancelButton.x -
-          ConstructionDisplay.cancelButton.width / 2,
-        -ConstructionDisplay.cancelButton.height / 2,
+      .circle(
+        ConstructionDisplay.cancelButton.x,
+        ConstructionDisplay.cancelButton.y,
         ConstructionDisplay.cancelButton.width,
-        ConstructionDisplay.cancelButton.height,
       )
-      .fill({ alpha: 0 });
+      .fill(ConstructionDisplay.cancelButton.backgroundColor)
+      .stroke({
+        width: ConstructionDisplay.cancelButton.strokeWidth,
+        color: ConstructionDisplay.cancelButton.strokeColor,
+      });
 
     cancelButton
       .moveTo(
         ConstructionDisplay.cancelButton.x -
           ConstructionDisplay.cancelButton.width / 2,
-        -ConstructionDisplay.cancelButton.height / 2,
+        ConstructionDisplay.cancelButton.y -
+          ConstructionDisplay.cancelButton.height / 2,
       )
       .lineTo(
         ConstructionDisplay.cancelButton.x +
           ConstructionDisplay.cancelButton.width / 2,
-        ConstructionDisplay.cancelButton.height / 2,
+        ConstructionDisplay.cancelButton.y +
+          ConstructionDisplay.cancelButton.height / 2,
       )
       .moveTo(
         ConstructionDisplay.cancelButton.x -
           ConstructionDisplay.cancelButton.width / 2,
-        ConstructionDisplay.cancelButton.height / 2,
+        ConstructionDisplay.cancelButton.y +
+          ConstructionDisplay.cancelButton.height / 2,
       )
       .lineTo(
         ConstructionDisplay.cancelButton.x +
           ConstructionDisplay.cancelButton.width / 2,
-        -ConstructionDisplay.cancelButton.height / 2,
+        ConstructionDisplay.cancelButton.y -
+          ConstructionDisplay.cancelButton.height / 2,
       )
       .stroke({
         width: ConstructionDisplay.cancelButton.strokeWidth,
