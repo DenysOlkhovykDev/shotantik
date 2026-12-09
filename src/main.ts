@@ -20,7 +20,7 @@ import { questList } from "@questlist/manager";
 import { logo } from "@logo/logo";
 import { shootingManager } from "@shooting/manager";
 import { targetsManager } from "@objects/targets/manager";
-import { bulletPool } from "@objects/bullets/pool";
+import { projectilePool } from "@objects/projectiles/pool";
 import { gameScreen, getGameScreenCenter } from "@ui-config";
 
 import { getIsGameReady, setIsGameReady } from "@test-infra/game-ready";
@@ -97,7 +97,7 @@ createTestSituation(worldLayer);
 aircraft.initializeAircraft(worldLayer);
 
 worldLayer.addChild(targetsManager);
-worldLayer.addChild(bulletPool);
+worldLayer.addChild(projectilePool);
 
 app.stage.addChild(worldLayer);
 app.stage.addChild(UIcontainer);
@@ -176,7 +176,7 @@ function clickToBuild(event: FederatedPointerEvent) {
     researchManager.hideMenu();
 
     shootingManager.hideModeButton();
-    shootingManager.hideUpgradeMenu();
+    shootingManager.hideSettingsMenu();
 
     joystick.hide();
   }
@@ -260,7 +260,7 @@ function updateGame(deltaTime: number) {
     onGroundObjects.deleteOldAndCreateNewTarget();
   }
 
-  bulletPool.moveActiveBullets(deltaTime);
+  projectilePool.moveActiveProjectiles(deltaTime);
 
   compasses.updateCompasses();
 

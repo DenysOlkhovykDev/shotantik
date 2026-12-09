@@ -1,19 +1,28 @@
 import { Container } from "pixi.js";
 
 import { aircraft } from "@aircraft/aircraft";
-import { bulletPool } from "@objects/bullets/pool";
+import { Canon, CanonType } from "@aircraft/modules/canon";
+import { Building } from "@aircraft/building";
+
+import { projectilePool } from "@objects/projectiles/pool";
 import { targetsManager } from "@objects/targets/manager";
 
 import { ModeButton } from "./mode-button";
 import { CancelButton } from "./cancel-button";
+import { SettingsMenu } from "./menu";
 
-import { getShootingButtonPosition } from "@ui-config";
-import { UpgradeMenu } from "./menu";
+import { Bullet } from "@objects/projectiles/bullet";
+import { Bomb } from "@objects/projectiles/bomb";
+import { Electric } from "@objects/projectiles/electric";
+import { Fire } from "@objects/projectiles/fire";
+import { Mine } from "@objects/projectiles/mine";
+
+import { getShootingButtonPosition, getShootingMenuPosition } from "@ui-config";
 
 class ShootingManager extends Container {
   private modeButton: ModeButton;
   private cancelButton: CancelButton;
-  private upgradeMenu: UpgradeMenu;
+  private settingsMenu: SettingsMenu;
 
   private isSelectingTarget = false;
 
@@ -22,7 +31,7 @@ class ShootingManager extends Container {
 
     this.modeButton = new ModeButton(
       this.setIsSelectingTarget.bind(this),
-      this.showUpgradeMenu.bind(this),
+      this.showSettingsMenu.bind(this),
     );
 
     this.modeButton.position.set(
@@ -45,17 +54,16 @@ class ShootingManager extends Container {
 
     this.addChild(this.cancelButton);
 
-    this.upgradeMenu = new UpgradeMenu();
+    this.settingsMenu = new SettingsMenu(this.selectCanonType.bind(this));
 
-    this.upgradeMenu.position.set(
-      getShootingButtonPosition().x,
-      getShootingButtonPosition().y,
-      // !
+    this.settingsMenu.position.set(
+      getShootingMenuPosition().x,
+      getShootingMenuPosition().y,
     );
 
-    this.hideUpgradeMenu();
+    this.hideSettingsMenu();
 
-    this.addChild(this.upgradeMenu);
+    this.addChild(this.settingsMenu);
   }
 
   public setIsSelectingTarget(value: boolean) {
@@ -81,13 +89,56 @@ class ShootingManager extends Container {
       aircraft.selectedBuilding.index !== undefined &&
       aircraft.selectedBuilding.index >= 0
     ) {
-      bulletPool.launchBullet(
-        aircraft.buildings[aircraft.selectedBuilding.index].positionX,
-        aircraft.buildings[aircraft.selectedBuilding.index].positionY,
-        pointerX,
-        pointerY,
-        target,
-      );
+      const building = aircraft.buildings[aircraft.selectedBuilding.index];
+
+      if (isCanon(building)) {
+        if (building.canonType === "bullet") {
+          projectilePool.launchProjectile(
+            Bullet,
+            building.positionX,
+            building.positionY,
+            pointerX,
+            pointerY,
+            target,
+          );
+        } else if (building.canonType === "bomb") {
+          projectilePool.launchProjectile(
+            Bomb,
+            building.positionX,
+            building.positionY,
+            pointerX,
+            pointerY,
+            target,
+          );
+        } else if (building.canonType === "electric") {
+          projectilePool.launchProjectile(
+            Electric,
+            building.positionX,
+            building.positionY,
+            pointerX,
+            pointerY,
+            target,
+          );
+        } else if (building.canonType === "fire") {
+          projectilePool.launchProjectile(
+            Fire,
+            building.positionX,
+            building.positionY,
+            pointerX,
+            pointerY,
+            target,
+          );
+        } else if (building.canonType === "mine") {
+          projectilePool.launchProjectile(
+            Mine,
+            building.positionX,
+            building.positionY,
+            pointerX,
+            pointerY,
+            target,
+          );
+        }
+      }
     }
 
     this.setIsSelectingTarget(false);
@@ -95,7 +146,23 @@ class ShootingManager extends Container {
     this.showModeButton();
   }
 
-  public showModeButton() {
+  private selectCanonType(canonType: CanonType) {
+    if (
+      aircraft.selectedBuilding.index !== undefined &&
+      aircraft.selectedBuilding.index >= 0
+    ) {
+      const building = aircraft.buildings[aircraft.selectedBuilding.index];
+
+      if (isCanon(building)) {
+        building.setCanonType(canonType);
+      }
+    }
+  }
+
+  public showModeButton(canonType?: CanonType) {
+    if (canonType !== undefined) {
+      this.settingsMenu.setCanonType(canonType);
+    }
     this.modeButton.show();
   }
 
@@ -119,19 +186,23 @@ class ShootingManager extends Container {
     return this.cancelButton.isVisible();
   }
 
-  public showUpgradeMenu() {
-    this.upgradeMenu.show();
+  public showSettingsMenu() {
+    this.settingsMenu.show();
 
     this.hideModeButton();
   }
 
-  public hideUpgradeMenu() {
-    this.upgradeMenu.hide();
+  public hideSettingsMenu() {
+    this.settingsMenu.hide();
   }
 
-  public isUpgradeMenuVisible() {
-    return this.upgradeMenu.isVisible();
+  public isSettingsMenuVisible() {
+    return this.settingsMenu.isVisible();
   }
 }
 
 export const shootingManager = new ShootingManager();
+
+function isCanon(building: Building): building is Canon {
+  return building.buildingType === "Canon";
+}

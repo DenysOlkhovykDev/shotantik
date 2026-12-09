@@ -100,3 +100,10 @@ export function getShootingButtonPosition() {
     y: gameScreen.height - gameScreen.height / 15,
   };
 }
+
+export function getShootingMenuPosition() {
+  return {
+    x: getGameScreenCenter().x,
+    y: gameScreen.height - gameScreen.height / 15,
+  };
+}
