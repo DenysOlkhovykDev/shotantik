@@ -2,7 +2,7 @@ import { Application, Container, FederatedPointerEvent, Text } from "pixi.js";
 
 import { aircraft } from "@aircraft/aircraft";
 
-import { onGroundObjects } from "@objects/research-points";
+import { onGroundObjects } from "@objects/research-points/research-points";
 import { createTestSituation } from "@test-situations/test-situation";
 import { moveWorld } from "@moving/moving";
 import { ChunkManager } from "@chunks/manager";
@@ -18,6 +18,9 @@ import { researchManager } from "@research/manager";
 import { cameraSettings } from "@camera/manager";
 import { questList } from "@questlist/manager";
 import { logo } from "@logo/logo";
+import { shootingManager } from "@shooting/manager";
+import { targetsManager } from "@objects/targets/manager";
+import { projectilePool } from "@objects/projectiles/pool";
 import { gameScreen, getGameScreenCenter } from "@ui-config";
 
 import { getIsGameReady, setIsGameReady } from "@test-infra/game-ready";
@@ -78,6 +81,7 @@ constructionManager.initialize();
 UIcontainer.addChild(constructionManager);
 researchManager.initialize();
 UIcontainer.addChild(researchManager);
+UIcontainer.addChild(shootingManager);
 UIcontainer.addChild(header);
 UIcontainer.addChild(compasses);
 UIcontainer.addChild(tutorials);
@@ -91,6 +95,9 @@ worldLayer.addChild(chunkManager);
 
 createTestSituation(worldLayer);
 aircraft.initializeAircraft(worldLayer);
+
+worldLayer.addChild(targetsManager);
+worldLayer.addChild(projectilePool);
 
 app.stage.addChild(worldLayer);
 app.stage.addChild(UIcontainer);
@@ -112,7 +119,7 @@ app.stage.on(
 app.stage.on("pointerdown", (event) => {
   cameraSettings.onPointerDown(event);
 
-  clickToBuild(event);
+  onPointerDown(event);
 });
 
 app.stage.on("pointermove", (event) => {
@@ -137,6 +144,15 @@ app.stage.on("pointerupoutside", (event) => {
   cameraSettings.stopPanning(event.pointerId);
 });
 
+function onPointerDown(event: FederatedPointerEvent) {
+  if (shootingManager.getIsSelectingTarget()) {
+    const position = targetsManager.toLocal(event.global);
+    shootingManager.selectTarget(position.x, position.y);
+  } else {
+    clickToBuild(event);
+  }
+}
+
 function clickToBuild(event: FederatedPointerEvent) {
   const buildingType = constructionManager.getBuildingType();
 
@@ -159,6 +175,9 @@ function clickToBuild(event: FederatedPointerEvent) {
 
     researchManager.hideMenu();
 
+    shootingManager.hideModeButton();
+    shootingManager.hideSettingsMenu();
+
     joystick.hide();
   }
 }
@@ -172,11 +191,19 @@ app.ticker.add((delta) => {
     const frameTime = now - previousFrameTime;
     previousFrameTime = now;
 
+    const speedModifier =
+      speedButton.getSpeedModifier() *
+      (shootingManager.getIsSelectingTarget() ? 0.2 : 1);
+
     const deltaTime = isTest
-      ? 1 * speedButton.getSpeedModifier()
-      : delta.deltaTime * speedButton.getSpeedModifier();
+      ? 1 * speedModifier
+      : delta.deltaTime * speedModifier;
 
     updateAlways();
+
+    if (!pauseButton.isPaused()) {
+      updateGame(deltaTime);
+    }
 
     if (import.meta.env.VITE_IS_DEBUG_UI_UX === "true") {
       DEBUG_INFO.position.set(100, 100);
@@ -191,10 +218,6 @@ CSS canvas: ${rect.width.toFixed(0)}x${rect.height.toFixed(0)}
 Pixi screen: ${app.screen.width}x${app.screen.height}
 CSS→Pixi: ${scaleX.toFixed(2)}x${scaleY.toFixed(2)}
 Viewport: ${innerWidth}x${innerHeight}, DPR: ${devicePixelRatio}`;
-    }
-
-    if (!pauseButton.isPaused()) {
-      updateGame(deltaTime);
     }
   }
 });
@@ -236,6 +259,8 @@ function updateGame(deltaTime: number) {
 
     onGroundObjects.deleteOldAndCreateNewTarget();
   }
+
+  projectilePool.moveActiveProjectiles(deltaTime);
 
   compasses.updateCompasses();
 
