@@ -127,16 +127,16 @@ export class QuestListManager extends Container {
     }
   }
 
-  public addBuildingQuest(
+  public addConstructionQuest(
     name: string,
     text: string,
-    building: string,
+    module: string,
     showCondition: () => boolean,
     hideCondition: () => boolean,
   ) {
     this.addQuest(name, {
       text,
-      building,
+      module: module,
       showCondition,
       hideCondition,
       isActive: false,

@@ -4,8 +4,8 @@ import { defaultPlusStageTwo } from "@test-scenarios/_default+stage-2";
 
 export const defaultPlusStageThree: Scenario = {
   aircraft: {
-    buildings: [
-      ...defaultPlusStageTwo.aircraft.buildings,
+    modules: [
+      ...defaultPlusStageTwo.aircraft.modules,
       { from: "p1", id: "researcher", type: "Researcher", x: -110, y: 175 },
     ],
     resources: [...(defaultPlusStageTwo.aircraft.resources ?? [])],

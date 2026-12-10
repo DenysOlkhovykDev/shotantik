@@ -6,51 +6,43 @@ import { createResource } from "@resources/create-resources";
 import { AircraftScenario } from "@test-situations/test-situation";
 
 export function createAirCraftByScenario(scenario: AircraftScenario) {
-  const buildingsMap = new Map();
+  const modules = new Map();
 
-  for (const building of scenario.buildings) {
-    if (building.from === "") {
-      const newBuilding = aircraft.addBuilding(
-        building.x,
-        building.y,
-        building.type,
-      );
-      buildingsMap.set(building.id, newBuilding);
+  for (const module of scenario.modules) {
+    if (module.from === "") {
+      const newModule = aircraft.addModule(module.x, module.y, module.type);
+      modules.set(module.id, newModule);
     } else {
-      aircraft.setConstructionSource(buildingsMap.get(building.from));
-      const newBuilding = aircraft.addBuilding(
-        building.x,
-        building.y,
-        building.type,
-      );
-      buildingsMap.set(building.id, newBuilding);
+      aircraft.setConstructionSource(modules.get(module.from));
+      const newModule = aircraft.addModule(module.x, module.y, module.type);
+      modules.set(module.id, newModule);
     }
   }
 
   for (const resource of scenario.resources || []) {
-    const newBuilding = buildingsMap.get(resource.buildingId);
+    const newModule = modules.get(resource.moduleId);
 
     for (let i = 0; i < resource.amount; i++) {
       const newResource = createResource(resource.resourceName);
-      newBuilding.tryToAddResource(newResource);
+      newModule.tryToAddResource(newResource);
     }
   }
 
   for (const worker of scenario.workers || []) {
-    const newBuilding = buildingsMap.get(worker.buildingId);
-    const baseCenter = newBuilding.getBaseCenter();
+    const newModule = modules.get(worker.moduleId);
+    const baseCenter = newModule.getBaseCenter();
     aircraft.workers.addWorker(
       baseCenter.x,
       baseCenter.y,
       aircraft.workersLayer,
-      newBuilding,
+      newModule,
       worker.profession,
     );
   }
 
   for (const task of scenario.deliveryTasks || []) {
-    const newBuilding = buildingsMap.get(task.target);
-    newBuilding.taskManager.addTasks(
+    const newModule = modules.get(task.target);
+    newModule.taskManager.addTasks(
       JobType.delivering,
       task.priority,
       task.resource,
@@ -58,15 +50,16 @@ export function createAirCraftByScenario(scenario: AircraftScenario) {
     );
   }
 
-  for (const blueprint of scenario.buildingTasks || []) {
-    aircraft.setConstructionSource(buildingsMap.get(blueprint.from));
-    aircraft.addBlueprint(blueprint.x, blueprint.y, blueprint.buildingType);
+  for (const blueprint of scenario.constructionTasks || []) {
+    aircraft.setConstructionSource(modules.get(blueprint.from));
+    aircraft.addBlueprint(blueprint.x, blueprint.y, blueprint.moduleType);
   }
 
-  for (const blueprintRoad of scenario.buildingAlternativeRoadsTasks || []) {
+  for (const blueprintRoad of scenario.constructionAlternativeRoadsTasks ||
+    []) {
     aircraft.addAlternativeBlueprintRoad(
-      buildingsMap.get(blueprintRoad.from),
-      buildingsMap.get(blueprintRoad.to),
+      modules.get(blueprintRoad.from),
+      modules.get(blueprintRoad.to),
     );
   }
 

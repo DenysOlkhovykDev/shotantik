@@ -2,7 +2,7 @@ import { Container } from "pixi.js";
 
 import { aircraft } from "@aircraft/aircraft";
 import { Canon, CanonType } from "@aircraft/modules/canon";
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 import { projectilePool } from "@objects/projectiles/pool";
 import { targetsManager } from "@objects/targets/manager";
@@ -86,53 +86,53 @@ class ShootingManager extends Container {
     const target = targetsManager.addTarget(pointerX, pointerY);
 
     if (
-      aircraft.selectedBuilding.index !== undefined &&
-      aircraft.selectedBuilding.index >= 0
+      aircraft.selectedModule.index !== undefined &&
+      aircraft.selectedModule.index >= 0
     ) {
-      const building = aircraft.buildings[aircraft.selectedBuilding.index];
+      const canon = aircraft.modules[aircraft.selectedModule.index];
 
-      if (isCanon(building)) {
-        if (building.canonType === "bullet") {
+      if (isCanon(canon)) {
+        if (canon.canonType === "bullet") {
           projectilePool.launchProjectile(
             Bullet,
-            building.positionX,
-            building.positionY,
+            canon.positionX,
+            canon.positionY,
             pointerX,
             pointerY,
             target,
           );
-        } else if (building.canonType === "bomb") {
+        } else if (canon.canonType === "bomb") {
           projectilePool.launchProjectile(
             Bomb,
-            building.positionX,
-            building.positionY,
+            canon.positionX,
+            canon.positionY,
             pointerX,
             pointerY,
             target,
           );
-        } else if (building.canonType === "electric") {
+        } else if (canon.canonType === "electric") {
           projectilePool.launchProjectile(
             Electric,
-            building.positionX,
-            building.positionY,
+            canon.positionX,
+            canon.positionY,
             pointerX,
             pointerY,
             target,
           );
-        } else if (building.canonType === "fire") {
+        } else if (canon.canonType === "fire") {
           projectilePool.launchProjectile(
             Fire,
-            building.positionX,
-            building.positionY,
+            canon.positionX,
+            canon.positionY,
             pointerX,
             pointerY,
             target,
           );
-        } else if (building.canonType === "mine") {
+        } else if (canon.canonType === "mine") {
           projectilePool.launchProjectile(
             Mine,
-            building.positionX,
-            building.positionY,
+            canon.positionX,
+            canon.positionY,
             pointerX,
             pointerY,
             target,
@@ -148,13 +148,13 @@ class ShootingManager extends Container {
 
   private selectCanonType(canonType: CanonType) {
     if (
-      aircraft.selectedBuilding.index !== undefined &&
-      aircraft.selectedBuilding.index >= 0
+      aircraft.selectedModule.index !== undefined &&
+      aircraft.selectedModule.index >= 0
     ) {
-      const building = aircraft.buildings[aircraft.selectedBuilding.index];
+      const canon = aircraft.modules[aircraft.selectedModule.index];
 
-      if (isCanon(building)) {
-        building.setCanonType(canonType);
+      if (isCanon(canon)) {
+        canon.setCanonType(canonType);
       }
     }
   }
@@ -203,6 +203,6 @@ class ShootingManager extends Container {
 
 export const shootingManager = new ShootingManager();
 
-function isCanon(building: Building): building is Canon {
-  return building.buildingType === "Canon";
+function isCanon(canon: Module): canon is Canon {
+  return canon.moduleType === "Canon";
 }

@@ -1,14 +1,14 @@
 # Shotantik
 
-A resource management game about building and managing your own ship.
+A resource management game about construction and managing your own ship.
 
 [Play the game](https://denysolkhovykdev.github.io/shotantik/)
 
 <img src="public/screenshots/game.png" width="300">
 
-Building system:
+Construction system:
 
-<img src="public/screenshots/building-menu.png" width="300">
+<img src="public/screenshots/construction-menu.png" width="300">
 
 World exploration:
 
@@ -22,7 +22,7 @@ Upgrades:
 
 Shotantik is a resource management game focused on both material and time management.
 
-The player starts with a set of basic buildings and several workers. Workers can transform resources into other resources using a crafting system and use them to construct new buildings.
+The player starts with a set of basic modules and several workers. Workers can transform resources into other resources using a crafting system and use them to construct new modules.
 
 By assigning commands and priorities to workers, the player can automate production and construction processes, build their own ship, and explore the world using engines.
 
@@ -32,7 +32,7 @@ By assigning commands and priorities to workers, the player can automate product
 - Crafting and production system
 - Worker management
 - Worker commands and priorities
-- Building system
+- Construction system
 - Modular ship construction
 - World exploration
 - Time management and production planning

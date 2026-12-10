@@ -1,4 +1,4 @@
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 import { aircraft } from "@aircraft/aircraft";
 
@@ -10,24 +10,24 @@ import { getRandomPointInRadius } from "@utils/basic-geometry";
 const isTest = import.meta.env.MODE === "test";
 
 export class Navigator {
-  private path: Building[] = [];
+  private path: Module[] = [];
   state: string;
 
   private isInBetterPlace = false;
   private betterPlaceX: number | undefined;
   private betterPlaceY: number | undefined;
 
-  constructor(public currentPlatform: Building) {
+  constructor(public currentPlatform: Module) {
     this.state = "stay";
   }
 
-  public moveToTargetBuilding(
+  public moveToTargetModule(
     worker: Worker,
     movingSpeed: number,
     delta: number,
   ) {
     if (this.path.length > 0) {
-      const isExist = aircraft.buildings.indexOf(this.path[0]);
+      const isExist = aircraft.modules.indexOf(this.path[0]);
 
       if (isExist === -1) {
         worker.stopDoingTask();
@@ -47,7 +47,7 @@ export class Navigator {
       );
 
       if (result) {
-        this.onReachTargetBuilding();
+        this.onReachTargetModule();
       }
     } else {
       this.state = "stay";
@@ -60,7 +60,7 @@ export class Navigator {
         const targetCenter = this.currentPlatform.getBaseCenter();
 
         const { x, y } = getRandomPointInRadius(
-          this.currentPlatform.buildingConfig.storageRadius,
+          this.currentPlatform.moduleConfig.storageRadius,
         );
 
         this.betterPlaceX = targetCenter.x + x;
@@ -81,7 +81,7 @@ export class Navigator {
     }
   }
 
-  private onReachTargetBuilding() {
+  private onReachTargetModule() {
     this.currentPlatform = this.path[0];
 
     this.path.shift();
@@ -91,7 +91,7 @@ export class Navigator {
     }
   }
 
-  public pickPathToBuilding(task: Task) {
+  public pickPathToModule(task: Task) {
     this.path = task.getRouteForTarget(this.currentPlatform);
 
     this.pathMovingPreparing();

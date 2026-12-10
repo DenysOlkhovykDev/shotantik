@@ -1,6 +1,6 @@
 import { Graphics, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
@@ -8,8 +8,8 @@ import {
 } from "@utils/basic-graphic";
 import { getRadialPoint } from "@utils/basic-geometry";
 
-export class Assembler extends Building {
-  static buildingConfig: BuildingConfig = {
+export class Assembler extends Module {
+  static moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 32,
 
@@ -54,7 +54,7 @@ export class Assembler extends Building {
     speed: 0.01,
   };
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#bc9c56",
     centerColor: "#ebdc5d",
     square: {
@@ -109,22 +109,22 @@ export class Assembler extends Building {
       const start = getRadialPoint(
         i * 6,
         3 * 6,
-        Assembler.buildingConfig.baseGraphicalSize + 2,
+        Assembler.moduleConfig.baseGraphicalSize + 2,
       );
       const middle = getRadialPoint(
         i * 6 - 1,
         3 * 6,
-        Assembler.buildingConfig.baseGraphicalSize + 11,
+        Assembler.moduleConfig.baseGraphicalSize + 11,
       );
       const end = getRadialPoint(
         i * 6 - 2,
         3 * 6,
-        Assembler.buildingConfig.baseGraphicalSize + 10,
+        Assembler.moduleConfig.baseGraphicalSize + 10,
       );
       const head = getRadialPoint(
         i * 6 - 2,
         3 * 6,
-        Assembler.buildingConfig.baseGraphicalSize,
+        Assembler.moduleConfig.baseGraphicalSize,
       );
 
       this.manipulatorsGraphics[i].position.set(start.x, start.y);
@@ -188,64 +188,40 @@ export class Assembler extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Assembler.buildingConfig.baseGraphicalSize,
-      Assembler.buildingParams.baseColor,
+      Assembler.moduleConfig.baseGraphicalSize,
+      Assembler.baseParams.baseColor,
       true,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Assembler.buildingConfig.baseGraphicalSize - 6,
-      Assembler.buildingParams.centerColor,
+      Assembler.moduleConfig.baseGraphicalSize - 6,
+      Assembler.baseParams.centerColor,
       false,
     );
 
     baseGraphics
       .roundRect(
-        Assembler.buildingParams.square.x,
-        Assembler.buildingParams.square.y,
-        Assembler.buildingParams.square.width,
-        Assembler.buildingParams.square.height,
-        Assembler.buildingParams.square.radius,
+        Assembler.baseParams.square.x,
+        Assembler.baseParams.square.y,
+        Assembler.baseParams.square.width,
+        Assembler.baseParams.square.height,
+        Assembler.baseParams.square.radius,
       )
-      .fill(Assembler.buildingParams.square.color);
+      .fill(Assembler.baseParams.square.color);
 
     baseGraphics
-      .moveTo(
-        -Assembler.buildingParams.grid.gap,
-        -Assembler.buildingParams.grid.length,
-      )
-      .lineTo(
-        -Assembler.buildingParams.grid.gap,
-        Assembler.buildingParams.grid.length,
-      )
-      .moveTo(
-        Assembler.buildingParams.grid.gap,
-        -Assembler.buildingParams.grid.length,
-      )
-      .lineTo(
-        Assembler.buildingParams.grid.gap,
-        Assembler.buildingParams.grid.length,
-      )
-      .moveTo(
-        -Assembler.buildingParams.grid.length,
-        -Assembler.buildingParams.grid.gap,
-      )
-      .lineTo(
-        Assembler.buildingParams.grid.length,
-        -Assembler.buildingParams.grid.gap,
-      )
-      .moveTo(
-        -Assembler.buildingParams.grid.length,
-        Assembler.buildingParams.grid.gap,
-      )
-      .lineTo(
-        Assembler.buildingParams.grid.length,
-        Assembler.buildingParams.grid.gap,
-      )
+      .moveTo(-Assembler.baseParams.grid.gap, -Assembler.baseParams.grid.length)
+      .lineTo(-Assembler.baseParams.grid.gap, Assembler.baseParams.grid.length)
+      .moveTo(Assembler.baseParams.grid.gap, -Assembler.baseParams.grid.length)
+      .lineTo(Assembler.baseParams.grid.gap, Assembler.baseParams.grid.length)
+      .moveTo(-Assembler.baseParams.grid.length, -Assembler.baseParams.grid.gap)
+      .lineTo(Assembler.baseParams.grid.length, -Assembler.baseParams.grid.gap)
+      .moveTo(-Assembler.baseParams.grid.length, Assembler.baseParams.grid.gap)
+      .lineTo(Assembler.baseParams.grid.length, Assembler.baseParams.grid.gap)
       .stroke({
-        width: Assembler.buildingParams.grid.width,
-        color: Assembler.buildingParams.centerColor,
+        width: Assembler.baseParams.grid.width,
+        color: Assembler.baseParams.centerColor,
       });
 
     Assembler.baseTexture = generateTextureFromOrigin(baseGraphics);

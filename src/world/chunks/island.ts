@@ -7,7 +7,7 @@ import {
 } from "pixi.js";
 
 import { aircraft } from "@aircraft/aircraft";
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 import {
   generateDoubleHexTexture,
@@ -286,11 +286,11 @@ export class Island extends Container {
       const cos = Math.cos(worldAngle);
       const sin = Math.sin(worldAngle);
 
-      for (const building of aircraft.buildings) {
+      for (const modules of aircraft.modules) {
         for (const tile of this.colliders) {
-          const result = this.overlapWithBuilding(
+          const result = this.overlapWithModule(
             tile,
-            building,
+            modules,
             aircraftX,
             aircraftY,
             sin,
@@ -324,19 +324,19 @@ export class Island extends Container {
     );
   }
 
-  private overlapWithBuilding(
+  private overlapWithModule(
     collider: { y: number; x: number },
-    building: Building,
+    module: Module,
     worldX: number,
     worldY: number,
     sin: number,
     cos: number,
   ) {
-    const localX = building.x + building.buildingConfig.boundsCenter.x;
-    const localY = building.y + building.buildingConfig.boundsCenter.y;
+    const localX = module.x + module.moduleConfig.boundsCenter.x;
+    const localY = module.y + module.moduleConfig.boundsCenter.y;
 
-    const buildingX = worldX + localX * cos - localY * sin;
-    const buildingY = worldY + localX * sin + localY * cos;
+    const moduleX = worldX + localX * cos - localY * sin;
+    const moduleY = worldY + localX * sin + localY * cos;
 
     const { x: tileX, y: tileY } = transformCoordinatesByHexOddRows(
       collider.x,
@@ -350,14 +350,9 @@ export class Island extends Container {
       tileY,
     );
 
-    const distance = getDistance(
-      buildingX,
-      buildingY,
-      globalTileX,
-      globalTileY,
-    );
+    const distance = getDistance(moduleX, moduleY, globalTileX, globalTileY);
 
-    return distance < building.buildingConfig.boundsRadius + this.cellSize / 2;
+    return distance < module.moduleConfig.boundsRadius + this.cellSize / 2;
   }
 
   private getGLobalTIleCoordinates(tileX: number, tileY: number) {

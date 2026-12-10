@@ -5,13 +5,13 @@ import { findFirstBlueprint } from "@utils/tutorial-positions";
 
 export const showingTutorials: Scenario = {
   aircraft: {
-    buildings: [{ from: "", id: "p0", type: "Platform", x: 0, y: 0 }],
-    buildingTasks: [
+    modules: [{ from: "", id: "p0", type: "Platform", x: 0, y: 0 }],
+    constructionTasks: [
       {
         from: "p0",
         x: 0,
         y: -150,
-        buildingType: "Platform",
+        moduleType: "Platform",
       },
     ],
   },

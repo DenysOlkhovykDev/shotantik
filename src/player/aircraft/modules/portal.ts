@@ -1,13 +1,13 @@
 import { Graphics, Sprite } from "pixi.js";
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 import {
   generateTextureFromOrigin,
   makeBasicCircle,
 } from "@utils/basic-graphic";
 import { getRadialPoint, getRadialLine } from "@utils/basic-geometry";
 
-export class Portal extends Building {
-  static buildingConfig: BuildingConfig = {
+export class Portal extends Module {
+  static moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 32,
 
@@ -28,12 +28,12 @@ export class Portal extends Building {
     { resourceName: "Water", amount: 3 },
   ];
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#cab8db",
     backgroundColor: "#ae6bde",
     backgroundStrokeColor: "#581c74",
     backgroundPointsAmount: 8,
-    backgroundSize: Portal.buildingConfig.baseGraphicalSize + 8,
+    backgroundSize: Portal.moduleConfig.baseGraphicalSize + 8,
     backgroundStrokeWidth: 4,
   };
 
@@ -93,11 +93,11 @@ export class Portal extends Building {
 
     const baseGraphics = new Graphics();
 
-    for (let i = 0; i < Portal.buildingParams.backgroundPointsAmount; i++) {
+    for (let i = 0; i < Portal.baseParams.backgroundPointsAmount; i++) {
       const { x, y } = getRadialPoint(
         i,
-        Portal.buildingParams.backgroundPointsAmount,
-        Portal.buildingParams.backgroundSize,
+        Portal.baseParams.backgroundPointsAmount,
+        Portal.baseParams.backgroundSize,
       );
 
       if (i === 0) {
@@ -107,18 +107,15 @@ export class Portal extends Building {
       }
     }
 
-    baseGraphics
-      .closePath()
-      .fill(Portal.buildingParams.backgroundColor)
-      .stroke({
-        width: Portal.buildingParams.backgroundStrokeWidth,
-        color: Portal.buildingParams.backgroundStrokeColor,
-      });
+    baseGraphics.closePath().fill(Portal.baseParams.backgroundColor).stroke({
+      width: Portal.baseParams.backgroundStrokeWidth,
+      color: Portal.baseParams.backgroundStrokeColor,
+    });
 
     makeBasicCircle(
       baseGraphics,
-      Portal.buildingConfig.baseGraphicalSize,
-      Portal.buildingParams.baseColor,
+      Portal.moduleConfig.baseGraphicalSize,
+      Portal.baseParams.baseColor,
       false,
     );
 

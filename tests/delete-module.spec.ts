@@ -9,7 +9,7 @@ import {
 
 import { getGameScreenCenter, getHeaderPosition } from "@ui-config";
 
-const testName = "delete-building";
+const testName = "delete-module";
 
 test(testName, async ({ page }) => {
   await initGame(page, testName);

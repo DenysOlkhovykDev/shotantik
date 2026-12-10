@@ -1,32 +1,32 @@
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 import { aircraft } from "@aircraft/aircraft";
 
-export function dijkstra(start: Building) {
-  const distances = new Map<Building, number>();
-  const previous = new Map<Building, Building>();
-  const visited = new Set<Building>();
+export function dijkstra(start: Module) {
+  const distances = new Map<Module, number>();
+  const previous = new Map<Module, Module>();
+  const visited = new Set<Module>();
 
-  for (const building of aircraft.buildings) {
-    distances.set(building, Infinity);
+  for (const module of aircraft.modules) {
+    distances.set(module, Infinity);
   }
 
   distances.set(start, 0);
 
   while (true) {
-    let currentNode: Building | undefined;
+    let currentNode: Module | undefined;
 
-    for (const [building, distance] of distances) {
+    for (const [module, distance] of distances) {
       const currentDistance = currentNode
         ? distances.get(currentNode)
         : undefined;
 
       if (
-        !visited.has(building) &&
+        !visited.has(module) &&
         (currentNode === undefined ||
           (currentDistance !== undefined && distance < currentDistance))
       ) {
-        currentNode = building;
+        currentNode = module;
       }
     }
 
@@ -46,7 +46,7 @@ export function dijkstra(start: Building) {
       if (neighborDistance === undefined) continue;
 
       const newDistance =
-        currentDistance + getDistanceBetweenBuildings(currentNode, neighbor);
+        currentDistance + getDistanceBetweenModules(currentNode, neighbor);
 
       if (newDistance < neighborDistance) {
         distances.set(neighbor, newDistance);
@@ -58,21 +58,21 @@ export function dijkstra(start: Building) {
   return { distances, previous };
 }
 
-export function aStar(start: Building, goal: Building) {
-  const openSet: Building[] = [start];
+export function aStar(start: Module, goal: Module) {
+  const openSet: Module[] = [start];
 
-  const cameFrom = new Map<Building, Building>();
+  const cameFrom = new Map<Module, Module>();
 
-  const costFromStart = new Map<Building, number>();
-  const estimatedTotalCost = new Map<Building, number>();
+  const costFromStart = new Map<Module, number>();
+  const estimatedTotalCost = new Map<Module, number>();
 
-  for (const building of aircraft.buildings) {
-    costFromStart.set(building, Infinity);
-    estimatedTotalCost.set(building, Infinity);
+  for (const module of aircraft.modules) {
+    costFromStart.set(module, Infinity);
+    estimatedTotalCost.set(module, Infinity);
   }
 
   costFromStart.set(start, 0);
-  estimatedTotalCost.set(start, getDistanceBetweenBuildings(start, goal));
+  estimatedTotalCost.set(start, getDistanceBetweenModules(start, goal));
 
   while (openSet.length) {
     const currentNode = openSet.reduce((a, b) => {
@@ -102,13 +102,13 @@ export function aStar(start: Building, goal: Building) {
       if (neighborCost === undefined) continue;
 
       const newCost =
-        currentCost + getDistanceBetweenBuildings(currentNode, neighbor);
+        currentCost + getDistanceBetweenModules(currentNode, neighbor);
 
       if (newCost < neighborCost) {
         cameFrom.set(neighbor, currentNode);
         costFromStart.set(neighbor, newCost);
 
-        const priority = newCost + getDistanceBetweenBuildings(neighbor, goal);
+        const priority = newCost + getDistanceBetweenModules(neighbor, goal);
         estimatedTotalCost.set(neighbor, priority);
 
         if (!openSet.includes(neighbor)) {
@@ -121,24 +121,24 @@ export function aStar(start: Building, goal: Building) {
   return [];
 }
 
-export function getDistanceBetweenBuildings(a: Building, b: Building): number {
+export function getDistanceBetweenModules(a: Module, b: Module): number {
   const aCenter = a.getBaseCenter();
   const bCenter = b.getBaseCenter();
 
   return Math.hypot(aCenter.x - bCenter.x, aCenter.y - bCenter.y);
 }
 
-export function buildPath(previous: Map<Building, Building>, target: Building) {
-  const path: Building[] = [target];
+export function buildPath(previous: Map<Module, Module>, target: Module) {
+  const path: Module[] = [target];
 
   let current = target;
 
   while (previous.has(current)) {
-    const previousBuilding = previous.get(current);
+    const previousModule = previous.get(current);
 
-    if (previousBuilding === undefined) break;
+    if (previousModule === undefined) break;
 
-    current = previousBuilding;
+    current = previousModule;
     path.push(current);
   }
 

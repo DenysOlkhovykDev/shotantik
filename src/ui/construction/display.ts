@@ -1,13 +1,13 @@
 import { Container, Graphics } from "pixi.js";
 
-import { aircraft, buildingMap } from "@aircraft/aircraft";
+import { aircraft, moduleMap } from "@aircraft/aircraft";
 import { Platform } from "@aircraft/modules/platform";
 
 import { Road } from "@roads/road";
 
 import { constructionManager } from "@construction/manager";
 
-import { buildingThemes } from "@themes/building-themes";
+import { moduleThemes } from "@themes/module-themes";
 
 export class ConstructionDisplay extends Container {
   private static display = {
@@ -34,25 +34,25 @@ export class ConstructionDisplay extends Container {
     super();
   }
 
-  public update(buildingName: string | undefined) {
-    if (buildingName) {
-      this.createDisplayBackground(buildingName);
+  public update(moduleName: string | undefined) {
+    if (moduleName) {
+      this.createDisplayBackground(moduleName);
       this.createCancelButton();
 
-      if (buildingName === "Road") {
+      if (moduleName === "Road") {
         const road = Road.crateRoadImage(0, 0);
 
         road.scale = ConstructionDisplay.display.scale;
         road.eventMode = "none";
         this.addChild(road);
       } else {
-        const BuildingClass = buildingMap[buildingName] || Platform;
+        const ModuleClass = moduleMap[moduleName] || Platform;
 
-        const building = new BuildingClass(0, 0, true);
+        const module = new ModuleClass(0, 0, true);
 
-        building.scale = ConstructionDisplay.display.scale;
-        building.eventMode = "none";
-        this.addChild(building);
+        module.scale = ConstructionDisplay.display.scale;
+        module.eventMode = "none";
+        this.addChild(module);
       }
       this.visible = true;
     } else {
@@ -61,9 +61,9 @@ export class ConstructionDisplay extends Container {
     }
   }
 
-  private createDisplayBackground(buildingType: string) {
-    const backgroundColor = buildingThemes.find(
-      (item) => item.buildingType === buildingType,
+  private createDisplayBackground(moduleType: string) {
+    const backgroundColor = moduleThemes.find(
+      (item) => item.moduleType === moduleType,
     )?.color;
 
     const hotbar = new Graphics();
@@ -124,10 +124,10 @@ export class ConstructionDisplay extends Container {
 
     cancelButton.eventMode = "static";
     cancelButton.on("pointerdown", () => {
-      constructionManager.setBuildingType(undefined);
+      constructionManager.setModuleType(undefined);
 
       aircraft.resetConstructionSource();
-      aircraft.deSelectAllBuildings();
+      aircraft.deSelectAllModules();
 
       constructionManager.hideButton();
       constructionManager.hideMenu();

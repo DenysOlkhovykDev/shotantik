@@ -1,6 +1,6 @@
 import { Graphics, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
@@ -8,8 +8,8 @@ import {
 } from "@utils/basic-graphic";
 import { getRadialLine, getRadialPoint } from "@utils/basic-geometry";
 
-export class Farm extends Building {
-  static buildingConfig: BuildingConfig = {
+export class Farm extends Module {
+  static moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 32,
 
@@ -48,7 +48,7 @@ export class Farm extends Building {
     leavesBackgroundColor: "#1b3117",
   };
 
-  private static buildingParams = {
+  private static baseParams = {
     groundRingColor: "#a3791f",
     baseColor: "#b0ca75",
     centerStrokeWidth: 20,
@@ -101,14 +101,14 @@ export class Farm extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Farm.buildingConfig.baseGraphicalSize,
-      Farm.buildingParams.groundRingColor,
+      Farm.moduleConfig.baseGraphicalSize,
+      Farm.baseParams.groundRingColor,
       true,
     );
     makeBasicCircle(
       baseGraphics,
-      Farm.buildingConfig.baseGraphicalSize - 2,
-      Farm.buildingParams.baseColor,
+      Farm.moduleConfig.baseGraphicalSize - 2,
+      Farm.baseParams.baseColor,
       false,
     );
 
@@ -122,7 +122,7 @@ export class Farm extends Building {
       const { angle, x, y } = getRadialPoint(
         i,
         Farm.kelpsParams.amount,
-        Farm.buildingConfig.baseGraphicalSize - 6,
+        Farm.moduleConfig.baseGraphicalSize - 6,
       );
 
       const cos = Math.cos(angle);
@@ -149,8 +149,8 @@ export class Farm extends Building {
       const line = getRadialLine(
         i,
         Farm.kelpsParams.amount,
-        Farm.buildingConfig.baseGraphicalSize,
-        Farm.buildingConfig.baseGraphicalSize + 3,
+        Farm.moduleConfig.baseGraphicalSize,
+        Farm.moduleConfig.baseGraphicalSize + 3,
       );
 
       baseGraphics
@@ -168,25 +168,25 @@ export class Farm extends Building {
     const { x: x1, y: y1 } = getRadialPoint(
       0,
       4,
-      Farm.buildingConfig.baseGraphicalSize - 20,
+      Farm.moduleConfig.baseGraphicalSize - 20,
     );
 
     const { x: x2, y: y2 } = getRadialPoint(
       1,
       4,
-      Farm.buildingConfig.baseGraphicalSize - 20,
+      Farm.moduleConfig.baseGraphicalSize - 20,
     );
 
     const { x: x3, y: y3 } = getRadialPoint(
       2,
       4,
-      Farm.buildingConfig.baseGraphicalSize - 20,
+      Farm.moduleConfig.baseGraphicalSize - 20,
     );
 
     const { x: x4, y: y4 } = getRadialPoint(
       3,
       4,
-      Farm.buildingConfig.baseGraphicalSize - 20,
+      Farm.moduleConfig.baseGraphicalSize - 20,
     );
 
     baseGraphics
@@ -196,10 +196,10 @@ export class Farm extends Building {
       .lineTo(x4, y4)
       .closePath()
       .stroke({
-        width: Farm.buildingParams.centerStrokeWidth,
-        color: Farm.buildingParams.centerStrokeColor,
+        width: Farm.baseParams.centerStrokeWidth,
+        color: Farm.baseParams.centerStrokeColor,
       })
-      .fill(Farm.buildingParams.centerColor);
+      .fill(Farm.baseParams.centerColor);
   }
 
   animation(delta: number) {

@@ -6,7 +6,7 @@ import { constructionManager } from "@construction/manager";
 import { joystick } from "@joystick/joystick";
 import { researchManager } from "@research/manager";
 
-import { buildingThemes } from "@themes/building-themes";
+import { moduleThemes } from "@themes/module-themes";
 import { questList } from "@questlist/manager";
 
 export function hasAtLeastOneBlueprint() {
@@ -28,8 +28,8 @@ export function hasClickedOnConstructionMenuButton() {
   return constructionManager.isMenuVisible();
 }
 
-export function hasSelectedBuildingFromConstructionMenu() {
-  return constructionManager.getBuildingType() !== undefined;
+export function hasSelectedModuleFromConstructionMenu() {
+  return constructionManager.getModuleType() !== undefined;
 }
 
 export function hasPlacedFirstBlueprint() {
@@ -47,7 +47,7 @@ export function hasClickedOnPlatformAfterPlacingBlueprint() {
 }
 
 export function hasBuilt(name: string) {
-  return aircraft.buildings.some((b) => b.buildingType === name);
+  return aircraft.modules.some((b) => b.moduleType === name);
 }
 
 export function hasClickedOnEngine() {
@@ -67,8 +67,8 @@ export function checkFirstTargetReached() {
 
   firstTargetReached = true;
 
-  const researcher = buildingThemes.find(
-    (item) => item.buildingType === "Researcher",
+  const researcher = moduleThemes.find(
+    (item) => item.moduleType === "Researcher",
   );
 
   if (researcher) {
@@ -133,10 +133,8 @@ export function hasClosedQuestDisplay() {
 }
 
 export function isShownCraftSignOn(name: string) {
-  if (aircraft.buildings.length > 0) {
-    const collectors = aircraft.buildings.filter(
-      (b) => b.buildingType === name,
-    );
+  if (aircraft.modules.length > 0) {
+    const collectors = aircraft.modules.filter((b) => b.moduleType === name);
 
     if (collectors.length > 0) {
       return collectors[0].recipeSign.isShown();

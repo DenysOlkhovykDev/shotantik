@@ -3,7 +3,7 @@ import { Container } from "pixi.js";
 import { eventManager } from "@events/manager";
 
 import { aircraft } from "@aircraft/aircraft";
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 import { Researcher } from "@aircraft/modules/researcher";
 
 import { Chunk } from "@chunks/chunk";
@@ -32,7 +32,7 @@ class OnGroundObjects extends Container {
 
     this.objectsOnGround.push({
       container: researcher,
-      boundsRadius: researcher.buildingConfig.boundsRadius,
+      boundsRadius: researcher.moduleConfig.boundsRadius,
       isCollide: false,
     });
     researcher.eventMode = "none";
@@ -47,10 +47,10 @@ class OnGroundObjects extends Container {
         const cos = Math.cos(worldAngle);
         const sin = Math.sin(worldAngle);
 
-        for (const building of aircraft.buildings) {
-          this.objectsOnGround[i].isCollide = this.overlapWithBuilding(
+        for (const module of aircraft.modules) {
+          this.objectsOnGround[i].isCollide = this.overlapWithModule(
             this.objectsOnGround[i],
-            building,
+            module,
             aircraft.x,
             aircraft.y,
             sin,
@@ -78,33 +78,30 @@ class OnGroundObjects extends Container {
     );
   }
 
-  private overlapWithBuilding(
+  private overlapWithModule(
     object: GroundObject,
-    building: Building,
+    module: Module,
     worldX: number,
     worldY: number,
     sin: number,
     cos: number,
   ) {
-    const localX = building.x + building.buildingConfig.boundsCenter.x;
+    const localX = module.x + module.moduleConfig.boundsCenter.x;
+    const localY = module.y + module.moduleConfig.boundsCenter.y;
 
-    const localY = building.y + building.buildingConfig.boundsCenter.y;
-
-    const buildingX = worldX + localX * cos - localY * sin;
-
-    const buildingY = worldY + localX * sin + localY * cos;
+    const moduleX = worldX + localX * cos - localY * sin;
+    const moduleY = worldY + localX * sin + localY * cos;
 
     const distance = getDistance(
-      buildingX,
-      buildingY,
+      moduleX,
+      moduleY,
       object.container.x,
       object.container.y,
     );
 
     return (
       distance <
-      building.buildingConfig.boundsRadius +
-        Researcher.buildingConfig.boundsRadius
+      module.moduleConfig.boundsRadius + Researcher.moduleConfig.boundsRadius
     );
   }
 

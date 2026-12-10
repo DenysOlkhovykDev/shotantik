@@ -1,6 +1,6 @@
 import { Graphics, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
@@ -8,8 +8,8 @@ import {
 } from "@utils/basic-graphic";
 import { getRadialPoint, getRadialLine } from "@utils/basic-geometry";
 
-export class Collector extends Building {
-  static buildingConfig: BuildingConfig = {
+export class Collector extends Module {
+  static moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 32,
 
@@ -43,7 +43,7 @@ export class Collector extends Building {
     rotationSpeed: 0.005,
   };
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#a8d0db",
     lineColors: "#6ba6de",
     circlesColors: "#81bcf3",
@@ -78,24 +78,24 @@ export class Collector extends Building {
       const small = getRadialLine(
         i * 4 + 2,
         Collector.gridsParams.amount * 4,
-        Collector.buildingConfig.baseGraphicalSize,
-        Collector.buildingConfig.baseGraphicalSize +
+        Collector.moduleConfig.baseGraphicalSize,
+        Collector.moduleConfig.baseGraphicalSize +
           Collector.gridsParams.sizes[0],
       );
 
       const medium = getRadialLine(
         i * 4 + 1,
         Collector.gridsParams.amount * 4,
-        Collector.buildingConfig.baseGraphicalSize,
-        Collector.buildingConfig.baseGraphicalSize +
+        Collector.moduleConfig.baseGraphicalSize,
+        Collector.moduleConfig.baseGraphicalSize +
           Collector.gridsParams.sizes[1],
       );
 
       const large = getRadialLine(
         i * 4,
         Collector.gridsParams.amount * 4,
-        Collector.buildingConfig.baseGraphicalSize,
-        Collector.buildingConfig.baseGraphicalSize +
+        Collector.moduleConfig.baseGraphicalSize,
+        Collector.moduleConfig.baseGraphicalSize +
           Collector.gridsParams.sizes[2],
       );
 
@@ -110,7 +110,7 @@ export class Collector extends Building {
         .arc(
           0,
           0,
-          Collector.buildingConfig.baseGraphicalSize +
+          Collector.moduleConfig.baseGraphicalSize +
             Collector.gridsParams.sizes[0],
           small.angle,
           small.angle - Collector.gridsParams.angleOffsets.small,
@@ -120,7 +120,7 @@ export class Collector extends Building {
         .arc(
           0,
           0,
-          Collector.buildingConfig.baseGraphicalSize +
+          Collector.moduleConfig.baseGraphicalSize +
             Collector.gridsParams.sizes[1],
           medium.angle,
           medium.angle - Collector.gridsParams.angleOffsets.medium,
@@ -138,8 +138,8 @@ export class Collector extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Collector.buildingConfig.baseGraphicalSize,
-      Collector.buildingParams.baseColor,
+      Collector.moduleConfig.baseGraphicalSize,
+      Collector.baseParams.baseColor,
       true,
     );
 
@@ -148,7 +148,7 @@ export class Collector extends Building {
       const { x, y } = getRadialPoint(
         i,
         3,
-        Collector.buildingConfig.baseGraphicalSize - 16,
+        Collector.moduleConfig.baseGraphicalSize - 16,
       );
       points.push({ x, y });
     }
@@ -160,14 +160,14 @@ export class Collector extends Building {
       .closePath();
     baseGraphics.stroke({
       width: 8,
-      color: Collector.buildingParams.lineColors,
+      color: Collector.baseParams.lineColors,
       cap: "round",
     });
 
     for (let i = 0; i < 3; i++) {
       baseGraphics
         .circle(points[i].x, points[i].y, 12)
-        .fill(Collector.buildingParams.circlesColors);
+        .fill(Collector.baseParams.circlesColors);
     }
 
     Collector.baseTexture = generateTextureFromOrigin(baseGraphics);

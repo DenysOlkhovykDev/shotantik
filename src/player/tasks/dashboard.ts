@@ -1,4 +1,4 @@
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 import { Task, JobType } from "@tasks/task";
 
@@ -7,11 +7,11 @@ import { dijkstra } from "@utils/algorithms";
 export const dashboard: Task[] = [];
 
 export function getAvailableTaskWithHighestPriority(
-  currentBuilding: Building,
+  currentModule: Module,
   jobType: JobType,
 ) {
   if (dashboard.length > 0) {
-    const { distances } = dijkstra(currentBuilding);
+    const { distances } = dijkstra(currentModule);
 
     let bestTask: Task | undefined;
     let bestPriority = -Infinity;
@@ -22,14 +22,14 @@ export function getAvailableTaskWithHighestPriority(
 
       let totalDistance: number;
 
-      if (jobType === JobType.building || jobType === JobType.delivering) {
+      if (jobType === JobType.construction || jobType === JobType.delivering) {
         const [path, resource, distance] = task.getRouteForResource(
-          currentBuilding,
+          currentModule,
           false,
         );
 
         const freeSpace =
-          task.target.buildingConfig.inventorySize -
+          task.target.moduleConfig.inventorySize -
           task.target.resourceStorage.resources.length;
         const notCompletedTasks = task.blueprint?.tasks.length ?? 0;
 

@@ -1,16 +1,16 @@
 import { Graphics, Text } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
-import { BuildingClass, aircraft } from "@aircraft/aircraft";
-import { RecipeIngredient } from "@aircraft/building-parts/recipe-sign";
+import { Module, ModuleConfig } from "@aircraft/module";
+import { ModuleClass, aircraft } from "@aircraft/aircraft";
+import { RecipeIngredient } from "@aircraft/module-parts/recipe-sign";
 
 import { Resource } from "@resources/resource";
 import { Task, TaskStatus } from "@tasks/task";
 
 import { getDistance } from "@utils/basic-geometry";
 
-export class Blueprint extends Building {
-  private static readonly blueprintConfig: BuildingConfig = {
+export class Blueprint extends Module {
+  private static readonly blueprintConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 0,
 
@@ -27,12 +27,12 @@ export class Blueprint extends Building {
 
   static constructionRecipe = [];
 
-  private targetBuilding: BuildingClass;
+  private targetModule: ModuleClass;
   collisions = 0;
 
   tasks: Task[] = [];
-  buildResources: string[] = [];
-  reservedBuildResources: Resource[] = [];
+  constructionResources: string[] = [];
+  reservedConstructionResources: Resource[] = [];
 
   private DEBUGCollisionDisplay = new Text({
     text: "",
@@ -45,28 +45,28 @@ export class Blueprint extends Building {
   constructor(
     x: number,
     y: number,
-    targetBuilding: BuildingClass,
-    public targetBuildingType: string,
+    targetModule: ModuleClass,
+    public targetModuleType: string,
   ) {
     super(x, y, "Blueprint", false);
 
-    this.targetBuilding = targetBuilding;
+    this.targetModule = targetModule;
     this.draw();
 
     this.addChild(this.DEBUGCollisionDisplay);
   }
 
-  public get buildingConfig(): BuildingConfig {
-    if (this.targetBuilding) {
-      return this.targetBuilding.buildingConfig;
+  public get moduleConfig(): ModuleConfig {
+    if (this.targetModule) {
+      return this.targetModule.moduleConfig;
     } else {
       return Blueprint.blueprintConfig;
     }
   }
 
   public get constructionRecipe(): RecipeIngredient[] {
-    if (this.targetBuilding) {
-      return this.targetBuilding.constructionRecipe;
+    if (this.targetModule) {
+      return this.targetModule.constructionRecipe;
     } else {
       return Blueprint.constructionRecipe;
     }
@@ -83,17 +83,17 @@ export class Blueprint extends Building {
 
     baseGraphics
       .circle(
-        this.targetBuilding.buildingConfig.boundsCenter.x,
-        this.targetBuilding.buildingConfig.boundsCenter.y,
-        this.targetBuilding.buildingConfig.boundsRadius,
+        this.targetModule.moduleConfig.boundsCenter.x,
+        this.targetModule.moduleConfig.boundsCenter.y,
+        this.targetModule.moduleConfig.boundsRadius,
       )
       .fill({ alpha: 0 });
 
     this.drawDashedCircle(
       baseGraphics,
-      this.targetBuilding.buildingConfig.boundsCenter.x,
-      this.targetBuilding.buildingConfig.boundsCenter.y,
-      this.targetBuilding.buildingConfig.boundsRadius,
+      this.targetModule.moduleConfig.boundsCenter.x,
+      this.targetModule.moduleConfig.boundsCenter.y,
+      this.targetModule.moduleConfig.boundsRadius,
     );
 
     this.contentContainer.addChild(baseGraphics);
@@ -154,7 +154,7 @@ export class Blueprint extends Building {
     this.x += nx * speed * delta;
     this.y += ny * speed * delta;
     this.position.set(this.x, this.y);
-    this.orientByBuildDirection(this.roads[0].from);
+    this.orientByConstructionDirection(this.roads[0].from);
 
     for (const road of this.roads) {
       road.draw(road.from, road.to);
@@ -173,26 +173,26 @@ export class Blueprint extends Building {
     this.x += nx * speed * delta;
     this.y += ny * speed * delta;
     this.position.set(this.x, this.y);
-    this.orientByBuildDirection(this.roads[0].from);
+    this.orientByConstructionDirection(this.roads[0].from);
 
     for (const road of this.roads) {
       road.draw(road.from, road.to);
     }
   }
 
-  public checkAndMove(building: Building, delta: number) {
+  public checkAndMove(module: Module, delta: number) {
     const prevPosition = this.getBoundsCenter();
 
     if (
-      this.getDistanceToBuilding(building) <=
-      this.targetBuilding.buildingConfig.boundsRadius +
-        building.buildingConfig.boundsRadius +
+      this.getDistanceToModule(module) <=
+      this.targetModule.moduleConfig.boundsRadius +
+        module.moduleConfig.boundsRadius +
         20
     ) {
       this.collisions += 5 * delta;
       this.moveAwayFrom(
-        building.getBoundsCenter().x,
-        building.getBoundsCenter().y,
+        module.getBoundsCenter().x,
+        module.getBoundsCenter().y,
         delta,
         2,
         this.getBoundsCenter(),
@@ -200,8 +200,7 @@ export class Blueprint extends Building {
     }
 
     if (
-      this.getDistanceToSource() <=
-      this.targetBuilding.buildingConfig.minRoadLength
+      this.getDistanceToSource() <= this.targetModule.moduleConfig.minRoadLength
     ) {
       this.collisions += 1 * delta;
       this.moveAwayFrom(
@@ -213,8 +212,7 @@ export class Blueprint extends Building {
     }
 
     if (
-      this.getDistanceToSource() >=
-      this.targetBuilding.buildingConfig.maxRoadLength
+      this.getDistanceToSource() >= this.targetModule.moduleConfig.maxRoadLength
     ) {
       this.collisions += 1 * delta;
       this.moveTowards(
@@ -225,7 +223,7 @@ export class Blueprint extends Building {
       );
     }
 
-    this.checkRoadsCollision(building, delta);
+    this.checkRoadsCollision(module, delta);
 
     if (
       getDistance(
@@ -250,22 +248,22 @@ export class Blueprint extends Building {
     }
   }
 
-  private getDistanceToBuilding(building: Building) {
+  private getDistanceToModule(module: Module) {
     return getDistance(
-      building.getBoundsCenter().x,
-      building.getBoundsCenter().y,
+      module.getBoundsCenter().x,
+      module.getBoundsCenter().y,
       this.getBoundsCenter().x,
       this.getBoundsCenter().y,
     );
   }
 
   private getDistanceToSource() {
-    return this.getDistanceToBuilding(this.roads[0].from);
+    return this.getDistanceToModule(this.roads[0].from);
   }
 
-  private checkRoadsCollision(building: Building, delta: number) {
-    const minDist = this.targetBuilding.buildingConfig.boundsRadius + 25;
-    for (const road of building.roads) {
+  private checkRoadsCollision(module: Module, delta: number) {
+    const minDist = this.targetModule.moduleConfig.boundsRadius + 25;
+    for (const road of module.roads) {
       const fromCenter = road.from.getBaseCenter();
       const toCenter = road.to.getBaseCenter();
 
@@ -304,9 +302,9 @@ export class Blueprint extends Building {
     }
   }
 
-  public reserveBuildResource(resource: Resource) {
+  public reserveConstructionResource(resource: Resource) {
     resource.isReserved = true;
-    this.reservedBuildResources.push(resource);
+    this.reservedConstructionResources.push(resource);
   }
 
   public onBlueprintResourceAdded(task: Task, resource: Resource) {
@@ -315,7 +313,7 @@ export class Blueprint extends Building {
       if (index !== -1) {
         task.status = TaskStatus.completed;
         this.tasks.splice(index, 1);
-        this.reserveBuildResource(resource);
+        this.reserveConstructionResource(resource);
       }
     }
 
@@ -323,7 +321,7 @@ export class Blueprint extends Building {
       this.updateRecipeSign();
     }
 
-    this.blueprintToBuilding();
+    this.blueprintToModule();
   }
 
   public reuseUselessResource(resource: Resource) {
@@ -340,31 +338,30 @@ export class Blueprint extends Building {
     }
   }
 
-  public blueprintToBuilding() {
+  public blueprintToModule() {
     const source = this.roads[0]?.from;
     if (!source) return;
 
     const hasAllReservedResources =
-      this.reservedBuildResources.length === this.buildResources.length &&
-      this.reservedBuildResources.every((resource) =>
+      this.reservedConstructionResources.length ===
+        this.constructionResources.length &&
+      this.reservedConstructionResources.every((resource) =>
         source.resourceStorage.resources.includes(resource),
       );
 
     if (this.tasks.length === 0 && hasAllReservedResources) {
-      for (const resource of this.reservedBuildResources) {
+      for (const resource of this.reservedConstructionResources) {
         source.takeResourceByTypeWithoutRefresh(resource);
       }
-      this.reservedBuildResources = [];
+      this.reservedConstructionResources = [];
 
       const oldConstructionSource = aircraft.constructionSource;
 
       aircraft.setConstructionSource(source);
-      aircraft.addBuilding(this.x, this.y, this.targetBuildingType);
+      aircraft.addModule(this.x, this.y, this.targetModuleType);
       aircraft.deleteBlueprint(this);
       if (oldConstructionSource !== undefined) {
-        aircraft.setConstructionSource(
-          aircraft.buildings[oldConstructionSource],
-        );
+        aircraft.setConstructionSource(aircraft.modules[oldConstructionSource]);
       }
     }
   }
@@ -375,10 +372,10 @@ export class Blueprint extends Building {
     this.unsubscribe?.();
     this.unsubscribe = undefined;
 
-    for (const resource of this.reservedBuildResources) {
+    for (const resource of this.reservedConstructionResources) {
       resource.isReserved = false;
     }
-    this.reservedBuildResources = [];
+    this.reservedConstructionResources = [];
 
     for (const task of this.tasks) {
       source?.taskManager.cancelTask(task);
@@ -391,23 +388,23 @@ export class Blueprint extends Building {
   showRecipeState() {
     this.recipeSign.show(
       {
-        ingredients: this.buildResources.map((resourceName) => ({
+        ingredients: this.constructionResources.map((resourceName) => ({
           resourceName,
           amount: 1,
         })),
       },
       {
         layout: "vertical",
-        availableResources: this.reservedBuildResources.map(
+        availableResources: this.reservedConstructionResources.map(
           (resource) => resource.resourceType,
         ),
       },
     );
 
     this.recipeSign.position.set(
-      this.buildingConfig.boundsCenter.x + this.buildingConfig.boundsRadius + 6,
-      this.buildingConfig.boundsCenter.y -
-        (this.buildResources.length * 15 - 7) / 2,
+      this.moduleConfig.boundsCenter.x + this.moduleConfig.boundsRadius + 6,
+      this.moduleConfig.boundsCenter.y -
+        (this.constructionResources.length * 15 - 7) / 2,
     );
   }
 

@@ -10,8 +10,8 @@ import {
   getPositionOfEngineUpgradeButton,
   getPositionWhereToPlaceCollector,
   findFirstBlueprint,
-  findFirstBuilding,
-  findFirstBuildingByName,
+  findFirstModule,
+  findFirstModuleByName,
 } from "@utils/tutorial-positions";
 import {
   closeGameAboutTutorial,
@@ -31,7 +31,7 @@ import {
   hasClosedResearchMenu,
   hasOpenedQuestListDisplay,
   hasPlacedSecondBlueprint,
-  hasSelectedBuildingFromConstructionMenu,
+  hasSelectedModuleFromConstructionMenu,
   hasFirstTargetReached,
   isShownCraftSignOn,
   hasClosedRecipeSignTutorial,
@@ -41,26 +41,26 @@ import {
 
 export const defaultScenario: Scenario = {
   aircraft: {
-    buildings: [
+    modules: [
       { from: "", id: "p0", type: "Platform", x: 0, y: 0 },
       { from: "p0", id: "p1", type: "Platform", x: 0, y: 100 },
       { from: "p1", id: "p2", type: "Platform", x: 0, y: 200 },
     ],
     resources: [
-      { buildingId: "p1", resourceName: "Organic", amount: 1 },
-      { buildingId: "p1", resourceName: "Metal", amount: 2 },
+      { moduleId: "p1", resourceName: "Organic", amount: 1 },
+      { moduleId: "p1", resourceName: "Metal", amount: 2 },
     ],
     workers: [
-      { buildingId: "p2", profession: "building" },
-      { buildingId: "p1", profession: "production" },
-      { buildingId: "p0", profession: "delivering" },
+      { moduleId: "p2", profession: "construction" },
+      { moduleId: "p1", profession: "production" },
+      { moduleId: "p0", profession: "delivering" },
     ],
-    buildingTasks: [
+    constructionTasks: [
       {
         from: "p2",
         x: 0,
         y: 300,
-        buildingType: "Engine",
+        moduleType: "Engine",
       },
     ],
   },
@@ -151,11 +151,11 @@ from it`,
         showCondition: () => hasClosedQuestDisplay() && !hasBuilt("Engine"),
         hideCondition: () => hasClickedOnPlatform(),
         needOkButton: false,
-        target: { type: "finder", findTarget: () => findFirstBuilding() },
+        target: { type: "finder", findTarget: () => findFirstModule() },
       },
       {
         text: `Click to open
-building menu`,
+construction menu`,
         showCondition: () => hasClickedOnPlatform() && !hasBuilt("Engine"),
         hideCondition: () => hasClickedOnConstructionMenuButton(),
         needOkButton: false,
@@ -170,7 +170,7 @@ building menu`,
 this module`,
         showCondition: () =>
           hasClickedOnConstructionMenuButton() && !hasBuilt("Engine"),
-        hideCondition: () => hasSelectedBuildingFromConstructionMenu(),
+        hideCondition: () => hasSelectedModuleFromConstructionMenu(),
         needOkButton: false,
         target: {
           type: "coordinates",
@@ -182,7 +182,7 @@ this module`,
         text: `Place it
 here`,
         showCondition: () =>
-          hasSelectedBuildingFromConstructionMenu() && !hasBuilt("Engine"),
+          hasSelectedModuleFromConstructionMenu() && !hasBuilt("Engine"),
         hideCondition: () => hasPlacedSecondBlueprint(),
         needOkButton: false,
         target: {
@@ -200,7 +200,7 @@ this module`,
         needOkButton: false,
         target: {
           type: "finder",
-          findTarget: () => findFirstBuildingByName("Collector"),
+          findTarget: () => findFirstModuleByName("Collector"),
         },
       },
       {
@@ -215,7 +215,7 @@ is working here`,
         needOkButton: true,
         target: {
           type: "finder",
-          findTarget: () => findFirstBuildingByName("Collector"),
+          findTarget: () => findFirstModuleByName("Collector"),
         },
       },
       {
@@ -243,7 +243,7 @@ this module`,
         needOkButton: false,
         target: {
           type: "finder",
-          findTarget: () => findFirstBuildingByName("Mixer"),
+          findTarget: () => findFirstModuleByName("Mixer"),
         },
       },
       {
@@ -259,7 +259,7 @@ shows what it make.`,
         needOkButton: true,
         target: {
           type: "finder",
-          findTarget: () => findFirstBuildingByName("Mixer"),
+          findTarget: () => findFirstModuleByName("Mixer"),
         },
       },
       {
@@ -273,7 +273,7 @@ arrow`,
         needOkButton: false,
         target: {
           type: "finder",
-          findTarget: () => findFirstBuildingByName("Engine"),
+          findTarget: () => findFirstModuleByName("Engine"),
         },
       },
       {
@@ -296,7 +296,7 @@ menu`,
         needOkButton: false,
         target: {
           type: "finder",
-          findTarget: () => findFirstBuildingByName("Researcher"),
+          findTarget: () => findFirstModuleByName("Researcher"),
         },
       },
       {
@@ -343,7 +343,7 @@ your modules`,
       {
         name: "build collector",
         text: "Build x1",
-        building: "Collector",
+        module: "Collector",
         showCondition: () =>
           hasClosedNotEnoughResourcesTutorial() && !hasBuilt("Engine"),
         hideCondition: () => hasBuilt("Collector"),
@@ -351,7 +351,7 @@ your modules`,
       {
         name: "build farm",
         text: "Build x1",
-        building: "Farm",
+        module: "Farm",
         showCondition: () =>
           hasClosedNotEnoughResourcesTutorial() && !hasBuilt("Engine"),
         hideCondition: () => hasBuilt("Farm"),
@@ -359,7 +359,7 @@ your modules`,
       {
         name: "build extractor",
         text: "Build x1",
-        building: "Extractor",
+        module: "Extractor",
         showCondition: () =>
           hasClosedNotEnoughResourcesTutorial() && !hasBuilt("Engine"),
         hideCondition: () => hasBuilt("Extractor"),
@@ -367,7 +367,7 @@ your modules`,
       {
         name: "build mixer",
         text: "Build x1",
-        building: "Mixer",
+        module: "Mixer",
         showCondition: () =>
           hasBuilt("Collector") &&
           hasBuilt("Farm") &&
@@ -378,7 +378,7 @@ your modules`,
       {
         name: "build assembler",
         text: "Build x1",
-        building: "Assembler",
+        module: "Assembler",
         showCondition: () =>
           hasBuilt("Collector") &&
           hasBuilt("Farm") &&
@@ -389,7 +389,7 @@ your modules`,
       {
         name: "build grinder",
         text: "Build x1",
-        building: "Grinder",
+        module: "Grinder",
         showCondition: () =>
           hasBuilt("Collector") &&
           hasBuilt("Farm") &&
@@ -400,7 +400,7 @@ your modules`,
       {
         name: "wait for engine",
         text: "Wait until it is built",
-        building: "Engine",
+        module: "Engine",
         showCondition: () =>
           hasBuilt("Collector") &&
           hasBuilt("Farm") &&
@@ -420,7 +420,7 @@ your modules`,
       {
         name: "build researcher",
         text: "Build x1",
-        building: "Researcher",
+        module: "Researcher",
         showCondition: () => hasFirstTargetReached(),
         hideCondition: () => hasBuilt("Researcher"),
       },

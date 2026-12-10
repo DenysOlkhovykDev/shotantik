@@ -17,11 +17,11 @@ export function createUiElementsByScenario(scenario: UiElementsScenario) {
   }
 
   for (const quest of scenario.quests || []) {
-    if (quest.building !== undefined) {
-      questList.addBuildingQuest(
+    if (quest.module !== undefined) {
+      questList.addConstructionQuest(
         quest.name,
         quest.text,
-        quest.building,
+        quest.module,
         quest.showCondition,
         quest.hideCondition,
       );

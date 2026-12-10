@@ -2,7 +2,7 @@ import { Scenario } from "@test-situations/test-situation";
 
 export const sceneRender: Scenario = {
   aircraft: {
-    buildings: [
+    modules: [
       { from: "", id: "p0", type: "Platform", x: 0, y: -500 },
       { from: "p0", id: "collector", type: "Collector", x: -100, y: -500 },
 
@@ -38,22 +38,22 @@ export const sceneRender: Scenario = {
       { from: "p10", id: "researcher", type: "Researcher", x: -100, y: 500 },
     ],
     resources: [
-      { buildingId: "collector", resourceName: "Water", amount: 5 },
-      { buildingId: "farm", resourceName: "Organic", amount: 5 },
-      { buildingId: "extractor", resourceName: "Metal", amount: 5 },
-      { buildingId: "engine", resourceName: "Battery", amount: 1 },
-      { buildingId: "mixer", resourceName: "Gum", amount: 4 },
-      { buildingId: "grinder", resourceName: "Gear", amount: 4 },
-      { buildingId: "assembler", resourceName: "Truss", amount: 4 },
-      { buildingId: "junkyard", resourceName: "Truss", amount: 1 },
-      { buildingId: "junkyard", resourceName: "Gum", amount: 1 },
-      { buildingId: "junkyard", resourceName: "Gear", amount: 1 },
-      { buildingId: "junkyard", resourceName: "Water", amount: 1 },
-      { buildingId: "junkyard", resourceName: "Organic", amount: 1 },
-      { buildingId: "junkyard", resourceName: "Metal", amount: 1 },
-      { buildingId: "junkyard", resourceName: "Battery", amount: 1 },
+      { moduleId: "collector", resourceName: "Water", amount: 5 },
+      { moduleId: "farm", resourceName: "Organic", amount: 5 },
+      { moduleId: "extractor", resourceName: "Metal", amount: 5 },
+      { moduleId: "engine", resourceName: "Battery", amount: 1 },
+      { moduleId: "mixer", resourceName: "Gum", amount: 4 },
+      { moduleId: "grinder", resourceName: "Gear", amount: 4 },
+      { moduleId: "assembler", resourceName: "Truss", amount: 4 },
+      { moduleId: "junkyard", resourceName: "Truss", amount: 1 },
+      { moduleId: "junkyard", resourceName: "Gum", amount: 1 },
+      { moduleId: "junkyard", resourceName: "Gear", amount: 1 },
+      { moduleId: "junkyard", resourceName: "Water", amount: 1 },
+      { moduleId: "junkyard", resourceName: "Organic", amount: 1 },
+      { moduleId: "junkyard", resourceName: "Metal", amount: 1 },
+      { moduleId: "junkyard", resourceName: "Battery", amount: 1 },
     ],
-    workers: [{ buildingId: "p0", profession: "building" }],
+    workers: [{ moduleId: "p0", profession: "construction" }],
   },
 
   worldObjects: { researchPoints: [{ x: -300, y: -500 }] },

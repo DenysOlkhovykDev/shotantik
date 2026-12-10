@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
@@ -9,8 +9,8 @@ import {
 } from "@utils/basic-graphic";
 import { getRadialPoint } from "@utils/basic-geometry";
 
-export class Grinder extends Building {
-  static readonly buildingConfig: BuildingConfig = {
+export class Grinder extends Module {
+  static readonly moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 30,
 
@@ -40,13 +40,13 @@ export class Grinder extends Building {
     duration: 200,
   };
 
-  private static buildingParams = {
+  private static baseParams = {
     teeth: 16,
-    innerRadius: Grinder.buildingConfig.baseGraphicalSize,
-    outerRadius: Grinder.buildingConfig.baseGraphicalSize + 8,
+    innerRadius: Grinder.moduleConfig.baseGraphicalSize,
+    outerRadius: Grinder.moduleConfig.baseGraphicalSize + 8,
     baseColor: "#c5d7d4",
     strokeWidth: 1.5,
-    centerRadius: Grinder.buildingConfig.baseGraphicalSize - 3,
+    centerRadius: Grinder.moduleConfig.baseGraphicalSize - 3,
     centerColor: "#acc1bd",
     deepCenterColor: "#9eb0ac",
     rotationSpeed: 0.005,
@@ -61,15 +61,15 @@ export class Grinder extends Building {
     strokeWidth: 1.5,
     centerRadius: 3,
     centerColor: "#717877",
-    rotationSpeed: -((Grinder.buildingParams.rotationSpeed * 16) / 6),
+    rotationSpeed: -((Grinder.baseParams.rotationSpeed * 16) / 6),
   };
 
   // contentContainer
   // ├── gearSatellites
-  // └── buildingBase
+  // └── mainGear
   //      ├── baseGraphics
 
-  private buildingBase: Container = new Container();
+  private mainGear: Container = new Container();
 
   private gearSatellites: Graphics[] = [];
 
@@ -89,8 +89,8 @@ export class Grinder extends Building {
     this.createBaseTexture();
 
     const base = new Sprite(Grinder.baseTexture);
-    this.buildingBase.addChild(base);
-    this.contentContainer.addChild(this.buildingBase);
+    this.mainGear.addChild(base);
+    this.contentContainer.addChild(this.mainGear);
   }
 
   private createGearSatellites() {
@@ -111,7 +111,7 @@ export class Grinder extends Building {
       const { x, y } = getRadialPoint(
         i,
         Grinder.gearSatellitesParams.amount,
-        Grinder.buildingConfig.baseGraphicalSize,
+        Grinder.moduleConfig.baseGraphicalSize,
       );
 
       this.gearSatellites[i].position.set(x, y);
@@ -127,33 +127,33 @@ export class Grinder extends Building {
 
     makeGear(
       baseGraphics,
-      Grinder.buildingParams.teeth,
-      Grinder.buildingParams.innerRadius,
-      Grinder.buildingParams.outerRadius,
-      Grinder.buildingParams.baseColor,
-      Grinder.buildingParams.strokeWidth,
-      Grinder.buildingParams.centerRadius,
+      Grinder.baseParams.teeth,
+      Grinder.baseParams.innerRadius,
+      Grinder.baseParams.outerRadius,
+      Grinder.baseParams.baseColor,
+      Grinder.baseParams.strokeWidth,
+      Grinder.baseParams.centerRadius,
       "#414443",
     );
 
     makeBasicCircle(
       baseGraphics,
-      Grinder.buildingConfig.baseGraphicalSize - 5,
-      Grinder.buildingParams.centerColor,
+      Grinder.moduleConfig.baseGraphicalSize - 5,
+      Grinder.baseParams.centerColor,
       false,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Grinder.buildingConfig.baseGraphicalSize - 20,
-      Grinder.buildingParams.baseColor,
+      Grinder.moduleConfig.baseGraphicalSize - 20,
+      Grinder.baseParams.baseColor,
       false,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Grinder.buildingConfig.baseGraphicalSize - 23,
-      Grinder.buildingParams.deepCenterColor,
+      Grinder.moduleConfig.baseGraphicalSize - 23,
+      Grinder.baseParams.deepCenterColor,
       false,
     );
 
@@ -161,7 +161,7 @@ export class Grinder extends Building {
   }
 
   animation(delta: number) {
-    this.buildingBase.rotation += Grinder.buildingParams.rotationSpeed * delta;
+    this.mainGear.rotation += Grinder.baseParams.rotationSpeed * delta;
 
     for (let i = 0; i < Grinder.gearSatellitesParams.amount; i++) {
       this.gearSatellites[i].rotation +=

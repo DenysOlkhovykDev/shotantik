@@ -1,6 +1,6 @@
 import { Graphics, Container } from "pixi.js";
 
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 import { Inventory } from "@workers/worker-parts/inventory";
 import { TaskManager } from "@workers/worker-parts/task-manager";
@@ -24,7 +24,7 @@ export class Worker extends Container {
   constructor(
     x: number,
     y: number,
-    currentPlatform: Building,
+    currentPlatform: Module,
     profession: string,
   ) {
     super();
@@ -54,7 +54,7 @@ export class Worker extends Container {
     this.head.circle(5, -4, 2).fill("#ffffff");
 
     let jobColor = "#000000";
-    if (this.tasks.profession === "building") {
+    if (this.tasks.profession === "construction") {
       jobColor = "#127ce1";
     } else if (this.tasks.profession === "delivering") {
       jobColor = "#bdb434";
@@ -105,7 +105,7 @@ export class Worker extends Container {
     this.tasks.pickTask(this.navigator.currentPlatform);
     if (this.tasks.task) {
       if (this.tasks.profession === "production") {
-        this.navigator.pickPathToBuilding(this.tasks.task);
+        this.navigator.pickPathToModule(this.tasks.task);
       } else {
         this.navigator.pickPathToResource(this.tasks.task);
       }
@@ -113,7 +113,7 @@ export class Worker extends Container {
   }
 
   private handleMoving(delta: number) {
-    this.navigator.moveToTargetBuilding(this, Worker.movingSpeed, delta);
+    this.navigator.moveToTargetModule(this, Worker.movingSpeed, delta);
   }
 
   private handleStaying(delta: number) {
@@ -124,7 +124,7 @@ export class Worker extends Container {
       this.handleStoreOrGiveResource();
 
       if (this.tasks.task && this.inventory.storage) {
-        this.navigator.pickPathToBuilding(this.tasks.task);
+        this.navigator.pickPathToModule(this.tasks.task);
       }
     }
   }

@@ -13,30 +13,30 @@ import { defaultScenario } from "@test-scenarios/_default";
 import { defaultPlusStageTwo } from "@test-scenarios/_default+stage-2";
 import { defaultPlusStageThree } from "@test-scenarios/_default+stage-3";
 
-import { autoConstructionOfBuildings } from "@test-scenarios/auto-construction-of-buildings";
+import { autoConstructionOfModules } from "@test-scenarios/auto-construction-of-modules";
 import { cameraMoving } from "@test-scenarios/camera-moving";
 import { collisionBlueprints } from "@test-scenarios/collision-blueprints";
 import { constructionMenu } from "@test-scenarios/construction-menu";
-import { constructionOfBuildings } from "@test-scenarios/construction-of-buildings";
+import { constructionOfModules } from "@test-scenarios/construction-of-modules";
 import { constructionRoads } from "@test-scenarios/construction-roads";
 import { craftingResourcesForConstruction } from "@test-scenarios/crafting-resources-for-construction";
 import { craftingResources } from "@test-scenarios/crafting-resources";
 import { deleteBlueprint } from "@test-scenarios/delete-blueprint";
-import { deleteBuilding } from "@test-scenarios/delete-building";
+import { deleteModule } from "@test-scenarios/delete-module";
 import { deliveringPriorities } from "@test-scenarios/delivering-priorities";
 import { differentAngles } from "@test-scenarios/different-angles";
 import { engineGases } from "@test-scenarios/engine-gases";
 import { interfacePause } from "@test-scenarios/interface-pause";
 import { interfaceSpeed } from "@test-scenarios/interface-speed";
-import { manyBuildersOnDifferentTasks } from "@test-scenarios/many-builders-on-different-tasks";
-import { manyBuildersOnSameTask } from "@test-scenarios/many-builders-on-same-task";
+import { manyConstructorsOnDifferentTasks } from "@test-scenarios/many-constructors-on-different-tasks";
+import { manyConstructorsOnSameTask } from "@test-scenarios/many-constructors-on-same-task";
 import { manyDeliverersOnDifferentTasks } from "@test-scenarios/many-deliverers-on-different-tasks";
 import { manyDeliverersOnSameTask } from "@test-scenarios/many-deliverers-on-same-task";
 import { manyProducersOnDifferentTasks } from "@test-scenarios/many-producers-on-different-tasks";
 import { movingBlueprints } from "@test-scenarios/moving-blueprints";
 import { movingResources } from "@test-scenarios/moving-resources";
-import { multipleConstructionOfBuildings } from "@test-scenarios/multiple-construction-of-buildings";
-import { multipleConstructionOfDifferentBuildings } from "@test-scenarios/multiple-construction-of-different-buildings";
+import { multipleConstructionOfModules } from "@test-scenarios/multiple-construction-of-modules";
+import { multipleConstructionOfDifferentModules } from "@test-scenarios/multiple-construction-of-different-modules";
 import { multipleDelivering } from "@test-scenarios/multiple-delivering";
 import { productionPriorities } from "@test-scenarios/production-priorities";
 import { questlistManagement } from "@test-scenarios/questlist-management";
@@ -52,7 +52,7 @@ function getScenarioName() {
 }
 
 export interface AircraftScenario {
-  buildings: {
+  modules: {
     from: string;
     id: string;
     type: string;
@@ -61,13 +61,13 @@ export interface AircraftScenario {
   }[];
 
   resources?: {
-    buildingId: string;
+    moduleId: string;
     resourceName: string;
     amount: number;
   }[];
 
   workers?: {
-    buildingId: string;
+    moduleId: string;
     profession: string;
   }[];
 
@@ -78,14 +78,14 @@ export interface AircraftScenario {
     amount: number;
   }[];
 
-  buildingTasks?: {
+  constructionTasks?: {
     from: string;
     x: number;
     y: number;
-    buildingType: string;
+    moduleType: string;
   }[];
 
-  buildingAlternativeRoadsTasks?: {
+  constructionAlternativeRoadsTasks?: {
     from: string;
     to: string;
   }[];
@@ -112,7 +112,7 @@ export interface UiElementsScenario {
     text: string;
     showCondition: () => boolean;
     hideCondition: () => boolean;
-    building?: string;
+    module?: string;
     resource?: string;
   }[];
 
@@ -143,31 +143,31 @@ const scenarios: Record<string, Scenario> = {
   "default stage-2": defaultPlusStageTwo,
   "default stage-3": defaultPlusStageThree,
   // tests
-  "auto-construction-of-buildings": autoConstructionOfBuildings,
+  "auto-construction-of-modules": autoConstructionOfModules,
   "camera-moving": cameraMoving,
   "collision-blueprints": collisionBlueprints,
   "construction-menu": constructionMenu,
-  "construction-of-buildings": constructionOfBuildings,
+  "construction-of-modules": constructionOfModules,
   "construction-roads": constructionRoads,
   "crafting-resources-for-construction": craftingResourcesForConstruction,
   "crafting-resources": craftingResources,
   "delete-blueprint": deleteBlueprint,
-  "delete-building": deleteBuilding,
+  "delete-module": deleteModule,
   "delivering-priorities": deliveringPriorities,
   "different-angles": differentAngles,
   "engine-gases": engineGases,
   "interface-pause": interfacePause,
   "interface-speed": interfaceSpeed,
-  "many-builders-on-different-tasks": manyBuildersOnDifferentTasks,
-  "many-builders-on-same-task": manyBuildersOnSameTask,
+  "many-constructors-on-different-tasks": manyConstructorsOnDifferentTasks,
+  "many-constructors-on-same-task": manyConstructorsOnSameTask,
   "many-deliverers-on-different-tasks": manyDeliverersOnDifferentTasks,
   "many-deliverers-on-same-task": manyDeliverersOnSameTask,
   "many-producers-on-different-tasks": manyProducersOnDifferentTasks,
   "moving-blueprints": movingBlueprints,
   "moving-resources": movingResources,
-  "multiple-construction-of-buildings": multipleConstructionOfBuildings,
-  "multiple-construction-of-different-buildings":
-    multipleConstructionOfDifferentBuildings,
+  "multiple-construction-of-different-modules":
+    multipleConstructionOfDifferentModules,
+  "multiple-construction-of-modules": multipleConstructionOfModules,
   "multiple-delivering": multipleDelivering,
   "production-priorities": productionPriorities,
   "questlist-management": questlistManagement,

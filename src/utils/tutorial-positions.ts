@@ -36,12 +36,12 @@ export function findFirstBlueprint() {
   }
 }
 
-export function findFirstBuilding() {
-  if (aircraft.buildings.length > 0) {
-    const building = aircraft.buildings[0];
+export function findFirstModule() {
+  if (aircraft.modules.length > 0) {
+    const module = aircraft.modules[0];
     return {
-      x: building.x,
-      y: building.y,
+      x: module.x,
+      y: module.y,
     };
   } else {
     return {
@@ -51,14 +51,14 @@ export function findFirstBuilding() {
   }
 }
 
-export function findFirstBuildingByName(name: string) {
-  if (aircraft.buildings.length > 0) {
-    const buildings = aircraft.buildings.filter((b) => b.buildingType === name);
+export function findFirstModuleByName(name: string) {
+  if (aircraft.modules.length > 0) {
+    const modules = aircraft.modules.filter((b) => b.moduleType === name);
 
-    if (buildings.length > 0) {
+    if (modules.length > 0) {
       return {
-        x: buildings[0].x,
-        y: buildings[0].y,
+        x: modules[0].x,
+        y: modules[0].y,
       };
     } else {
       return {

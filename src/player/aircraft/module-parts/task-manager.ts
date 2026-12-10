@@ -1,4 +1,4 @@
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 import { Blueprint } from "@aircraft/blueprint";
 
 import { Task, JobType, TaskStatus } from "@tasks/task";
@@ -7,9 +7,9 @@ import { dashboard } from "@tasks/dashboard";
 export class TaskManager {
   readonly deliveringTasks: Task[] = [];
   readonly productionTasks: Task[] = [];
-  readonly buildingTasks: Task[] = [];
+  readonly constructionTasks: Task[] = [];
 
-  constructor(private readonly building: Building) {}
+  constructor(private readonly module: Module) {}
 
   public addTasks(
     jobType: JobType,
@@ -23,7 +23,7 @@ export class TaskManager {
 
     if (
       taskCount <= 0 ||
-      (jobType === JobType.production && !this.building.craftRecipe)
+      (jobType === JobType.production && !this.module.craftRecipe)
     ) {
       return tasks;
     }
@@ -32,7 +32,7 @@ export class TaskManager {
 
     for (let i = 0; i < taskCount; i++) {
       const task = new Task(
-        this.building,
+        this.module,
         jobType,
         priority,
         resource,
@@ -55,10 +55,10 @@ export class TaskManager {
   }
 
   public refreshTasks() {
-    if (!this.building.isDecorative) {
+    if (!this.module.isDecorative) {
       this.removeCompletedTasks();
 
-      if (!this.building.craftRecipe || this.building.priorityForTasks < 0) {
+      if (!this.module.craftRecipe || this.module.priorityForTasks < 0) {
         return;
       }
 
@@ -79,14 +79,14 @@ export class TaskManager {
 
   private syncDeliveryTasks() {
     const requiredResources =
-      this.building.craftingProcessor.getRequiredResourceCounts();
+      this.module.craftingProcessor.getRequiredResourceCounts();
     const missingResources = [...requiredResources].map(
       ([resourceName, requiredCount]) => ({
         resourceName,
         amount: Math.max(
           0,
           requiredCount -
-            this.building.resourceStorage.getResourceCount(resourceName),
+            this.module.resourceStorage.getResourceCount(resourceName),
         ),
       }),
     );
@@ -96,8 +96,8 @@ export class TaskManager {
     );
     const canFitMissingResources =
       totalMissingResources <=
-      this.building.buildingConfig.inventorySize -
-        this.building.resourceStorage.resources.length;
+      this.module.moduleConfig.inventorySize -
+        this.module.resourceStorage.resources.length;
 
     for (const missingResource of missingResources) {
       const tasks = this.deliveringTasks.filter(
@@ -126,7 +126,7 @@ export class TaskManager {
       if (tasksToCreate > 0) {
         this.addTasks(
           JobType.delivering,
-          this.building.priorityForTasks,
+          this.module.priorityForTasks,
           missingResource.resourceName,
           tasksToCreate,
         );
@@ -135,7 +135,7 @@ export class TaskManager {
   }
 
   private syncProductionTask() {
-    if (!this.building.craftingProcessor.canProduce()) {
+    if (!this.module.craftingProcessor.canProduce()) {
       for (const task of [...this.productionTasks]) {
         if (task.status === TaskStatus.available) {
           this.removeTask(task);
@@ -149,7 +149,7 @@ export class TaskManager {
       this.deliveringTasks.length === 0 &&
       this.productionTasks.length === 0
     ) {
-      this.addTasks(JobType.production, this.building.priorityForTasks);
+      this.addTasks(JobType.production, this.module.priorityForTasks);
     }
   }
 
@@ -169,12 +169,12 @@ export class TaskManager {
   private getTaskList(jobType: JobType) {
     if (jobType === JobType.delivering) return this.deliveringTasks;
     if (jobType === JobType.production) return this.productionTasks;
-    if (jobType === JobType.building) return this.buildingTasks;
+    if (jobType === JobType.construction) return this.constructionTasks;
 
     return [];
   }
 
   private getTaskLists() {
-    return [this.deliveringTasks, this.productionTasks, this.buildingTasks];
+    return [this.deliveringTasks, this.productionTasks, this.constructionTasks];
   }
 }

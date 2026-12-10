@@ -1,5 +1,5 @@
 import { FederatedPointerEvent, Graphics, Sprite } from "pixi.js";
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import { researchManager } from "@research/manager";
 
@@ -22,8 +22,8 @@ type RotationParams = {
   speed: number;
 };
 
-export class Researcher extends Building {
-  static buildingConfig: BuildingConfig = {
+export class Researcher extends Module {
+  static moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 32,
 
@@ -44,7 +44,7 @@ export class Researcher extends Building {
     { resourceName: "Water", amount: 3 },
   ];
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#908d92",
   };
 
@@ -148,8 +148,8 @@ export class Researcher extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Researcher.buildingConfig.baseGraphicalSize,
-      Researcher.buildingParams.baseColor,
+      Researcher.moduleConfig.baseGraphicalSize,
+      Researcher.baseParams.baseColor,
       true,
     );
 
