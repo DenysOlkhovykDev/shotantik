@@ -149,22 +149,22 @@ function onPointerDown(event: FederatedPointerEvent) {
     const position = targetsManager.toLocal(event.global);
     shootingManager.selectTarget(position.x, position.y);
   } else {
-    clickToBuild(event);
+    clickToConstruct(event);
   }
 }
 
-function clickToBuild(event: FederatedPointerEvent) {
-  const buildingType = constructionManager.getBuildingType();
+function clickToConstruct(event: FederatedPointerEvent) {
+  const moduleType = constructionManager.getModuleType();
 
-  if (buildingType !== "Road") {
-    if (buildingType !== undefined) {
+  if (moduleType !== "Road") {
+    if (moduleType !== undefined) {
       const local = aircraft.toLocal(event.global);
-      aircraft.addBlueprint(local.x, local.y, buildingType);
-      constructionManager.setBuildingType(undefined);
+      aircraft.addBlueprint(local.x, local.y, moduleType);
+      constructionManager.setModuleType(undefined);
     }
 
     aircraft.resetConstructionSource();
-    aircraft.deSelectAllBuildings();
+    aircraft.deSelectAllModules();
     aircraft.hideCraftSigns();
 
     constructionManager.hideButton();
@@ -250,7 +250,7 @@ function updateGame(deltaTime: number) {
 
   aircraft.workers.moveWorkers(deltaTime);
 
-  aircraft.buildingAnimations(deltaTime, angle);
+  aircraft.moduleAnimations(deltaTime, angle);
 
   aircraft.movingBlueprints(deltaTime);
 

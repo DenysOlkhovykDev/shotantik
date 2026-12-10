@@ -2,22 +2,22 @@ import { Scenario } from "@test-situations/test-situation";
 
 export const craftingResourcesForConstruction: Scenario = {
   aircraft: {
-    buildings: [
+    modules: [
       { from: "", id: "p0", type: "Platform", x: 0, y: 0 },
       { from: "p0", id: "collector", type: "Collector", x: -100, y: 0 },
       { from: "p0", id: "extractor", type: "Extractor", x: 100, y: 0 },
       { from: "p0", id: "farm", type: "Farm", x: 0, y: -100 },
     ],
     workers: [
-      { buildingId: "p0", profession: "production" },
-      { buildingId: "p0", profession: "building" },
+      { moduleId: "p0", profession: "production" },
+      { moduleId: "p0", profession: "construction" },
     ],
-    buildingTasks: [
+    constructionTasks: [
       {
         from: "p0",
         x: 0,
         y: 200,
-        buildingType: "Platform",
+        moduleType: "Platform",
       },
     ],
   },

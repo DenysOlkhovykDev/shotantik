@@ -52,11 +52,10 @@ export function moveWorld(
 
 function thrustShip(delta: number, thrustInput: number) {
   const thrust = Math.max(-1, Math.min(1, thrustInput));
-  const engines = aircraft.buildings.filter((b) => b.buildingType === "Engine");
+  const engines = aircraft.modules.filter((b) => b.moduleType === "Engine");
   const targetVelocity =
     thrust *
-    ((30 * (engines.length * Engine.speedModifier)) /
-      aircraft.buildings.length);
+    ((30 * (engines.length * Engine.speedModifier)) / aircraft.modules.length);
   const thrustResponse = 1 - Math.exp(-0.02 * delta);
 
   aircraft.motionParameters.thrustVelocity = zeroIfTiny(
@@ -99,11 +98,10 @@ function thrustShip(delta: number, thrustInput: number) {
 
 function turnShip(delta: number, turnInput: number) {
   const turn = Math.max(-1, Math.min(1, turnInput));
-  const engines = aircraft.buildings.filter((b) => b.buildingType === "Engine");
+  const engines = aircraft.modules.filter((b) => b.moduleType === "Engine");
   const targetTurn =
     turn *
-    ((0.1 * (engines.length * Engine.speedModifier)) /
-      aircraft.buildings.length);
+    ((0.1 * (engines.length * Engine.speedModifier)) / aircraft.modules.length);
   const turnResponse = 1 - Math.exp(-0.08 * delta);
 
   aircraft.motionParameters.angularVelocity = zeroIfTiny(

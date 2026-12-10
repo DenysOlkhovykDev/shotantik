@@ -6,10 +6,10 @@ import {
   CanvasTextMetrics,
 } from "pixi.js";
 
-import { buildingMap } from "@aircraft/aircraft";
+import { moduleMap } from "@aircraft/aircraft";
 import { Platform } from "@aircraft/modules/platform";
 
-import { buildingThemes } from "@themes/building-themes";
+import { moduleThemes } from "@themes/module-themes";
 import { resourceThemes } from "@themes/resource-themes";
 import { createResource } from "@resources/create-resources";
 
@@ -18,7 +18,7 @@ export interface Quest {
   showCondition: () => boolean;
   hideCondition: () => boolean;
   isActive: boolean;
-  building?: string;
+  module?: string;
   resource?: string;
 }
 
@@ -30,8 +30,8 @@ export class QuestListDisplay extends Container {
 
     backgroundColor: "#cfcbc8",
 
-    buildingLabelX: 10,
-    buildingLabelY: 15,
+    moduleLabelX: 10,
+    moduleLabelY: 15,
   };
 
   private displayBackground = new Graphics();
@@ -63,8 +63,8 @@ export class QuestListDisplay extends Container {
     quests.forEach((item) => {
       const width =
         CanvasTextMetrics.measureText(item.text, this.textStyle).width +
-        QuestListDisplay.params.buildingLabelX * 2 +
-        (item.building !== undefined || item.resource !== undefined
+        QuestListDisplay.params.moduleLabelX * 2 +
+        (item.module !== undefined || item.resource !== undefined
           ? QuestListDisplay.params.rowHeight
           : 0);
 
@@ -158,8 +158,8 @@ export class QuestListDisplay extends Container {
 
     this.createDisplayItemText(item.text, container);
 
-    if (item.building !== undefined) {
-      this.createBuildingImage(item.building, container);
+    if (item.module !== undefined) {
+      this.createModuleImage(item.module, container);
     } else if (item.resource !== undefined) {
       this.createResourceImage(item.resource, container);
     }
@@ -185,14 +185,14 @@ export class QuestListDisplay extends Container {
       style: this.textStyle,
     });
 
-    text.x = QuestListDisplay.params.buildingLabelX;
+    text.x = QuestListDisplay.params.moduleLabelX;
     text.y = QuestListDisplay.params.rowHeight / 2 - text.height / 2;
 
     text.eventMode = "none";
     container.addChild(text);
   }
 
-  private createBuildingImage(buildingType: string, container: Container) {
+  private createModuleImage(moduleType: string, container: Container) {
     const background = new Graphics()
       .roundRect(
         this.columnWidth - QuestListDisplay.params.rowHeight,
@@ -201,26 +201,23 @@ export class QuestListDisplay extends Container {
         QuestListDisplay.params.rowHeight,
         QuestListDisplay.params.borderRadius - QuestListDisplay.params.gap,
       )
-      .fill(
-        buildingThemes.find((item) => item.buildingType === buildingType)
-          ?.color,
-      );
+      .fill(moduleThemes.find((item) => item.moduleType === moduleType)?.color);
 
     container.addChild(background);
 
-    const BuildingClass = buildingMap[buildingType] || Platform;
+    const ModuleClass = moduleMap[moduleType] || Platform;
 
-    const building = new BuildingClass(
+    const module = new ModuleClass(
       this.columnWidth - QuestListDisplay.params.rowHeight / 2,
       QuestListDisplay.params.rowHeight / 2,
       true,
     );
 
-    building.scale = 0.5;
-    building.eventMode = "none";
-    building.contentContainer.filters = [];
+    module.scale = 0.5;
+    module.eventMode = "none";
+    module.contentContainer.filters = [];
 
-    container.addChild(building);
+    container.addChild(module);
   }
 
   private createResourceImage(resourceType: string, container: Container) {

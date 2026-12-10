@@ -14,7 +14,7 @@ class EventManager {
     this.updateQuests();
   }
 
-  public blueprintBuilded() {
+  public blueprintConstructed() {
     this.updateTutorials();
   }
 
@@ -30,7 +30,7 @@ class EventManager {
     this.updateTutorials();
   }
 
-  public buildingBuilded() {
+  public moduleConstructed() {
     this.updateAll();
   }
 
@@ -54,7 +54,7 @@ class EventManager {
     this.updateAll();
   }
 
-  public buildingClicked() {
+  public moduleClicked() {
     this.updateTutorials();
   }
 

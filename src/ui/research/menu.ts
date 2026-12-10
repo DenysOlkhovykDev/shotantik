@@ -2,20 +2,20 @@ import { Container, Graphics, Text } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
-import { buildingMap } from "@aircraft/aircraft";
+import { moduleMap } from "@aircraft/aircraft";
 import { Platform } from "@aircraft/modules/platform";
 
 import { Road } from "@roads/road";
 import { Worker } from "@workers/worker";
 
-import { buildingThemes, buildingTheme } from "@themes/building-themes";
+import { moduleThemes, moduleTheme } from "@themes/module-themes";
 
-interface ResearchMenuItem extends buildingTheme {
+interface ResearchMenuItem extends moduleTheme {
   level: number;
 }
 
 export class ResearchMenu extends Container {
-  public menuItems: ResearchMenuItem[] = buildingThemes
+  public menuItems: ResearchMenuItem[] = moduleThemes
     .filter((item) =>
       [
         "Collector",
@@ -26,7 +26,7 @@ export class ResearchMenu extends Container {
         "Grinder",
         "Engine",
         "Road",
-      ].includes(item.buildingType),
+      ].includes(item.moduleType),
     )
     .map((item) => ({
       ...item,
@@ -129,13 +129,13 @@ export class ResearchMenu extends Container {
   private createInfoBlock(item: ResearchMenuItem, container: Container) {
     this.createInfoBackground(item.color, container);
 
-    if (item.buildingType === "Road") {
+    if (item.moduleType === "Road") {
       this.createRoadImage(container);
     } else {
-      this.createBuildingImage(item.buildingType, container);
+      this.createModuleImage(item.moduleType, container);
     }
 
-    if (item.buildingType === "Road" || item.buildingType === "Engine") {
+    if (item.moduleType === "Road" || item.moduleType === "Engine") {
       this.createIncreaseSpeedSymbol(container);
     } else {
       this.createDecreaseTimeSymbol(container);
@@ -151,7 +151,7 @@ export class ResearchMenu extends Container {
       ResearchMenu.params.borderRadius -
       ResearchMenu.params.gap;
     const levelPartWidth = ResearchMenu.params.columnWidth / 5;
-    const buildingImagePartWidth = ResearchMenu.params.rowHeight;
+    const moduleImagePartWidth = ResearchMenu.params.rowHeight;
 
     const background = new Graphics()
       .roundRect(
@@ -183,7 +183,7 @@ export class ResearchMenu extends Container {
       .roundRect(
         0,
         0,
-        buildingImagePartWidth,
+        moduleImagePartWidth,
         ResearchMenu.params.rowHeight,
         ResearchMenu.params.borderRadius - ResearchMenu.params.gap,
       )
@@ -205,20 +205,20 @@ export class ResearchMenu extends Container {
     container.addChild(road);
   }
 
-  private createBuildingImage(buildingName: string, container: Container) {
-    const BuildingClass = buildingMap[buildingName] || Platform;
+  private createModuleImage(moduleName: string, container: Container) {
+    const ModuleClass = moduleMap[moduleName] || Platform;
 
-    const building = new BuildingClass(
+    const module = new ModuleClass(
       ResearchMenu.params.rowHeight / 2,
       ResearchMenu.params.rowHeight / 2,
       true,
     );
 
-    building.scale = 0.5;
-    building.eventMode = "none";
-    building.contentContainer.filters = [];
+    module.scale = 0.5;
+    module.eventMode = "none";
+    module.contentContainer.filters = [];
 
-    container.addChild(building);
+    container.addChild(module);
   }
 
   private createIncreaseSpeedSymbol(container: Container) {
@@ -277,8 +277,8 @@ export class ResearchMenu extends Container {
 
     const valueText = new Text({
       text: this.getItemValueChangeInPercent(
-        this.getItemCurrentValue(item.buildingType),
-        this.getItemValueForLevel(item.buildingType, item.level + 1),
+        this.getItemCurrentValue(item.moduleType),
+        this.getItemValueForLevel(item.moduleType, item.level + 1),
       ),
       style: textStyle,
     });
@@ -342,27 +342,27 @@ export class ResearchMenu extends Container {
       if (this.useOneUpgradePoint()) {
         item.level++;
 
-        if (item.buildingType === "Road") {
+        if (item.moduleType === "Road") {
           Worker.movingSpeed = this.getItemValueForLevel(
-            item.buildingType,
+            item.moduleType,
             item.level,
           );
-        } else if (item.buildingType === "Engine") {
-          const EngineClass = buildingMap["Engine"];
+        } else if (item.moduleType === "Engine") {
+          const EngineClass = moduleMap["Engine"];
 
           EngineClass.speedModifier = this.getItemValueForLevel(
-            item.buildingType,
+            item.moduleType,
             item.level,
           );
         } else {
-          const BuildingClass = buildingMap[item.buildingType] || Platform;
+          const ModuleClass = moduleMap[item.moduleType] || Platform;
 
           if (
-            BuildingClass.craftRecipe !== undefined &&
-            BuildingClass.craftRecipe.duration !== undefined
+            ModuleClass.craftRecipe !== undefined &&
+            ModuleClass.craftRecipe.duration !== undefined
           ) {
-            BuildingClass.craftRecipe.duration = this.getItemValueForLevel(
-              item.buildingType,
+            ModuleClass.craftRecipe.duration = this.getItemValueForLevel(
+              item.moduleType,
               item.level,
             );
           }
@@ -379,19 +379,19 @@ export class ResearchMenu extends Container {
     if (name === "Road") {
       return Worker.movingSpeed;
     } else if (name === "Engine") {
-      const EngineClass = buildingMap["Engine"];
+      const EngineClass = moduleMap["Engine"];
 
       if (EngineClass.speedModifier !== undefined) {
         return EngineClass.speedModifier;
       }
     } else {
-      const BuildingClass = buildingMap[name] || Platform;
+      const ModuleClass = moduleMap[name] || Platform;
 
       if (
-        BuildingClass.craftRecipe !== undefined &&
-        BuildingClass.craftRecipe.duration !== undefined
+        ModuleClass.craftRecipe !== undefined &&
+        ModuleClass.craftRecipe.duration !== undefined
       ) {
-        return BuildingClass.craftRecipe.duration;
+        return ModuleClass.craftRecipe.duration;
       }
     }
     return 0;
@@ -482,9 +482,9 @@ export class ResearchMenu extends Container {
 
     for (let i = 0; i < this.valueTextElements.length; i++) {
       this.valueTextElements[i].text = this.getItemValueChangeInPercent(
-        this.getItemCurrentValue(this.menuItems[i].buildingType),
+        this.getItemCurrentValue(this.menuItems[i].moduleType),
         this.getItemValueForLevel(
-          this.menuItems[i].buildingType,
+          this.menuItems[i].moduleType,
           this.menuItems[i].level + 1,
         ),
       );

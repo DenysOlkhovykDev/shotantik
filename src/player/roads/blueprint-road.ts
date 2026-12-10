@@ -1,7 +1,7 @@
 import { Graphics } from "pixi.js";
 
 import { aircraft } from "@aircraft/aircraft";
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 import { Resource } from "@resources/resource";
 import { Task, TaskStatus } from "@tasks/task";
@@ -17,18 +17,18 @@ export class BlueprintRoad {
 
   graphic: Graphics;
 
-  reservedBuildResource: Resource | undefined = undefined;
+  reservedConstructionResource: Resource | undefined = undefined;
   task: Task | undefined;
 
   constructor(
-    public from: Building,
-    public to: Building,
+    public from: Module,
+    public to: Module,
   ) {
     this.graphic = new Graphics();
     this.draw(from, to);
   }
 
-  draw(from: Building, to: Building) {
+  draw(from: Module, to: Module) {
     this.graphic.clear();
 
     this.drawDashedLine(from, to);
@@ -36,7 +36,7 @@ export class BlueprintRoad {
     this.graphic.eventMode = "none";
   }
 
-  private drawDashedLine(from: Building, to: Building, dash = 8, gap = 14) {
+  private drawDashedLine(from: Module, to: Module, dash = 8, gap = 14) {
     const fromCenter = from.getBaseCenter();
     const toCenter = to.getBaseCenter();
     const decorationCenter = to.getBoundsCenter();
@@ -58,7 +58,7 @@ export class BlueprintRoad {
       decorationDy * decorationDy -
       projection * projection;
     const radiusSquared =
-      to.buildingConfig.boundsRadius * to.buildingConfig.boundsRadius;
+      to.moduleConfig.boundsRadius * to.moduleConfig.boundsRadius;
 
     let effectiveDistance = distance;
     if (perpendicularDistanceSquared <= radiusSquared) {
@@ -102,9 +102,9 @@ export class BlueprintRoad {
     }
   }
 
-  public reserveBuildResource(resource: Resource) {
+  public reserveConstructionResource(resource: Resource) {
     resource.isReserved = true;
-    this.reservedBuildResource = resource;
+    this.reservedConstructionResource = resource;
   }
 
   public onBlueprintResourceAdded(task: Task, resource: Resource) {
@@ -112,7 +112,7 @@ export class BlueprintRoad {
       if (task === this.task) {
         task.status = TaskStatus.completed;
         this.task = undefined;
-        this.reserveBuildResource(resource);
+        this.reserveConstructionResource(resource);
       }
     }
 
@@ -120,16 +120,18 @@ export class BlueprintRoad {
   }
 
   public blueprintRoadToRoad() {
-    if (this.reservedBuildResource) {
+    if (this.reservedConstructionResource) {
       const hasAllReservedResources =
         this.from.resourceStorage.resources.includes(
-          this.reservedBuildResource,
+          this.reservedConstructionResource,
         );
 
       if (this.task === undefined && hasAllReservedResources) {
-        this.from.takeResourceByTypeWithoutRefresh(this.reservedBuildResource);
+        this.from.takeResourceByTypeWithoutRefresh(
+          this.reservedConstructionResource,
+        );
 
-        this.reservedBuildResource = undefined;
+        this.reservedConstructionResource = undefined;
 
         aircraft.addRoad(this.from, this.to);
 

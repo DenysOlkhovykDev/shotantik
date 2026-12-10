@@ -1,30 +1,29 @@
 import { Scenario } from "@test-situations/test-situation";
 
-export const multipleConstructionOfDifferentBuildings: Scenario = {
+export const multipleConstructionOfModules: Scenario = {
   aircraft: {
-    buildings: [
+    modules: [
       { from: "", id: "p0", type: "Platform", x: 0, y: 0 },
       { from: "p0", id: "p1", type: "Platform", x: 200, y: -100 },
       { from: "p0", id: "p2", type: "Platform", x: 200, y: 100 },
     ],
     resources: [
-      { buildingId: "p1", resourceName: "Organic", amount: 8 },
-      { buildingId: "p2", resourceName: "Water", amount: 2 },
-      { buildingId: "p2", resourceName: "Metal", amount: 1 },
+      { moduleId: "p1", resourceName: "Organic", amount: 5 },
+      { moduleId: "p2", resourceName: "Water", amount: 5 },
     ],
-    workers: [{ buildingId: "p0", profession: "building" }],
-    buildingTasks: [
+    workers: [{ moduleId: "p0", profession: "construction" }],
+    constructionTasks: [
       {
         from: "p0",
         x: 0,
         y: -150,
-        buildingType: "Platform",
+        moduleType: "Platform",
       },
       {
         from: "p0",
         x: 0,
         y: 150,
-        buildingType: "Assembler",
+        moduleType: "Platform",
       },
     ],
   },

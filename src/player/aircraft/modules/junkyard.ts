@@ -1,6 +1,6 @@
 import { Graphics, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
@@ -16,8 +16,8 @@ type Particle = {
   delay: number;
 };
 
-export class Junkyard extends Building {
-  static readonly buildingConfig: BuildingConfig = {
+export class Junkyard extends Module {
+  static readonly moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 52,
 
@@ -37,7 +37,7 @@ export class Junkyard extends Building {
     { resourceName: "Water", amount: 2 },
   ];
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#cac8a5",
   };
 
@@ -72,8 +72,8 @@ export class Junkyard extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Junkyard.buildingConfig.baseGraphicalSize,
-      Junkyard.buildingParams.baseColor,
+      Junkyard.moduleConfig.baseGraphicalSize,
+      Junkyard.baseParams.baseColor,
       true,
     );
 

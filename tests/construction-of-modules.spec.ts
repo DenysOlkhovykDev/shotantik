@@ -2,12 +2,12 @@ import { test, expect } from "@playwright/test";
 
 import { testSettings, skipFrames, initGame } from "@test-infra/test-infra";
 
-const testName = "multiple-construction-of-different-buildings";
+const testName = "construction-of-modules";
 
 test(testName, async ({ page }) => {
   await initGame(page, testName);
 
-  await skipFrames(page, 35);
+  await skipFrames(page, 15);
 
   const screenshot = await page.locator("canvas").screenshot();
 

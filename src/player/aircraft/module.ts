@@ -7,12 +7,12 @@ import {
   Recipe,
   RecipeIngredient,
   RecipeSign,
-} from "@aircraft/building-parts/recipe-sign";
-import { ResourceStorage } from "@aircraft/building-parts/resource-storage";
-import { TaskManager } from "@aircraft/building-parts/task-manager";
-import { CraftingProcessor } from "@aircraft/building-parts/crafting-processor";
-import { GeometryCalculator } from "@aircraft/building-parts/geometry-calculator";
-import { shadowFilter } from "@aircraft/building-parts/shadow-filter";
+} from "@aircraft/module-parts/recipe-sign";
+import { ResourceStorage } from "@aircraft/module-parts/resource-storage";
+import { TaskManager } from "@aircraft/module-parts/task-manager";
+import { CraftingProcessor } from "@aircraft/module-parts/crafting-processor";
+import { GeometryCalculator } from "@aircraft/module-parts/geometry-calculator";
+import { shadowFilter } from "@aircraft/module-parts/shadow-filter";
 
 import { Road } from "@roads/road";
 import { Task } from "@tasks/task";
@@ -27,7 +27,7 @@ import { shootingManager } from "@shooting/manager";
 
 import { getRadialPoint } from "@utils/basic-geometry";
 
-export interface BuildingConfig {
+export interface ModuleConfig {
   storageCenter: {
     x: number;
     y: number;
@@ -50,19 +50,19 @@ export interface BuildingConfig {
   maxRoadLength: number;
 }
 
-export abstract class Building extends Container {
+export abstract class Module extends Container {
   // ├── recipeSign
   // ├── DEBUGTaskDisplay
-  // └── buildingContainer
+  // └── baseContainer
   //     ├── contentContainer
   //     └── resourceStorage
 
-  buildingContainer: Container;
+  baseContainer: Container;
 
   shadowFilter = new shadowFilter();
 
   contentContainer: Container;
-  static readonly buildingConfig: BuildingConfig;
+  static readonly moduleConfig: ModuleConfig;
   static baseTexture: Texture;
   geometry: GeometryCalculator;
 
@@ -81,36 +81,36 @@ export abstract class Building extends Container {
 
   private DEBUGTaskDisplay: Graphics = new Graphics();
 
-  public get buildingConfig(): BuildingConfig {
-    return (this.constructor as typeof Building).buildingConfig;
+  public get moduleConfig(): ModuleConfig {
+    return (this.constructor as typeof Module).moduleConfig;
   }
 
   public get constructionRecipe(): RecipeIngredient[] {
-    return (this.constructor as typeof Building).constructionRecipe;
+    return (this.constructor as typeof Module).constructionRecipe;
   }
 
   public get craftRecipe(): Recipe | undefined {
-    return (this.constructor as typeof Building).craftRecipe;
+    return (this.constructor as typeof Module).craftRecipe;
   }
 
   constructor(
     public positionX: number,
     public positionY: number,
-    public buildingType: string,
+    public moduleType: string,
     public isDecorative: boolean,
   ) {
     super();
 
     this.initEvents();
 
-    this.buildingContainer = new Container();
+    this.baseContainer = new Container();
     this.contentContainer = new Container();
 
     this.geometry = new GeometryCalculator(this);
     this.craftingProcessor = new CraftingProcessor(this);
     this.resourceStorage = new ResourceStorage(
-      this.buildingConfig.inventorySize,
-      this.buildingConfig.storageRadius,
+      this.moduleConfig.inventorySize,
+      this.moduleConfig.storageRadius,
     );
     this.taskManager = new TaskManager(this);
 
@@ -118,10 +118,10 @@ export abstract class Building extends Container {
     this.y = this.positionY;
 
     this.addChild(this.DEBUGTaskDisplay);
-    this.buildingContainer.addChild(this.shadowFilter);
-    this.buildingContainer.addChild(this.contentContainer);
-    this.buildingContainer.addChild(this.resourceStorage);
-    this.addChild(this.buildingContainer);
+    this.baseContainer.addChild(this.shadowFilter);
+    this.baseContainer.addChild(this.contentContainer);
+    this.baseContainer.addChild(this.resourceStorage);
+    this.addChild(this.baseContainer);
     this.addChild(this.recipeSign);
 
     this.geometry.applyGeometryTransform();
@@ -156,7 +156,7 @@ export abstract class Building extends Container {
     joystick.hide();
 
     aircraft.hideCraftSigns();
-    aircraft.deSelectAllBuildings();
+    aircraft.deSelectAllModules();
 
     constructionManager.hideButton();
     constructionManager.hideMenu();
@@ -171,21 +171,21 @@ export abstract class Building extends Container {
     if (needResetConstructionSettings) {
       aircraft.resetConstructionSource();
 
-      constructionManager.setBuildingType(undefined);
+      constructionManager.setModuleType(undefined);
       constructionManager.updateDisplay();
     }
 
-    aircraft.selectBuilding(this);
+    aircraft.selectModule(this);
     this.shadowFilter.createSelectShadow(this.contentContainer);
     this.showRecipeState();
 
-    eventManager.buildingClicked();
+    eventManager.moduleClicked();
   }
 
   // Geometry
 
-  public orientByBuildDirection(from: Building) {
-    this.geometry.orientByBuildDirection(from);
+  public orientByConstructionDirection(from: Module) {
+    this.geometry.orientByConstructionDirection(from);
   }
 
   public getBaseCenter() {
@@ -206,7 +206,7 @@ export abstract class Building extends Container {
     if (!this.isDecorative) {
       this.taskManager.refreshTasks();
 
-      if (import.meta.env.VITE_IS_DEBUG_BUILDING_TASKS === "true") {
+      if (import.meta.env.VITE_IS_DEBUG_MODULE_TASKS === "true") {
         this.updateTaskDisplay();
       }
     }
@@ -215,37 +215,37 @@ export abstract class Building extends Container {
   private updateTaskDisplay() {
     this.DEBUGTaskDisplay.clear();
 
-    const buildingTaskList = [
+    const taskList = [
       ...this.taskManager.deliveringTasks,
       ...this.taskManager.productionTasks,
-      ...this.taskManager.buildingTasks,
+      ...this.taskManager.constructionTasks,
     ];
 
-    for (let i = 0; i < buildingTaskList.length; i++) {
+    for (let i = 0; i < taskList.length; i++) {
       const { x, y } = getRadialPoint(
         i,
         16,
-        this.buildingConfig.boundsRadius + 16,
+        this.moduleConfig.boundsRadius + 16,
       );
 
-      if (buildingTaskList[i].jobType === "delivering") {
+      if (taskList[i].jobType === "delivering") {
         this.DEBUGTaskDisplay.circle(x, y, 10).fill("#ffff00");
-      } else if (buildingTaskList[i].jobType === "production") {
+      } else if (taskList[i].jobType === "production") {
         this.DEBUGTaskDisplay.circle(x, y, 10).fill("#00ff00");
-      } else if (buildingTaskList[i].jobType === "building") {
+      } else if (taskList[i].jobType === "construction") {
         this.DEBUGTaskDisplay.circle(x, y, 10).fill("#0000ff");
       }
 
-      if (buildingTaskList[i].status === "available") {
+      if (taskList[i].status === "available") {
         this.DEBUGTaskDisplay.circle(x, y, 6).fill("#ffffff");
-      } else if (buildingTaskList[i].status === "inProgress") {
+      } else if (taskList[i].status === "inProgress") {
         this.DEBUGTaskDisplay.circle(x, y, 6)
           .fill("#ffffff")
           .moveTo(x, y - 4)
           .lineTo(x, y)
           .lineTo(x + 4, y + 4)
           .stroke({ width: 2, color: "#000000" });
-      } else if (buildingTaskList[i].status === "completed") {
+      } else if (taskList[i].status === "completed") {
         this.DEBUGTaskDisplay.circle(x, y, 6).fill("#000000");
       }
     }

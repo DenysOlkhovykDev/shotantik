@@ -2,7 +2,7 @@ import { Scenario } from "@test-situations/test-situation";
 
 export const engineGases: Scenario = {
   aircraft: {
-    buildings: [
+    modules: [
       { from: "", id: "p0", type: "Platform", x: 0, y: 0 },
       { from: "p0", id: "engine1", type: "Engine", x: 0, y: 100 },
       { from: "p0", id: "engine2", type: "Engine", x: 100, y: 100 },

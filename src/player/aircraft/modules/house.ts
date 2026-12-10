@@ -1,6 +1,6 @@
 import { Graphics, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
@@ -8,8 +8,8 @@ import {
 } from "@utils/basic-graphic";
 import { getRadialPoint } from "@utils/basic-geometry";
 
-export class House extends Building {
-  static readonly buildingConfig: BuildingConfig = {
+export class House extends Module {
+  static readonly moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 17,
 
@@ -35,7 +35,7 @@ export class House extends Building {
     color: "#000000",
   };
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#72ac4a",
     centerColor: "#5b8937",
   };
@@ -48,7 +48,7 @@ export class House extends Building {
 
   private antennasState = { currentAmount: 3 };
 
-  private buildingState = {
+  private houseState = {
     growingDirection: 1,
     size: 1,
     changeSizeDelay: 300,
@@ -79,11 +79,11 @@ export class House extends Building {
       const cos = Math.cos(angle + House.antennasParams.angleOffset);
       const sin = Math.sin(angle + House.antennasParams.angleOffset);
 
-      const x1 = cos * (House.buildingConfig.baseGraphicalSize - 5);
-      const y1 = sin * (House.buildingConfig.baseGraphicalSize - 5);
+      const x1 = cos * (House.moduleConfig.baseGraphicalSize - 5);
+      const y1 = sin * (House.moduleConfig.baseGraphicalSize - 5);
 
-      const x2 = cos * (House.buildingConfig.baseGraphicalSize + 18);
-      const y2 = sin * (House.buildingConfig.baseGraphicalSize + 18);
+      const x2 = cos * (House.moduleConfig.baseGraphicalSize + 18);
+      const y2 = sin * (House.moduleConfig.baseGraphicalSize + 18);
 
       this.antennasGraphics[i]
         .moveTo(x1, y1)
@@ -103,15 +103,15 @@ export class House extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      House.buildingConfig.baseGraphicalSize,
-      House.buildingParams.baseColor,
+      House.moduleConfig.baseGraphicalSize,
+      House.baseParams.baseColor,
       true,
     );
 
     makeBasicCircle(
       baseGraphics,
-      House.buildingConfig.baseGraphicalSize - 18,
-      House.buildingParams.centerColor,
+      House.moduleConfig.baseGraphicalSize - 18,
+      House.baseParams.centerColor,
       false,
     );
 
@@ -125,22 +125,21 @@ export class House extends Building {
   }
 
   animation(delta: number) {
-    if (this.buildingState.changeSizeDelay <= 0) {
-      this.buildingState.size +=
-        0.01 * delta * this.buildingState.growingDirection;
-      if (this.buildingState.size > 1.1) {
-        this.buildingState.growingDirection = -1;
+    if (this.houseState.changeSizeDelay <= 0) {
+      this.houseState.size += 0.01 * delta * this.houseState.growingDirection;
+      if (this.houseState.size > 1.1) {
+        this.houseState.growingDirection = -1;
         // this.antennasParams.currentAmount--;
         // this.updateAntennasVisibility();
       }
-      if (this.buildingState.size <= 1) {
-        this.buildingState.growingDirection = 1;
-        this.buildingState.changeSizeDelay = 300;
+      if (this.houseState.size <= 1) {
+        this.houseState.growingDirection = 1;
+        this.houseState.changeSizeDelay = 300;
       }
 
-      this.contentContainer.scale.set(this.buildingState.size);
+      this.contentContainer.scale.set(this.houseState.size);
     } else {
-      this.buildingState.changeSizeDelay -= delta;
+      this.houseState.changeSizeDelay -= delta;
     }
   }
 }

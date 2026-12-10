@@ -37,13 +37,13 @@ class Header extends Container {
 
   updateHeader() {
     if (
-      aircraft.selectedBuilding.index !== undefined &&
-      aircraft.selectedBuilding.index >= 0 &&
-      !constructionManager.getBuildingType()
+      aircraft.selectedModule.index !== undefined &&
+      aircraft.selectedModule.index >= 0 &&
+      !constructionManager.getModuleType()
     ) {
-      const buildingType = aircraft.getSelectedNodeType();
+      const moduleType = aircraft.getSelectedNodeType();
 
-      if (buildingType !== undefined) {
+      if (moduleType !== undefined) {
         this.infoButton.show();
         this.deleteButton.show();
       } else {

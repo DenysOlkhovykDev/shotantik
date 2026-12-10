@@ -1,6 +1,6 @@
 import { FederatedPointerEvent, Graphics, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import { joystick } from "@joystick/joystick";
 
@@ -20,8 +20,8 @@ interface Particle {
   isActive: boolean;
 }
 
-export class Engine extends Building {
-  static buildingConfig: BuildingConfig = {
+export class Engine extends Module {
+  static moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 12,
 
@@ -56,14 +56,14 @@ export class Engine extends Building {
     amount: 3,
     tracesWidth: 1.6,
     traceRadiuses: [
-      Engine.buildingConfig.baseGraphicalSize - 14,
-      Engine.buildingConfig.baseGraphicalSize - 10,
-      Engine.buildingConfig.baseGraphicalSize - 5,
+      Engine.moduleConfig.baseGraphicalSize - 14,
+      Engine.moduleConfig.baseGraphicalSize - 10,
+      Engine.moduleConfig.baseGraphicalSize - 5,
     ],
     color: "#a7a7a7",
   };
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#c9c9c9",
   };
 
@@ -118,13 +118,13 @@ export class Engine extends Building {
       const { x: x1, y: y1 } = getRadialPoint(
         i * 8,
         Engine.propellerParams.amount * 8,
-        Engine.buildingConfig.baseGraphicalSize,
+        Engine.moduleConfig.baseGraphicalSize,
       );
 
       const { x: x2, y: y2 } = getRadialPoint(
         i * 8 - 1,
         Engine.propellerParams.amount * 8,
-        Engine.buildingConfig.baseGraphicalSize + Engine.propellerParams.size,
+        Engine.moduleConfig.baseGraphicalSize + Engine.propellerParams.size,
       );
 
       this.propellerGraphics.moveTo(x1, y1).lineTo(x2, y2).stroke({
@@ -148,8 +148,8 @@ export class Engine extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Engine.buildingConfig.baseGraphicalSize,
-      Engine.buildingParams.baseColor,
+      Engine.moduleConfig.baseGraphicalSize,
+      Engine.baseParams.baseColor,
       true,
     );
 
@@ -172,13 +172,13 @@ export class Engine extends Building {
       const { x: x1, y: y1 } = getRadialPoint(
         i,
         Engine.decoPropellerParams.amount,
-        Engine.buildingConfig.baseGraphicalSize - 15,
+        Engine.moduleConfig.baseGraphicalSize - 15,
       );
 
       const { x: x2, y: y2 } = getRadialPoint(
         i,
         Engine.decoPropellerParams.amount,
-        Engine.buildingConfig.baseGraphicalSize - 4,
+        Engine.moduleConfig.baseGraphicalSize - 4,
       );
 
       baseGraphics.moveTo(x1, y1).lineTo(x2, y2);
@@ -257,11 +257,11 @@ export class Engine extends Building {
 
   private resetParticle(particle: Particle) {
     particle.gfx.x = getRandomCoordinate(
-      Engine.buildingConfig.baseGraphicalSize,
+      Engine.moduleConfig.baseGraphicalSize,
       7,
     );
     particle.gfx.y = getRandomCoordinate(
-      Engine.buildingConfig.baseGraphicalSize,
+      Engine.moduleConfig.baseGraphicalSize,
       7,
     );
 

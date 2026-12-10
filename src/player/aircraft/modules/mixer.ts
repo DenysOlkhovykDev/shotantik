@@ -1,6 +1,6 @@
 import { Graphics, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
@@ -8,8 +8,8 @@ import {
 } from "@utils/basic-graphic";
 import { getRadialPoint } from "@utils/basic-geometry";
 
-export class Mixer extends Building {
-  static readonly buildingConfig: BuildingConfig = {
+export class Mixer extends Module {
+  static readonly moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 32,
 
@@ -47,7 +47,7 @@ export class Mixer extends Building {
     stroke: "#000000",
   };
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#cc92c3",
     decorativeCirclesColor: "#b762ac",
     amountOfDecorativeCircles: 6,
@@ -85,7 +85,7 @@ export class Mixer extends Building {
       const { x: cx, y: cy } = getRadialPoint(
         i,
         Mixer.satellitesParams.amount,
-        Mixer.buildingConfig.baseGraphicalSize - 5,
+        Mixer.moduleConfig.baseGraphicalSize - 5,
       );
 
       this.satellitesGraphics[i].position.set(cx, cy);
@@ -111,8 +111,8 @@ export class Mixer extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Mixer.buildingConfig.baseGraphicalSize,
-      Mixer.buildingParams.baseColor,
+      Mixer.moduleConfig.baseGraphicalSize,
+      Mixer.baseParams.baseColor,
       true,
     );
 
@@ -122,32 +122,30 @@ export class Mixer extends Building {
   }
 
   private makeDecorativeCircles(baseGraphics: Graphics) {
-    baseGraphics
-      .circle(0, 0, 8)
-      .fill(Mixer.buildingParams.decorativeCirclesColor);
+    baseGraphics.circle(0, 0, 8).fill(Mixer.baseParams.decorativeCirclesColor);
 
-    for (let i = 0; i < Mixer.buildingParams.amountOfDecorativeCircles; i++) {
+    for (let i = 0; i < Mixer.baseParams.amountOfDecorativeCircles; i++) {
       const { x, y } = getRadialPoint(
         i * 2 - 1,
-        Mixer.buildingParams.amountOfDecorativeCircles * 2,
-        Mixer.buildingConfig.baseGraphicalSize - 24,
+        Mixer.baseParams.amountOfDecorativeCircles * 2,
+        Mixer.moduleConfig.baseGraphicalSize - 24,
       );
 
       baseGraphics
         .circle(x, y, 6)
-        .fill(Mixer.buildingParams.decorativeCirclesColor);
+        .fill(Mixer.baseParams.decorativeCirclesColor);
     }
 
-    for (let i = 0; i < Mixer.buildingParams.amountOfDecorativeCircles; i++) {
+    for (let i = 0; i < Mixer.baseParams.amountOfDecorativeCircles; i++) {
       const { x, y } = getRadialPoint(
         i,
-        Mixer.buildingParams.amountOfDecorativeCircles,
-        Mixer.buildingConfig.baseGraphicalSize - 12,
+        Mixer.baseParams.amountOfDecorativeCircles,
+        Mixer.moduleConfig.baseGraphicalSize - 12,
       );
 
       baseGraphics
         .circle(x, y, 8)
-        .fill(Mixer.buildingParams.decorativeCirclesColor);
+        .fill(Mixer.baseParams.decorativeCirclesColor);
     }
   }
 

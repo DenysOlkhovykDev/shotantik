@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 import { testSettings, skipFrames, initGame } from "@test-infra/test-infra";
 
-const testName = "construction-of-buildings";
+const testName = "auto-construction-of-modules";
 
 test(testName, async ({ page }) => {
   await initGame(page, testName);

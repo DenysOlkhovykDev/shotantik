@@ -1,5 +1,5 @@
 import { FederatedPointerEvent, Graphics, Sprite } from "pixi.js";
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 import { aircraft } from "@aircraft/aircraft";
 
 import { constructionManager } from "@construction/manager";
@@ -10,8 +10,8 @@ import {
 } from "@utils/basic-graphic";
 import { eventManager } from "@events/manager";
 
-export class Platform extends Building {
-  static readonly buildingConfig: BuildingConfig = {
+export class Platform extends Module {
+  static readonly moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 32,
 
@@ -31,7 +31,7 @@ export class Platform extends Building {
     { resourceName: "Water", amount: 1 },
   ];
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#d2c7a7",
     centerColor: "#c3b497",
   };
@@ -57,15 +57,15 @@ export class Platform extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Platform.buildingConfig.baseGraphicalSize,
-      Platform.buildingParams.baseColor,
+      Platform.moduleConfig.baseGraphicalSize,
+      Platform.baseParams.baseColor,
       true,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Platform.buildingConfig.baseGraphicalSize - 10,
-      Platform.buildingParams.centerColor,
+      Platform.moduleConfig.baseGraphicalSize - 10,
+      Platform.baseParams.centerColor,
       false,
     );
 
@@ -79,19 +79,18 @@ export class Platform extends Building {
     constructionManager.showButton();
     aircraft.showCraftSigns();
 
-    const buildingType = constructionManager.getBuildingType();
+    const moduleType = constructionManager.getModuleType();
 
-    if (buildingType === "Road") {
+    if (moduleType === "Road") {
       const from =
-        aircraft.buildings.length > 0 &&
-        aircraft.constructionSource !== undefined
-          ? aircraft.buildings[aircraft.constructionSource]
+        aircraft.modules.length > 0 && aircraft.constructionSource !== undefined
+          ? aircraft.modules[aircraft.constructionSource]
           : undefined;
 
       if (from && from !== this) {
         const result = aircraft.addAlternativeBlueprintRoad(from, this);
         if (result) {
-          constructionManager.setBuildingType(undefined);
+          constructionManager.setModuleType(undefined);
 
           aircraft.resetConstructionSource();
           constructionManager.updateDisplay();

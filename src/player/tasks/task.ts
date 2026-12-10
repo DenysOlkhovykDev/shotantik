@@ -1,5 +1,5 @@
 import { aircraft } from "@aircraft/aircraft";
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 import { Blueprint } from "@aircraft/blueprint";
 
 import { Resource } from "@resources/resource";
@@ -8,7 +8,7 @@ import { aStar, dijkstra, buildPath } from "@utils/algorithms";
 
 export const JobType = {
   delivering: "delivering",
-  building: "building",
+  construction: "construction",
   production: "production",
   defend: "defend",
 } as const;
@@ -26,38 +26,38 @@ export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus];
 export class Task {
   status: TaskStatus = TaskStatus.available;
   reservedResource?: Resource;
-  reservedAt?: Building;
+  reservedAt?: Module;
 
   constructor(
-    public target: Building,
+    public target: Module,
     public jobType: JobType,
     public priority: number,
     public resource?: string,
     public blueprint?: Blueprint,
   ) {}
 
-  public getRouteForTarget(current: Building): Building[] {
+  public getRouteForTarget(current: Module): Module[] {
     return aStar(current, this.target);
   }
 
   public getRouteForResource(
-    start: Building,
+    start: Module,
     reserve: boolean,
-  ): [Building[], Resource | undefined, number | undefined] {
+  ): [Module[], Resource | undefined, number | undefined] {
     const { distances, previous } = dijkstra(start);
 
-    let bestBuilding: Building | undefined = undefined;
+    let bestModule: Module | undefined = undefined;
     let bestDistance = Infinity;
     let bestResource: Resource | undefined = undefined;
 
-    for (const building of aircraft.buildings) {
-      if (building === this.target) continue;
+    for (const module of aircraft.modules) {
+      if (module === this.target) continue;
 
-      const resource = this.findNeededResource(building);
+      const resource = this.findNeededResource(module);
 
       if (resource) {
-        const distanceToResource = distances.get(building);
-        const { distances: distancesFromResource } = dijkstra(building);
+        const distanceToResource = distances.get(module);
+        const { distances: distancesFromResource } = dijkstra(module);
         const distanceFromResourceToTarget = distancesFromResource.get(
           this.target,
         );
@@ -75,21 +75,21 @@ export class Task {
 
         if (totalDistance < bestDistance) {
           bestDistance = totalDistance;
-          bestBuilding = building;
+          bestModule = module;
           bestResource = resource;
         }
       }
     }
 
-    if (!bestBuilding || !bestResource) return [[], undefined, undefined];
+    if (!bestModule || !bestResource) return [[], undefined, undefined];
 
     if (reserve) {
       bestResource.isReserved = true;
       this.reservedResource = bestResource;
-      this.reservedAt = bestBuilding;
+      this.reservedAt = bestModule;
     }
 
-    return [buildPath(previous, bestBuilding), bestResource, bestDistance];
+    return [buildPath(previous, bestModule), bestResource, bestDistance];
   }
 
   public releaseResourceReservation() {
@@ -101,8 +101,8 @@ export class Task {
     this.reservedAt = undefined;
   }
 
-  private findNeededResource(building: Building): Resource | undefined {
-    for (const resource of building.resourceStorage.resources) {
+  private findNeededResource(module: Module): Resource | undefined {
+    for (const resource of module.resourceStorage.resources) {
       if (resource.resourceType === this.resource && !resource.isReserved) {
         return resource;
       }

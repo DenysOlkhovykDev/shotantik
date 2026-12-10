@@ -1,4 +1,4 @@
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 import { Task, JobType, TaskStatus } from "@tasks/task";
 import { getAvailableTaskWithHighestPriority } from "@tasks/dashboard";
@@ -12,10 +12,10 @@ export class TaskManager {
 
   constructor(public profession: string) {}
 
-  public pickTask(currentPlatform: Building) {
+  public pickTask(currentPlatform: Module) {
     if (!this.task) {
-      if (this.profession === "building") {
-        this.task = this.takeTask(currentPlatform, JobType.building);
+      if (this.profession === "construction") {
+        this.task = this.takeTask(currentPlatform, JobType.construction);
       } else if (this.profession === "delivering") {
         this.task = this.takeTask(currentPlatform, JobType.delivering);
       } else if (this.profession === "production") {
@@ -24,7 +24,7 @@ export class TaskManager {
     }
   }
 
-  private takeTask(currentPlatform: Building, jobType: JobType) {
+  private takeTask(currentPlatform: Module, jobType: JobType) {
     const task = getAvailableTaskWithHighestPriority(currentPlatform, jobType);
 
     if (task) {
@@ -74,7 +74,7 @@ export class TaskManager {
     this.productionProgress = 0;
   }
 
-  public takeResource(currentPlatform: Building) {
+  public takeResource(currentPlatform: Module) {
     if (
       this.task?.reservedResource &&
       this.task.reservedAt === currentPlatform

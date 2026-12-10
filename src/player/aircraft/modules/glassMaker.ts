@@ -1,6 +1,6 @@
 import { Graphics, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
@@ -8,8 +8,8 @@ import {
   makeCircle,
 } from "@utils/basic-graphic";
 
-export class GlassMaker extends Building {
-  static readonly buildingConfig: BuildingConfig = {
+export class GlassMaker extends Module {
+  static readonly moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 12,
 
@@ -53,14 +53,14 @@ export class GlassMaker extends Building {
       0 + 15,
       0,
       base,
-      GlassMaker.buildingConfig.boundsRadius,
+      GlassMaker.moduleConfig.boundsRadius,
       "#beff74",
       false,
     );
 
     makeBasicCircle(
       base,
-      GlassMaker.buildingConfig.baseGraphicalSize,
+      GlassMaker.moduleConfig.baseGraphicalSize,
       "#74f6ff",
       true,
     );

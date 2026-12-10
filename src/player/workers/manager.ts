@@ -1,6 +1,6 @@
 import { Container } from "pixi.js";
 
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 import { Worker } from "@workers/worker";
 
@@ -11,10 +11,10 @@ export class Workers {
     x: number,
     y: number,
     container: Container,
-    currentPlatform: Building,
+    currentModule: Module,
     profession: string,
   ) {
-    const worker = new Worker(x, y, currentPlatform, profession);
+    const worker = new Worker(x, y, currentModule, profession);
     this.workers.push(worker);
     container.addChild(worker);
   }

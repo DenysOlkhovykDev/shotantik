@@ -7,7 +7,7 @@ import { ConstructionMenu } from "@construction/menu";
 import { ConstructionDisplay } from "@construction/display";
 import { header } from "@header/manager";
 
-import { buildingTheme } from "@themes/building-themes";
+import { moduleTheme } from "@themes/module-themes";
 import {
   getConstructionDisplayPosition,
   getConstructionButtonPosition,
@@ -19,7 +19,7 @@ export class ConstructionManager extends Container {
   private menu: ConstructionMenu | undefined = undefined;
   private display: ConstructionDisplay;
 
-  private buildingType: string | undefined = undefined;
+  private moduleType: string | undefined = undefined;
 
   constructor() {
     super();
@@ -53,7 +53,7 @@ export class ConstructionManager extends Container {
 
   public initialize() {
     this.menu = new ConstructionMenu(
-      this.setBuildingType,
+      this.setModuleType,
       getConstructionMenuPosition().x,
       getConstructionMenuPosition().y,
     );
@@ -93,7 +93,7 @@ export class ConstructionManager extends Container {
     return false;
   }
 
-  public addMenuElement(newItem: buildingTheme) {
+  public addMenuElement(newItem: moduleTheme) {
     if (this.menu) {
       this.menu.menuItems.push(newItem);
 
@@ -114,23 +114,23 @@ export class ConstructionManager extends Container {
   }
 
   public updateDisplay() {
-    const buildingType = this.getBuildingType();
+    const moduleType = this.getModuleType();
 
-    this.display.update(buildingType);
+    this.display.update(moduleType);
   }
 
   public isButtonVisible() {
     return this.button.isVisible();
   }
 
-  public setBuildingType = (type: string | undefined) => {
-    this.buildingType = type;
+  public setModuleType = (type: string | undefined) => {
+    this.moduleType = type;
 
     header.updateHeader();
   };
 
-  public getBuildingType() {
-    return this.buildingType;
+  public getModuleType() {
+    return this.moduleType;
   }
 }
 

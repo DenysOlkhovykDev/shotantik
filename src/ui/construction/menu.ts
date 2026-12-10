@@ -1,19 +1,19 @@
 import { Container, Graphics } from "pixi.js";
 
-import { buildingMap } from "@aircraft/aircraft";
+import { moduleMap } from "@aircraft/aircraft";
 import { Platform } from "@aircraft/modules/platform";
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 import {
   RecipeIngredient,
   RecipeSign,
-} from "@aircraft/building-parts/recipe-sign";
+} from "@aircraft/module-parts/recipe-sign";
 
 import { Road } from "@roads/road";
 
-import { buildingThemes, buildingTheme } from "@themes/building-themes";
+import { moduleThemes, moduleTheme } from "@themes/module-themes";
 
 export class ConstructionMenu extends Container {
-  public menuItems: buildingTheme[] = buildingThemes.filter((item) =>
+  public menuItems: moduleTheme[] = moduleThemes.filter((item) =>
     [
       "Collector",
       "Farm",
@@ -24,7 +24,7 @@ export class ConstructionMenu extends Container {
       "Platform",
       "Engine",
       "Road",
-    ].includes(item.buildingType),
+    ].includes(item.moduleType),
   );
 
   private menuBackground = new Graphics();
@@ -46,7 +46,7 @@ export class ConstructionMenu extends Container {
   private menuHeight!: number;
 
   constructor(
-    private setBuildingType: (type: string | undefined) => void,
+    private setModuleType: (type: string | undefined) => void,
     x: number,
     y: number,
   ) {
@@ -115,20 +115,20 @@ export class ConstructionMenu extends Container {
     });
   }
 
-  private createMenuItem(item: buildingTheme, container: Container) {
-    this.createMenuItemBackground(item.color, container, item.buildingType);
+  private createMenuItem(item: moduleTheme, container: Container) {
+    this.createMenuItemBackground(item.color, container, item.moduleType);
 
-    if (item.buildingType === "Road") {
+    if (item.moduleType === "Road") {
       this.createRoadImage(container);
     } else {
-      this.createBuildingImage(item.buildingType, container);
+      this.createModuleImage(item.moduleType, container);
     }
   }
 
   private createMenuItemBackground(
     backgroundColor: string,
     container: Container,
-    buildingType: string,
+    moduleType: string,
   ) {
     const background = new Graphics()
       .roundRect(
@@ -144,7 +144,7 @@ export class ConstructionMenu extends Container {
     background.cursor = "pointer";
 
     background.on("pointerdown", () => {
-      this.setBuildingType(buildingType);
+      this.setModuleType(moduleType);
     });
     container.addChild(background);
   }
@@ -162,49 +162,49 @@ export class ConstructionMenu extends Container {
 
     const constructionRecipe = [{ resourceName: "Metal", amount: 1 }];
 
-    this.createBuildingRecipe(constructionRecipe, container);
+    this.createConstructionRecipe(constructionRecipe, container);
   }
 
-  private createBuildingImage(buildingName: string, container: Container) {
-    const BuildingClass = buildingMap[buildingName] || Platform;
+  private createModuleImage(moduleName: string, container: Container) {
+    const ModuleClass = moduleMap[moduleName] || Platform;
 
-    const building = new BuildingClass(
+    const module = new ModuleClass(
       ConstructionMenu.params.columnWidth / 2.5,
       ConstructionMenu.params.rowHeight / 2.5,
       true,
     );
 
-    building.scale = 0.75;
-    building.eventMode = "none";
-    building.contentContainer.filters = [];
+    module.scale = 0.75;
+    module.eventMode = "none";
+    module.contentContainer.filters = [];
 
-    container.addChild(building);
+    container.addChild(module);
 
-    this.createBuildingRecipe(building.constructionRecipe, container);
-    this.createCraftRecipe(building, container);
+    this.createConstructionRecipe(module.constructionRecipe, container);
+    this.createCraftRecipe(module, container);
   }
 
-  private createCraftRecipe(building: Building, container: Container) {
-    if (building.craftRecipe) {
-      building.showRecipeInfo();
+  private createCraftRecipe(module: Module, container: Container) {
+    if (module.craftRecipe) {
+      module.showRecipeInfo();
 
-      building.recipeSign.position.set(
+      module.recipeSign.position.set(
         ConstructionMenu.params.columnWidth / 2,
         ConstructionMenu.params.rowHeight - 18,
       );
 
-      container.addChild(building.recipeSign);
+      container.addChild(module.recipeSign);
     }
   }
 
-  private createBuildingRecipe(
-    buildingRecipe: RecipeIngredient[],
+  private createConstructionRecipe(
+    constructionRecipe: RecipeIngredient[],
     container: Container,
   ) {
     const recipeSign = new RecipeSign();
     recipeSign.show(
       {
-        ingredients: buildingRecipe.map((ingredient) => ({
+        ingredients: constructionRecipe.map((ingredient) => ({
           resourceName: ingredient.resourceName,
           amount: ingredient.amount,
         })),

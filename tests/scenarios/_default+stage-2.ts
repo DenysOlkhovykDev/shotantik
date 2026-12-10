@@ -4,8 +4,8 @@ import { defaultScenario } from "@test-scenarios/_default";
 
 export const defaultPlusStageTwo: Scenario = {
   aircraft: {
-    buildings: [
-      ...defaultScenario.aircraft.buildings,
+    modules: [
+      ...defaultScenario.aircraft.modules,
       { from: "p0", id: "collector", type: "Collector", x: -100, y: -50 },
       { from: "p0", id: "extractor", type: "Extractor", x: 100, y: -50 },
       { from: "p0", id: "farm", type: "Farm", x: 0, y: -100 },
@@ -15,12 +15,12 @@ export const defaultPlusStageTwo: Scenario = {
       { from: "p2", id: "engine", type: "Engine", x: 0, y: 300 },
     ],
     resources: [
-      { buildingId: "collector", resourceName: "Water", amount: 5 },
-      { buildingId: "farm", resourceName: "Organic", amount: 5 },
-      { buildingId: "extractor", resourceName: "Metal", amount: 5 },
-      { buildingId: "mixer", resourceName: "Gum", amount: 2 },
-      { buildingId: "grinder", resourceName: "Gear", amount: 2 },
-      { buildingId: "assembler", resourceName: "Truss", amount: 2 },
+      { moduleId: "collector", resourceName: "Water", amount: 5 },
+      { moduleId: "farm", resourceName: "Organic", amount: 5 },
+      { moduleId: "extractor", resourceName: "Metal", amount: 5 },
+      { moduleId: "mixer", resourceName: "Gum", amount: 2 },
+      { moduleId: "grinder", resourceName: "Gear", amount: 2 },
+      { moduleId: "assembler", resourceName: "Truss", amount: 2 },
     ],
     workers: [...(defaultScenario.aircraft.workers ?? [])],
   },

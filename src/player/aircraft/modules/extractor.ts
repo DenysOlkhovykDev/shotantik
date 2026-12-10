@@ -1,6 +1,6 @@
 import { Graphics, Triangle, Sprite } from "pixi.js";
 
-import { Building, BuildingConfig } from "@aircraft/building";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
@@ -8,8 +8,8 @@ import {
 } from "@utils/basic-graphic";
 import { getRadialPoint, getRadialLine } from "@utils/basic-geometry";
 
-export class Extractor extends Building {
-  static buildingConfig: BuildingConfig = {
+export class Extractor extends Module {
+  static moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 32,
 
@@ -48,7 +48,7 @@ export class Extractor extends Building {
     stroke: "#000000",
   };
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#b06667",
     ringColor: "#965859",
     centerColor: "#c08484",
@@ -93,11 +93,11 @@ export class Extractor extends Building {
       const cos = Math.cos(angle + Extractor.antennasParams.angleOffset);
       const sin = Math.sin(angle + Extractor.antennasParams.angleOffset);
 
-      const x1 = cos * (Extractor.buildingConfig.baseGraphicalSize - 5);
-      const y1 = sin * (Extractor.buildingConfig.baseGraphicalSize - 5);
+      const x1 = cos * (Extractor.moduleConfig.baseGraphicalSize - 5);
+      const y1 = sin * (Extractor.moduleConfig.baseGraphicalSize - 5);
 
-      const x2 = cos * (Extractor.buildingConfig.baseGraphicalSize + 18);
-      const y2 = sin * (Extractor.buildingConfig.baseGraphicalSize + 18);
+      const x2 = cos * (Extractor.moduleConfig.baseGraphicalSize + 18);
+      const y2 = sin * (Extractor.moduleConfig.baseGraphicalSize + 18);
 
       this.antennasGraphics[i]
         .moveTo(x1, y1)
@@ -117,8 +117,8 @@ export class Extractor extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Extractor.buildingConfig.baseGraphicalSize,
-      Extractor.buildingParams.baseColor,
+      Extractor.moduleConfig.baseGraphicalSize,
+      Extractor.baseParams.baseColor,
       true,
     );
 
@@ -126,15 +126,15 @@ export class Extractor extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Extractor.buildingConfig.baseGraphicalSize,
-      Extractor.buildingParams.ringColor,
+      Extractor.moduleConfig.baseGraphicalSize,
+      Extractor.baseParams.ringColor,
       false,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Extractor.buildingConfig.baseGraphicalSize - 5,
-      Extractor.buildingParams.centerColor,
+      Extractor.moduleConfig.baseGraphicalSize - 5,
+      Extractor.baseParams.centerColor,
       false,
     );
 
@@ -153,14 +153,14 @@ export class Extractor extends Building {
       } = getRadialLine(
         i * 10 + 4,
         Extractor.spikeParams.amount * 10,
-        Extractor.buildingConfig.baseGraphicalSize - 1,
-        Extractor.buildingConfig.baseGraphicalSize + 8,
+        Extractor.moduleConfig.baseGraphicalSize - 1,
+        Extractor.moduleConfig.baseGraphicalSize + 8,
       );
 
       const { x: x1, y: y1 } = getRadialPoint(
         i * 10 + 1,
         Extractor.spikeParams.amount * 10,
-        Extractor.buildingConfig.baseGraphicalSize,
+        Extractor.moduleConfig.baseGraphicalSize,
       );
 
       baseGraphics
@@ -180,14 +180,14 @@ export class Extractor extends Building {
       } = getRadialLine(
         i * 10 + 6,
         Extractor.spikeParams.amount * 10,
-        Extractor.buildingConfig.baseGraphicalSize - 1,
-        Extractor.buildingConfig.baseGraphicalSize + 8,
+        Extractor.moduleConfig.baseGraphicalSize - 1,
+        Extractor.moduleConfig.baseGraphicalSize + 8,
       );
 
       const { x: x2, y: y2 } = getRadialPoint(
         i * 10 + 9,
         Extractor.spikeParams.amount * 10,
-        Extractor.buildingConfig.baseGraphicalSize,
+        Extractor.moduleConfig.baseGraphicalSize,
       );
 
       baseGraphics
@@ -207,7 +207,7 @@ export class Extractor extends Building {
       const { x, y } = getRadialPoint(
         i * 2 - 1,
         3 * 2,
-        Extractor.buildingConfig.baseGraphicalSize - 7,
+        Extractor.moduleConfig.baseGraphicalSize - 7,
       );
       points.push({ x, y });
     }
@@ -217,14 +217,14 @@ export class Extractor extends Building {
       .lineTo(points[1].x, points[1].y)
       .lineTo(points[2].x, points[2].y)
       .closePath()
-      .fill(Extractor.buildingParams.baseColor);
+      .fill(Extractor.baseParams.baseColor);
 
     const points2 = [];
     for (let i = 0; i < 3; i++) {
       const { x, y } = getRadialPoint(
         i,
         3,
-        Extractor.buildingConfig.baseGraphicalSize - 21,
+        Extractor.moduleConfig.baseGraphicalSize - 21,
       );
       points2.push({ x, y });
     }
@@ -234,7 +234,7 @@ export class Extractor extends Building {
       .lineTo(points2[1].x, points2[1].y)
       .lineTo(points2[2].x, points2[2].y)
       .closePath()
-      .fill(Extractor.buildingParams.centerColor);
+      .fill(Extractor.baseParams.centerColor);
   }
 
   animation(delta: number) {

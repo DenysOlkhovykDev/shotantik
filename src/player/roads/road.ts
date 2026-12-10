@@ -1,6 +1,6 @@
 import { Graphics } from "pixi.js";
 
-import { Building } from "@aircraft/building";
+import { Module } from "@aircraft/module";
 
 export class Road {
   private static params = {
@@ -23,14 +23,14 @@ export class Road {
   graphic: Graphics;
 
   constructor(
-    public from: Building,
-    public to: Building,
+    public from: Module,
+    public to: Module,
   ) {
     this.graphic = new Graphics();
     this.draw(from, to);
   }
 
-  draw(from: Building, to: Building) {
+  draw(from: Module, to: Module) {
     const fromCenter = from.getBaseCenter();
     const toCenter = to.getBaseCenter();
 
@@ -89,7 +89,7 @@ export class Road {
   }
 }
 
-function getIntersectionPoint(from: Building, to: Building) {
+function getIntersectionPoint(from: Module, to: Module) {
   const fromCenter = from.getBaseCenter();
   const toCenter = to.getBaseCenter();
 
@@ -103,7 +103,7 @@ function getIntersectionPoint(from: Building, to: Building) {
   const dirX = dx / distance;
   const dirY = dy / distance;
 
-  const radius = to.buildingConfig.baseGraphicalSize;
+  const radius = to.moduleConfig.baseGraphicalSize;
 
   const decorationCenter = to.getBoundsCenter();
 

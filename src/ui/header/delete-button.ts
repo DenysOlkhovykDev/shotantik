@@ -37,7 +37,7 @@ export class DeleteButton extends Container {
 
     this.background.on("pointerdown", (e) => {
       e.stopPropagation();
-      this.deleteBuilding();
+      this.deleteModule();
     });
 
     this.addChild(this.background);
@@ -95,7 +95,7 @@ export class DeleteButton extends Container {
     this.addChild(this.symbol);
   }
 
-  private deleteBuilding() {
+  private deleteModule() {
     aircraft.deleteSelectedNode();
   }
 

@@ -1,5 +1,5 @@
 import { Graphics, Sprite, type FederatedPointerEvent, Texture } from "pixi.js";
-import { Building, type BuildingConfig } from "@aircraft/building";
+import { Module, type ModuleConfig } from "@aircraft/module";
 
 import { shootingManager } from "@shooting/manager";
 
@@ -10,8 +10,8 @@ import {
 
 export type CanonType = "bullet" | "bomb" | "electric" | "fire" | "mine";
 
-export class Canon extends Building {
-  static readonly buildingConfig: BuildingConfig = {
+export class Canon extends Module {
+  static readonly moduleConfig: ModuleConfig = {
     storageCenter: { x: 0, y: 0 },
     storageRadius: 32,
 
@@ -31,7 +31,7 @@ export class Canon extends Building {
     { resourceName: "Metal", amount: 2 },
   ];
 
-  private static buildingParams = {
+  private static baseParams = {
     baseColor: "#8d8b85",
     commonCanonCenterColor: "#eaff00",
     hugeCanonCenterColor: "#0033ff",
@@ -93,15 +93,15 @@ export class Canon extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize,
-      Canon.buildingParams.baseColor,
+      Canon.moduleConfig.baseGraphicalSize,
+      Canon.baseParams.baseColor,
       true,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize - 10,
-      Canon.buildingParams.commonCanonCenterColor,
+      Canon.moduleConfig.baseGraphicalSize - 10,
+      Canon.baseParams.commonCanonCenterColor,
       false,
     );
 
@@ -115,15 +115,15 @@ export class Canon extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize,
-      Canon.buildingParams.baseColor,
+      Canon.moduleConfig.baseGraphicalSize,
+      Canon.baseParams.baseColor,
       true,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize - 10,
-      Canon.buildingParams.hugeCanonCenterColor,
+      Canon.moduleConfig.baseGraphicalSize - 10,
+      Canon.baseParams.hugeCanonCenterColor,
       false,
     );
 
@@ -137,15 +137,15 @@ export class Canon extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize,
-      Canon.buildingParams.baseColor,
+      Canon.moduleConfig.baseGraphicalSize,
+      Canon.baseParams.baseColor,
       true,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize - 10,
-      Canon.buildingParams.electricCanonCenterColor,
+      Canon.moduleConfig.baseGraphicalSize - 10,
+      Canon.baseParams.electricCanonCenterColor,
       false,
     );
 
@@ -159,15 +159,15 @@ export class Canon extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize,
-      Canon.buildingParams.baseColor,
+      Canon.moduleConfig.baseGraphicalSize,
+      Canon.baseParams.baseColor,
       true,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize - 10,
-      Canon.buildingParams.fireCanonCenterColor,
+      Canon.moduleConfig.baseGraphicalSize - 10,
+      Canon.baseParams.fireCanonCenterColor,
       false,
     );
 
@@ -181,15 +181,15 @@ export class Canon extends Building {
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize,
-      Canon.buildingParams.baseColor,
+      Canon.moduleConfig.baseGraphicalSize,
+      Canon.baseParams.baseColor,
       true,
     );
 
     makeBasicCircle(
       baseGraphics,
-      Canon.buildingConfig.baseGraphicalSize - 10,
-      Canon.buildingParams.mineCanonCenterColor,
+      Canon.moduleConfig.baseGraphicalSize - 10,
+      Canon.baseParams.mineCanonCenterColor,
       false,
     );
 

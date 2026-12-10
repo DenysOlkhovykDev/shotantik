@@ -2,10 +2,11 @@ import { Container, Graphics, Texture } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
-import { Building, BuildingConfig } from "@aircraft/building";
-import { Recipe, RecipeIngredient } from "@aircraft/building-parts/recipe-sign";
+import { Module, ModuleConfig } from "@aircraft/module";
+import { Recipe, RecipeIngredient } from "@aircraft/module-parts/recipe-sign";
 import { Platform } from "@aircraft/modules/platform";
 import { Assembler } from "@aircraft/modules/assembler";
+import { Canon } from "@aircraft/modules/canon";
 import { Collector } from "@aircraft/modules/collector";
 import { Farm } from "@aircraft/modules/farm";
 import { Extractor } from "@aircraft/modules/extractor";
@@ -18,7 +19,6 @@ import { Blueprint } from "@aircraft/blueprint";
 import { GlassMaker } from "@aircraft/modules/glassMaker";
 import { Portal } from "@aircraft/modules/portal";
 import { Researcher } from "@aircraft/modules/researcher";
-import { Canon } from "@aircraft/modules/canon";
 
 import { Road } from "@roads/road";
 import { BlueprintRoad } from "@roads/blueprint-road";
@@ -36,17 +36,17 @@ import { onGroundObjects } from "@objects/research-points/research-points";
 
 import { getDistance } from "@utils/basic-geometry";
 
-export type BuildingClass = {
-  new (x: number, y: number, isDecorative: boolean): Building;
+export type ModuleClass = {
+  new (x: number, y: number, isDecorative: boolean): Module;
 
-  buildingConfig: BuildingConfig;
+  moduleConfig: ModuleConfig;
   baseTexture: Texture;
   constructionRecipe: RecipeIngredient[];
   craftRecipe?: Recipe;
   speedModifier?: number;
 };
 
-export const buildingMap: Record<string, BuildingClass> = {
+export const moduleMap: Record<string, ModuleClass> = {
   Platform,
   Collector,
   Farm,
@@ -63,20 +63,20 @@ export const buildingMap: Record<string, BuildingClass> = {
   Canon,
 };
 
-export type BuildingType = keyof typeof buildingMap;
+export type ModuleType = keyof typeof moduleMap;
 
-interface SelectedBuilding {
-  array: "buildings" | "blueprints";
+interface SelectedModule {
+  array: "modules" | "blueprints";
   index?: number;
 }
 
 class Aircraft extends Container {
-  public buildings: Building[] = [];
+  public modules: Module[] = [];
   public blueprints: Blueprint[] = [];
   public workers: Workers = new Workers();
   public constructionSource?: number;
-  public selectedBuilding: SelectedBuilding = {
-    array: "buildings",
+  public selectedModule: SelectedModule = {
+    array: "modules",
   };
 
   public airCraftLayer = new Container();
@@ -107,31 +107,31 @@ class Aircraft extends Container {
     worldLayer.addChild(this);
   }
 
-  public addBuilding(x: number, y: number, buildingType: BuildingType) {
-    const BuildingClass = buildingMap[buildingType];
-    const building = new BuildingClass(x, y, false);
+  public addModule(x: number, y: number, moduleType: ModuleType) {
+    const ModuleClass = moduleMap[moduleType];
+    const module = new ModuleClass(x, y, false);
 
-    if (buildingType === "Researcher") {
+    if (moduleType === "Researcher") {
       researchManager.researchProgress.amountOfResearchers++;
     }
 
-    this.buildings.push(building);
-    this.airCraftLayer.addChild(building);
+    this.modules.push(module);
+    this.airCraftLayer.addChild(module);
 
     const from =
-      this.buildings.length > 0 && this.constructionSource !== undefined
-        ? this.buildings[this.constructionSource]
+      this.modules.length > 0 && this.constructionSource !== undefined
+        ? this.modules[this.constructionSource]
         : undefined;
 
     if (from) {
-      building.orientByBuildDirection(from);
-      this.addRoad(from, building);
+      module.orientByConstructionDirection(from);
+      this.addRoad(from, module);
     }
 
-    for (let i = 0; i < this.buildings.length; i++) {
+    for (let i = 0; i < this.modules.length; i++) {
       const distanceFromCenter =
-        getDistance(0, 0, this.buildings[i].x, this.buildings[i].y) +
-        this.buildings[i].buildingConfig.boundsRadius;
+        getDistance(0, 0, this.modules[i].x, this.modules[i].y) +
+        this.modules[i].moduleConfig.boundsRadius;
 
       if (distanceFromCenter > this.boundsRadius) {
         this.boundsRadius = distanceFromCenter;
@@ -148,28 +148,28 @@ class Aircraft extends Container {
 
     onGroundObjects.checkCollision();
 
-    eventManager.buildingBuilded();
+    eventManager.moduleConstructed();
 
-    return building;
+    return module;
   }
 
-  public addBlueprint(x: number, y: number, buildingType: BuildingType) {
-    const BuildingClass = buildingMap[buildingType];
-    const blueprint = new Blueprint(x, y, BuildingClass, buildingType);
+  public addBlueprint(x: number, y: number, moduleType: ModuleType) {
+    const ModuleClass = moduleMap[moduleType];
+    const blueprint = new Blueprint(x, y, ModuleClass, moduleType);
 
     this.blueprints.push(blueprint);
     this.airCraftLayer.addChild(blueprint);
 
     const from =
-      this.buildings.length > 0 && this.constructionSource !== undefined
-        ? this.buildings[this.constructionSource]
+      this.modules.length > 0 && this.constructionSource !== undefined
+        ? this.modules[this.constructionSource]
         : undefined;
 
     if (from) {
-      blueprint.orientByBuildDirection(from);
+      blueprint.orientByConstructionDirection(from);
       this.addBlueprintRoad(from, blueprint);
 
-      const constructionRecipe = BuildingClass.constructionRecipe;
+      const constructionRecipe = ModuleClass.constructionRecipe;
 
       for (let i = 0; i < constructionRecipe.length; i++) {
         for (let j = 0; j < constructionRecipe[i].amount; j++) {
@@ -180,10 +180,10 @@ class Aircraft extends Container {
           );
 
           if (availableResource) {
-            blueprint.reserveBuildResource(availableResource);
+            blueprint.reserveConstructionResource(availableResource);
           } else {
             const [task] = from.taskManager.addTasks(
-              JobType.building,
+              JobType.construction,
               5,
               constructionRecipe[i].resourceName,
               1,
@@ -195,7 +195,9 @@ class Aircraft extends Container {
             }
           }
 
-          blueprint.buildResources.push(constructionRecipe[i].resourceName);
+          blueprint.constructionResources.push(
+            constructionRecipe[i].resourceName,
+          );
         }
       }
 
@@ -206,15 +208,15 @@ class Aircraft extends Container {
       );
 
       blueprint.unsubscribe = unsubscribe;
-      blueprint.blueprintToBuilding();
+      blueprint.blueprintToModule();
     }
 
-    eventManager.blueprintBuilded();
+    eventManager.blueprintConstructed();
 
     return blueprint;
   }
 
-  public addRoad(from: Building, to: Building) {
+  public addRoad(from: Module, to: Module) {
     const road = new Road(from, to);
 
     from.addRoad(road);
@@ -223,7 +225,7 @@ class Aircraft extends Container {
     this.roadsLayer.addChildAt(road.graphic, 0);
   }
 
-  public addBlueprintRoad(from: Building, to: Building) {
+  public addBlueprintRoad(from: Module, to: Module) {
     const blueprintRoad = new BlueprintRoad(from, to);
 
     to.addRoad(blueprintRoad);
@@ -233,7 +235,7 @@ class Aircraft extends Container {
     return blueprintRoad;
   }
 
-  public addAlternativeBlueprintRoad(from: Building, to: Building) {
+  public addAlternativeBlueprintRoad(from: Module, to: Module) {
     const alreadyHaveRoad = from.roads.filter(
       (road) =>
         (road.from === from && road.to === to) ||
@@ -248,9 +250,13 @@ class Aircraft extends Container {
       );
 
       if (availableResource) {
-        blueprintRoad.reserveBuildResource(availableResource);
+        blueprintRoad.reserveConstructionResource(availableResource);
       } else {
-        const [task] = from.taskManager.addTasks(JobType.building, 5, "Metal");
+        const [task] = from.taskManager.addTasks(
+          JobType.construction,
+          5,
+          "Metal",
+        );
         from.refreshTasks();
         if (task) {
           blueprintRoad.task = task;
@@ -272,21 +278,21 @@ class Aircraft extends Container {
     }
   }
 
-  public setConstructionSource(node: Building) {
-    this.constructionSource = this.buildings.indexOf(node);
+  public setConstructionSource(node: Module) {
+    this.constructionSource = this.modules.indexOf(node);
   }
 
   public resetConstructionSource() {
     this.constructionSource = undefined;
   }
 
-  public selectBuilding(node: Building | Blueprint) {
-    const buildingIndex = this.buildings.indexOf(node as Building);
+  public selectModule(node: Module | Blueprint) {
+    const moduleIndex = this.modules.indexOf(node as Module);
 
-    if (buildingIndex >= 0) {
-      this.selectedBuilding = {
-        array: "buildings",
-        index: buildingIndex,
+    if (moduleIndex >= 0) {
+      this.selectedModule = {
+        array: "modules",
+        index: moduleIndex,
       };
       header.updateHeader();
       return;
@@ -295,7 +301,7 @@ class Aircraft extends Container {
     const blueprintIndex = this.blueprints.indexOf(node as Blueprint);
 
     if (blueprintIndex >= 0) {
-      this.selectedBuilding = {
+      this.selectedModule = {
         array: "blueprints",
         index: blueprintIndex,
       };
@@ -304,30 +310,29 @@ class Aircraft extends Container {
     header.updateHeader();
   }
 
-  public deSelectAllBuildings() {
-    for (const building of this.buildings) {
-      building.shadowFilter.removeSelectShadow(building.contentContainer);
+  public deSelectAllModules() {
+    for (const module of this.modules) {
+      module.shadowFilter.removeSelectShadow(module.contentContainer);
     }
 
     for (const blueprint of this.blueprints) {
       blueprint.shadowFilter.removeSelectShadow(blueprint.contentContainer);
     }
 
-    this.selectedBuilding.index = undefined;
+    this.selectedModule.index = undefined;
 
     header.updateHeader();
   }
 
   public getSelectedNodeType() {
     if (
-      this.selectedBuilding.index !== undefined &&
-      this.selectedBuilding.index >= 0
+      this.selectedModule.index !== undefined &&
+      this.selectedModule.index >= 0
     ) {
-      if (this.selectedBuilding.array === "buildings") {
-        return aircraft.buildings[this.selectedBuilding.index].buildingType;
+      if (this.selectedModule.array === "modules") {
+        return aircraft.modules[this.selectedModule.index].moduleType;
       } else {
-        return aircraft.blueprints[this.selectedBuilding.index]
-          .targetBuildingType;
+        return aircraft.blueprints[this.selectedModule.index].targetModuleType;
       }
     }
   }
@@ -340,24 +345,24 @@ class Aircraft extends Container {
   }
 
   public hideCraftSigns() {
-    for (const building of this.buildings) {
-      building.hideRecipeSign();
+    for (const module of this.modules) {
+      module.hideRecipeSign();
     }
     for (const blueprint of this.blueprints) {
       blueprint.hideRecipeSign();
     }
   }
 
-  public buildingAnimations(delta: number, movingAngle?: number) {
-    for (const building of this.buildings) {
-      building.animation(delta, movingAngle);
+  public moduleAnimations(delta: number, movingAngle?: number) {
+    for (const module of this.modules) {
+      module.animation(delta, movingAngle);
     }
   }
 
   public movingBlueprints(delta: number) {
     for (const blueprint of this.blueprints) {
-      for (const building of this.buildings) {
-        blueprint.checkAndMove(building, delta);
+      for (const module of this.modules) {
+        blueprint.checkAndMove(module, delta);
       }
     }
     for (const blueprint of this.blueprints) {
@@ -396,17 +401,17 @@ class Aircraft extends Container {
       blueprint.tasks[i].status = TaskStatus.completed;
     }
 
-    const sourceBuilding =
+    const sourceModule =
       blueprint.roads[0].from === blueprint
         ? blueprint.roads[0].to
         : blueprint.roads[0].from;
 
-    sourceBuilding.refreshTasks();
+    sourceModule.refreshTasks();
 
     blueprint.cleanup();
 
-    for (let i = 0; i < sourceBuilding.resourceStorage.resources.length; i++) {
-      const resource = sourceBuilding.resourceStorage.resources[i];
+    for (let i = 0; i < sourceModule.resourceStorage.resources.length; i++) {
+      const resource = sourceModule.resourceStorage.resources[i];
       if (!resource.isReserved) {
         this.findWhereToReuseUselessResource(resource);
       }
@@ -420,42 +425,42 @@ class Aircraft extends Container {
     this.blueprints.splice(index, 1);
 
     if (
-      this.selectedBuilding.array === "blueprints" &&
-      this.selectedBuilding.index === index
+      this.selectedModule.array === "blueprints" &&
+      this.selectedModule.index === index
     ) {
-      this.selectedBuilding.index = undefined;
+      this.selectedModule.index = undefined;
     } else if (
-      this.selectedBuilding.array === "blueprints" &&
-      this.selectedBuilding.index !== undefined &&
-      this.selectedBuilding.index > index
+      this.selectedModule.array === "blueprints" &&
+      this.selectedModule.index !== undefined &&
+      this.selectedModule.index > index
     ) {
-      this.selectedBuilding.index--;
+      this.selectedModule.index--;
     }
 
     header.updateHeader();
   }
 
-  public deleteBuilding(building: Building) {
-    const index = this.buildings.indexOf(building);
+  public deleteModule(module: Module) {
+    const index = this.modules.indexOf(module);
 
     if (index === -1) return;
 
     for (const blueprint of [...this.blueprints]) {
-      if (blueprint.roads.some((road) => road.from === building)) {
+      if (blueprint.roads.some((road) => road.from === module)) {
         this.deleteBlueprint(blueprint);
       }
     }
 
     for (let i = 0; i < this.workers.workers.length; i++) {
-      if (this.workers.workers[i].navigator.currentPlatform === building) {
-        if (building.roads.length) {
-          const newBuilding =
-            building.roads[0].from === building
-              ? building.roads[0].to
-              : building.roads[0].from;
+      if (this.workers.workers[i].navigator.currentPlatform === module) {
+        if (module.roads.length) {
+          const newModule =
+            module.roads[0].from === module
+              ? module.roads[0].to
+              : module.roads[0].from;
 
-          this.workers.workers[i].navigator.currentPlatform = newBuilding;
-          this.workers.workers[i].teleportTo(newBuilding.x, newBuilding.y);
+          this.workers.workers[i].navigator.currentPlatform = newModule;
+          this.workers.workers[i].teleportTo(newModule.x, newModule.y);
         } else {
           this.workers.workers[i].destroy();
           this.workers.workers.slice(i, 1);
@@ -463,17 +468,17 @@ class Aircraft extends Container {
       }
     }
 
-    for (const road of building.roads) {
+    for (const road of module.roads) {
       road.graphic.destroy();
 
-      const connectedBuilding = road.from === building ? road.to : road.from;
-      connectedBuilding.roads = connectedBuilding.roads.filter(
-        (connectedBuildingRoad) => connectedBuildingRoad !== road,
+      const connectedModule = road.from === module ? road.to : road.from;
+      connectedModule.roads = connectedModule.roads.filter(
+        (connectedModuleRoad) => connectedModuleRoad !== road,
       );
     }
 
     aircraft.resetConstructionSource();
-    aircraft.deSelectAllBuildings();
+    aircraft.deSelectAllModules();
     aircraft.hideCraftSigns();
 
     constructionManager.hideButton();
@@ -483,8 +488,8 @@ class Aircraft extends Container {
 
     joystick.hide();
 
-    building.destroy();
-    this.buildings.splice(index, 1);
+    module.destroy();
+    this.modules.splice(index, 1);
 
     if (this.constructionSource === index) {
       this.resetConstructionSource();
@@ -496,16 +501,16 @@ class Aircraft extends Container {
     }
 
     if (
-      this.selectedBuilding.array === "buildings" &&
-      this.selectedBuilding.index === index
+      this.selectedModule.array === "modules" &&
+      this.selectedModule.index === index
     ) {
-      this.selectedBuilding.index = undefined;
+      this.selectedModule.index = undefined;
     } else if (
-      this.selectedBuilding.array === "buildings" &&
-      this.selectedBuilding.index !== undefined &&
-      this.selectedBuilding.index > index
+      this.selectedModule.array === "modules" &&
+      this.selectedModule.index !== undefined &&
+      this.selectedModule.index > index
     ) {
-      this.selectedBuilding.index--;
+      this.selectedModule.index--;
     }
 
     header.updateHeader();
@@ -513,13 +518,13 @@ class Aircraft extends Container {
 
   public deleteSelectedNode() {
     if (
-      this.selectedBuilding.index !== undefined &&
-      this.selectedBuilding.index >= 0
+      this.selectedModule.index !== undefined &&
+      this.selectedModule.index >= 0
     ) {
-      if (this.selectedBuilding.array === "buildings") {
-        this.deleteBuilding(aircraft.buildings[this.selectedBuilding.index]);
+      if (this.selectedModule.array === "modules") {
+        this.deleteModule(aircraft.modules[this.selectedModule.index]);
       } else {
-        this.deleteBlueprint(aircraft.blueprints[this.selectedBuilding.index]);
+        this.deleteBlueprint(aircraft.blueprints[this.selectedModule.index]);
       }
     }
   }
