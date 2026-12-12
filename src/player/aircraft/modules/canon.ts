@@ -1,5 +1,5 @@
-import { Graphics, Sprite, type FederatedPointerEvent, Texture } from "pixi.js";
-import { Module, type ModuleConfig } from "@aircraft/module";
+import { Graphics, Sprite, FederatedPointerEvent, Texture } from "pixi.js";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import { shootingManager } from "@shooting/manager";
 

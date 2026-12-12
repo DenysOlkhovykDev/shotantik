@@ -1,4 +1,4 @@
-import { Container, type Texture } from "pixi.js";
+import { Container, Texture } from "pixi.js";
 
 export abstract class Projectile extends Container {
   static baseTexture: Texture;

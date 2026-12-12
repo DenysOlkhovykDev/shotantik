@@ -11,16 +11,16 @@ import { getRadialPoint, getRadialLine } from "@utils/basic-geometry";
 
 type RotationSide = "R" | "L" | "U" | "D" | "F" | "B";
 
-type RotationPoint = {
+interface RotationPoint {
   x: number;
   y: number;
-};
+}
 
-type RotationParams = {
+interface RotationParams {
   segments: Record<RotationSide, RotationPoint[]>;
   schedule: RotationSide[];
   speed: number;
-};
+}
 
 export class Researcher extends Module {
   static moduleConfig: ModuleConfig = {

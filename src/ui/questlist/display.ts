@@ -6,8 +6,7 @@ import {
   CanvasTextMetrics,
 } from "pixi.js";
 
-import { moduleMap } from "@aircraft/aircraft";
-import { Platform } from "@aircraft/modules/platform";
+import { createModule } from "@aircraft/aircraft";
 
 import { moduleThemes } from "@themes/module-themes";
 import { resourceThemes } from "@themes/resource-themes";
@@ -205,9 +204,8 @@ export class QuestListDisplay extends Container {
 
     container.addChild(background);
 
-    const ModuleClass = moduleMap[moduleType] || Platform;
-
-    const module = new ModuleClass(
+    const module = createModule(
+      moduleType,
       this.columnWidth - QuestListDisplay.params.rowHeight / 2,
       QuestListDisplay.params.rowHeight / 2,
       true,

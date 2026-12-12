@@ -1,9 +1,8 @@
-import { Container, Graphics, Texture } from "pixi.js";
+import { Container, Graphics } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
-import { Module, ModuleConfig } from "@aircraft/module";
-import { Recipe, RecipeIngredient } from "@aircraft/module-parts/recipe-sign";
+import { Module } from "@aircraft/module";
 import { Platform } from "@aircraft/modules/platform";
 import { Assembler } from "@aircraft/modules/assembler";
 import { Canon } from "@aircraft/modules/canon";
@@ -36,37 +35,61 @@ import { onGroundObjects } from "@objects/research-points/research-points";
 
 import { getDistance } from "@utils/basic-geometry";
 
-export type ModuleClass = {
-  new (x: number, y: number, isDecorative: boolean): Module;
+export function getModuleClass(moduleType: string) {
+  switch (moduleType) {
+    case "Extractor":
+      return Extractor;
+    case "Platform":
+      return Platform;
+    case "Canon":
+      return Canon;
+    case "Farm":
+      return Farm;
+    case "Junkyard":
+      return Junkyard;
+    case "House":
+      return House;
+    case "Mixer":
+      return Mixer;
+    case "Grinder":
+      return Grinder;
+    case "Engine":
+      return Engine;
+    case "GlassMaker":
+      return GlassMaker;
+    case "Portal":
+      return Portal;
+    case "Researcher":
+      return Researcher;
+    case "Assembler":
+      return Assembler;
+    case "Collector":
+      return Collector;
+    default:
+      throw new Error(`Unknown module: ${moduleType}`);
+  }
+}
 
-  moduleConfig: ModuleConfig;
-  baseTexture: Texture;
-  constructionRecipe: RecipeIngredient[];
-  craftRecipe?: Recipe;
-  speedModifier?: number;
-};
+export function createModule(
+  moduleType: string,
+  x: number,
+  y: number,
+  isDecorative = false,
+) {
+  const ModuleClass = getModuleClass(moduleType);
 
-export const moduleMap: Record<string, ModuleClass> = {
-  Platform,
-  Collector,
-  Farm,
-  Extractor,
-  Assembler,
-  Junkyard,
-  House,
-  Mixer,
-  Grinder,
-  Engine,
-  GlassMaker,
-  Portal,
-  Researcher,
-  Canon,
-};
+  return new ModuleClass(x, y, isDecorative);
+}
 
-export type ModuleType = keyof typeof moduleMap;
+const InWhichArray = {
+  modules: "modules",
+  blueprints: "blueprints",
+} as const;
+
+type InWhichArray = (typeof InWhichArray)[keyof typeof InWhichArray];
 
 interface SelectedModule {
-  array: "modules" | "blueprints";
+  array?: InWhichArray;
   index?: number;
 }
 
@@ -75,9 +98,7 @@ class Aircraft extends Container {
   public blueprints: Blueprint[] = [];
   public workers: Workers = new Workers();
   public constructionSource?: number;
-  public selectedModule: SelectedModule = {
-    array: "modules",
-  };
+  public selectedModule: SelectedModule = {};
 
   public airCraftLayer = new Container();
   public workersLayer = new Container();
@@ -107,9 +128,8 @@ class Aircraft extends Container {
     worldLayer.addChild(this);
   }
 
-  public addModule(x: number, y: number, moduleType: ModuleType) {
-    const ModuleClass = moduleMap[moduleType];
-    const module = new ModuleClass(x, y, false);
+  public addModule(x: number, y: number, moduleType: string) {
+    const module = createModule(moduleType, x, y, false);
 
     if (moduleType === "Researcher") {
       researchManager.researchProgress.amountOfResearchers++;
@@ -153,8 +173,8 @@ class Aircraft extends Container {
     return module;
   }
 
-  public addBlueprint(x: number, y: number, moduleType: ModuleType) {
-    const ModuleClass = moduleMap[moduleType];
+  public addBlueprint(x: number, y: number, moduleType: string) {
+    const ModuleClass = getModuleClass(moduleType);
     const blueprint = new Blueprint(x, y, ModuleClass, moduleType);
 
     this.blueprints.push(blueprint);

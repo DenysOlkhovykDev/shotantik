@@ -1,7 +1,6 @@
 import { Container, Graphics } from "pixi.js";
 
-import { moduleMap } from "@aircraft/aircraft";
-import { Platform } from "@aircraft/modules/platform";
+import { createModule } from "@aircraft/aircraft";
 import { Module } from "@aircraft/module";
 import {
   RecipeIngredient,
@@ -166,9 +165,8 @@ export class ConstructionMenu extends Container {
   }
 
   private createModuleImage(moduleName: string, container: Container) {
-    const ModuleClass = moduleMap[moduleName] || Platform;
-
-    const module = new ModuleClass(
+    const module = createModule(
+      moduleName,
       ConstructionMenu.params.columnWidth / 2.5,
       ConstructionMenu.params.rowHeight / 2.5,
       true,

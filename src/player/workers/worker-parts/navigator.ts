@@ -9,9 +9,16 @@ import { getRandomPointInRadius } from "@utils/basic-geometry";
 
 const isTest = import.meta.env.MODE === "test";
 
+const NavigationState = {
+  stay: "stay",
+  move: "move",
+} as const;
+
+type NavigationState = (typeof NavigationState)[keyof typeof NavigationState];
+
 export class Navigator {
   private path: Module[] = [];
-  state: string;
+  state: NavigationState;
 
   private isInBetterPlace = false;
   private betterPlaceX: number | undefined;
@@ -113,7 +120,7 @@ export class Navigator {
   private pathMovingPreparing() {
     this.path.shift();
 
-    this.state = "moving";
+    this.state = "move";
     this.isInBetterPlace = false;
     this.betterPlaceX = undefined;
     this.betterPlaceY = undefined;

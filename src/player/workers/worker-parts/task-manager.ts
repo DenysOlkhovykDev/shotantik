@@ -10,7 +10,7 @@ export class TaskManager {
   task: Task | undefined;
   private productionProgress = 0;
 
-  constructor(public profession: string) {}
+  constructor(public profession: JobType) {}
 
   public pickTask(currentPlatform: Module) {
     if (!this.task) {

@@ -272,3 +272,7 @@ export class Engine extends Module {
     particle.gfx.scale.set(1);
   }
 }
+
+export function getEngineClass() {
+  return Engine;
+}

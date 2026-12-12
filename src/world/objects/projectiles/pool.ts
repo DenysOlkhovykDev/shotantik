@@ -2,7 +2,7 @@ import { Container } from "pixi.js";
 
 import { Projectile } from "./projectile";
 
-import { type Target } from "@objects/targets/target";
+import { Target } from "@objects/targets/target";
 import { targetsManager } from "@objects/targets/manager";
 
 class activeProjectile {

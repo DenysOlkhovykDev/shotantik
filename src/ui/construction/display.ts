@@ -1,7 +1,6 @@
 import { Container, Graphics } from "pixi.js";
 
-import { aircraft, moduleMap } from "@aircraft/aircraft";
-import { Platform } from "@aircraft/modules/platform";
+import { aircraft, createModule } from "@aircraft/aircraft";
 
 import { Road } from "@roads/road";
 
@@ -46,9 +45,7 @@ export class ConstructionDisplay extends Container {
         road.eventMode = "none";
         this.addChild(road);
       } else {
-        const ModuleClass = moduleMap[moduleName] || Platform;
-
-        const module = new ModuleClass(0, 0, true);
+        const module = createModule(moduleName, 0, 0, true);
 
         module.scale = ConstructionDisplay.display.scale;
         module.eventMode = "none";
