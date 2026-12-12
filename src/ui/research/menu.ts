@@ -2,13 +2,13 @@ import { Container, Graphics, Text } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
-import { moduleMap } from "@aircraft/aircraft";
-import { Platform } from "@aircraft/modules/platform";
+import { createModule, getModuleClass } from "@aircraft/aircraft";
 
 import { Road } from "@roads/road";
 import { Worker } from "@workers/worker";
 
 import { moduleThemes, moduleTheme } from "@themes/module-themes";
+import { getEngineClass } from "@aircraft/modules/engine";
 
 interface ResearchMenuItem extends moduleTheme {
   level: number;
@@ -206,9 +206,8 @@ export class ResearchMenu extends Container {
   }
 
   private createModuleImage(moduleName: string, container: Container) {
-    const ModuleClass = moduleMap[moduleName] || Platform;
-
-    const module = new ModuleClass(
+    const module = createModule(
+      moduleName,
       ResearchMenu.params.rowHeight / 2,
       ResearchMenu.params.rowHeight / 2,
       true,
@@ -348,14 +347,14 @@ export class ResearchMenu extends Container {
             item.level,
           );
         } else if (item.moduleType === "Engine") {
-          const EngineClass = moduleMap["Engine"];
+          const EngineClass = getEngineClass();
 
           EngineClass.speedModifier = this.getItemValueForLevel(
             item.moduleType,
             item.level,
           );
         } else {
-          const ModuleClass = moduleMap[item.moduleType] || Platform;
+          const ModuleClass = getModuleClass(item.moduleType);
 
           if (
             ModuleClass.craftRecipe !== undefined &&
@@ -379,13 +378,13 @@ export class ResearchMenu extends Container {
     if (name === "Road") {
       return Worker.movingSpeed;
     } else if (name === "Engine") {
-      const EngineClass = moduleMap["Engine"];
+      const EngineClass = getEngineClass();
 
       if (EngineClass.speedModifier !== undefined) {
         return EngineClass.speedModifier;
       }
     } else {
-      const ModuleClass = moduleMap[name] || Platform;
+      const ModuleClass = getModuleClass(name);
 
       if (
         ModuleClass.craftRecipe !== undefined &&

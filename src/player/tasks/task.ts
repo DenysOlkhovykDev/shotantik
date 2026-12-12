@@ -10,7 +10,6 @@ export const JobType = {
   delivering: "delivering",
   construction: "construction",
   production: "production",
-  defend: "defend",
 } as const;
 
 export type JobType = (typeof JobType)[keyof typeof JobType];

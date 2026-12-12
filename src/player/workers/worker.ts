@@ -81,7 +81,7 @@ export class Worker extends Container {
       if (this.tasks.task === undefined) {
         this.navigator.moveToBetterPlace(this, Worker.movingSpeed, delta);
       }
-    } else if (this.navigator.state === "moving") {
+    } else if (this.navigator.state === "move") {
       this.handleMoving(delta);
     } else if (this.navigator.state === "stay") {
       this.handleStaying(delta);

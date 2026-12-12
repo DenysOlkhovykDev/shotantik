@@ -12,19 +12,22 @@ import { joystick } from "@joystick/joystick";
 
 import { gameScreen, getGameScreenCenter } from "@ui-config";
 
-export type TargetType =
-  | {
-      type: "coordinates";
-      x: number;
-      y: number;
-    }
-  | {
-      type: "finder";
-      findTarget: () => { x: number; y: number };
-    }
-  | {
-      type: "none";
-    };
+interface CoordinatesTarget {
+  type: "coordinates";
+  x: number;
+  y: number;
+}
+
+interface FinderTarget {
+  type: "finder";
+  findTarget: () => { x: number; y: number };
+}
+
+interface NoneTarget {
+  type: "none";
+}
+
+export type TargetType = CoordinatesTarget | FinderTarget | NoneTarget;
 
 export class Tutorial extends Container {
   private isActive = true;
