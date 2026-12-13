@@ -110,10 +110,12 @@ class PauseButton extends Container {
 
   public pause() {
     this.paused = true;
+    this.updateSymbol();
   }
 
   public resume() {
     this.paused = false;
+    this.updateSymbol();
   }
 
   public toggle() {
