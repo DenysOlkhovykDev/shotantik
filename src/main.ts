@@ -1,4 +1,4 @@
-import { Application, Container, FederatedPointerEvent, Text } from "pixi.js";
+import { Application, Container, FederatedPointerEvent } from "pixi.js";
 
 import { aircraft } from "@aircraft/aircraft";
 
@@ -11,17 +11,12 @@ import { joystick } from "@joystick/joystick";
 import { pauseButton } from "@pause/button";
 import { speedButton } from "@speed/button";
 import { constructionManager } from "@construction/manager";
-import { compasses } from "@compass/manager";
-import { tutorials } from "@tutorial/manager";
-import { header } from "@header/manager";
-import { researchManager } from "@research/manager";
 import { cameraSettings } from "@camera/manager";
-import { questList } from "@questlist/manager";
-import { logo } from "@logo/logo";
 import { shootingManager } from "@shooting/manager";
 import { targetsManager } from "@objects/targets/manager";
 import { projectilePool } from "@objects/projectiles/pool";
 import { gameScreen, getGameScreenCenter } from "@ui-config";
+import { userInterface } from "./ui/ui-manager/manager";
 
 import { getIsGameReady, setIsGameReady } from "@test-infra/game-ready";
 import {
@@ -56,36 +51,7 @@ if (isTest) {
   window.setIsGameReady = setIsGameReady;
 }
 
-const UIcontainer = new Container();
-
-const DEBUG_INFO = new Text({
-  text: ``,
-  style: {
-    fill: "#000000",
-    fontSize: 28,
-  },
-});
-
-const rect = app.canvas.getBoundingClientRect();
-const scaleX = app.screen.width / rect.width;
-const scaleY = app.screen.height / rect.height;
-
-UIcontainer.addChild(joystick);
-UIcontainer.addChild(pauseButton);
-UIcontainer.addChild(speedButton);
-cameraSettings.setSensitivity(scaleX);
-UIcontainer.addChild(cameraSettings);
-questList.initialize();
-UIcontainer.addChild(questList);
-constructionManager.initialize();
-UIcontainer.addChild(constructionManager);
-researchManager.initialize();
-UIcontainer.addChild(researchManager);
-UIcontainer.addChild(shootingManager);
-UIcontainer.addChild(header);
-UIcontainer.addChild(compasses);
-UIcontainer.addChild(tutorials);
-UIcontainer.addChild(DEBUG_INFO);
+userInterface.initialize(app);
 
 const worldLayer = new Container();
 worldLayer.position.set(getGameScreenCenter().x, getGameScreenCenter().y);
@@ -100,11 +66,8 @@ worldLayer.addChild(targetsManager);
 worldLayer.addChild(projectilePool);
 
 app.stage.addChild(worldLayer);
-app.stage.addChild(UIcontainer);
 
-if (import.meta.env.VITE_IS_DEBUG_LOGO === "true") {
-  app.stage.addChild(logo);
-}
+app.stage.addChild(userInterface);
 
 app.stage.on(
   "wheel",
@@ -167,30 +130,12 @@ function clickToConstruct(event: FederatedPointerEvent) {
     aircraft.deSelectAllModules();
     aircraft.hideCraftSigns();
 
-    constructionManager.hideButton();
-    constructionManager.hideMenu();
-    constructionManager.updateDisplay();
-
-    questList.hideDisplay();
-
-    researchManager.hideMenu();
-
-    shootingManager.hideModeButton();
-    shootingManager.hideSettingsMenu();
-
-    joystick.hide();
+    userInterface.resetElements();
   }
 }
 
-let previousFrameTime = performance.now();
-
 app.ticker.add((delta) => {
   if (!isTest || getIsGameReady()) {
-    const now = performance.now();
-
-    const frameTime = now - previousFrameTime;
-    previousFrameTime = now;
-
     const speedModifier =
       speedButton.getSpeedModifier() *
       (shootingManager.getIsSelectingTarget() ? 0.2 : 1);
@@ -202,22 +147,7 @@ app.ticker.add((delta) => {
     updateAlways();
 
     if (!pauseButton.isPaused()) {
-      updateGame(deltaTime);
-    }
-
-    if (import.meta.env.VITE_IS_DEBUG_UI_UX === "true") {
-      DEBUG_INFO.position.set(100, 100);
-
-      DEBUG_INFO.text = `${frameTime.toFixed(1)} ms, 
-FPS: ${delta.FPS.toFixed(1)}, 
-deltaMC: ${delta.deltaMS.toFixed(1)}, 
-pointers: ${cameraSettings.getPointersAmount()}
-offsetX: ${cameraSettings.offsetX}
-offsetY: ${cameraSettings.offsetY}
-CSS canvas: ${rect.width.toFixed(0)}x${rect.height.toFixed(0)}
-Pixi screen: ${app.screen.width}x${app.screen.height}
-CSS→Pixi: ${scaleX.toFixed(2)}x${scaleY.toFixed(2)}
-Viewport: ${innerWidth}x${innerHeight}, DPR: ${devicePixelRatio}`;
+      updateGame(deltaTime, delta.FPS, delta.deltaMS);
     }
   }
 });
@@ -226,7 +156,7 @@ function updateAlways() {
   chunkManager.createNextChunk();
 }
 
-function updateGame(deltaTime: number) {
+function updateGame(deltaTime: number, deltaFPS: number, deltaDeltaMS: number) {
   const angle = moveWorld(
     deltaTime,
     worldLayer,
@@ -262,9 +192,7 @@ function updateGame(deltaTime: number) {
 
   projectilePool.moveActiveProjectiles(deltaTime);
 
-  compasses.updateCompasses();
-
-  researchManager.updateResearchProgress(deltaTime);
+  userInterface.update(deltaTime, deltaFPS, deltaDeltaMS);
 }
 
 export function getGlobalWorldCoordinates(x: number, y: number) {
