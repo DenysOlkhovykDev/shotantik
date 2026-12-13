@@ -3,6 +3,7 @@ import { Container } from "pixi.js";
 import { Module } from "@aircraft/module";
 
 import { Worker } from "@workers/worker";
+import { JobType } from "@tasks/task";
 
 export class Workers {
   public workers: Worker[] = [];
@@ -12,7 +13,7 @@ export class Workers {
     y: number,
     container: Container,
     currentModule: Module,
-    profession: string,
+    profession: JobType,
   ) {
     const worker = new Worker(x, y, currentModule, profession);
     this.workers.push(worker);

@@ -6,6 +6,7 @@ import { Inventory } from "@workers/worker-parts/inventory";
 import { TaskManager } from "@workers/worker-parts/task-manager";
 import { Navigator } from "@workers/worker-parts/navigator";
 import { Legs } from "@workers/worker-parts/legs";
+import { JobType } from "@tasks/task";
 
 export class Worker extends Container {
   public body = new Container();
@@ -25,7 +26,7 @@ export class Worker extends Container {
     x: number,
     y: number,
     currentPlatform: Module,
-    profession: string,
+    profession: JobType,
   ) {
     super();
 

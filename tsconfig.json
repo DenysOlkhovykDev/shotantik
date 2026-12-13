@@ -5,6 +5,7 @@
     "moduleResolution": "bundler",
     "strict": true,
     "types": ["node"],
+    "skipLibCheck": true, 
     "paths": {
       "@events/*": ["./src/events/*"],
       //Player
@@ -38,5 +39,7 @@
       "@test-scenarios/*": ["./tests/scenarios/*"],
       "@test-infra/*": ["./tests/test-infra/*"],
     }
-  }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
 }
