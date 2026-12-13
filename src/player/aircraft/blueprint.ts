@@ -1,13 +1,20 @@
 import { Graphics, Text } from "pixi.js";
 
 import { Module, ModuleConfig } from "@aircraft/module";
-import { ModuleClass, aircraft } from "@aircraft/aircraft";
+import { aircraft } from "@aircraft/aircraft";
 import { RecipeIngredient } from "@aircraft/module-parts/recipe-sign";
 
 import { Resource } from "@resources/resource";
 import { Task, TaskStatus } from "@tasks/task";
 
 import { getDistance } from "@utils/basic-geometry";
+
+type ModuleClass = {
+  new (x: number, y: number, isDecorative?: boolean): Module;
+
+  moduleConfig: ModuleConfig;
+  constructionRecipe: RecipeIngredient[];
+};
 
 export class Blueprint extends Module {
   private static readonly blueprintConfig: ModuleConfig = {

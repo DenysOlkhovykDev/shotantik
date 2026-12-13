@@ -4,6 +4,7 @@ import { aircraft } from "@aircraft/aircraft";
 import { constructionManager } from "@construction/manager";
 import { header } from "@header/manager";
 import { TargetType } from "@tutorial/tutorial";
+import { JobType } from "@tasks/task";
 
 import { createAirCraftByScenario } from "@test-situations/test-aircraft";
 import { createTestWorld } from "@test-situations/test-world";
@@ -68,7 +69,7 @@ export interface AircraftScenario {
 
   workers?: {
     moduleId: string;
-    profession: string;
+    profession: JobType;
   }[];
 
   deliveryTasks?: {
