@@ -215,9 +215,7 @@ class Aircraft extends Container {
             }
           }
 
-          blueprint.constructionResources.push(
-            constructionRecipe[i].resourceName,
-          );
+          blueprint.addConstructionResource(constructionRecipe[i].resourceName);
         }
       }
 
@@ -394,7 +392,7 @@ class Aircraft extends Container {
     }
 
     for (let i = this.blueprints.length - 1; i >= 0; i--) {
-      if (this.blueprints[i].collisions > 500) {
+      if (this.blueprints[i].isTooMuchCollisions()) {
         this.deleteBlueprint(this.blueprints[i]);
       }
     }
@@ -428,7 +426,7 @@ class Aircraft extends Container {
 
     sourceModule.refreshTasks();
 
-    blueprint.cleanup();
+    blueprint.cleanDataAfterDelete();
 
     for (let i = 0; i < sourceModule.resourceStorage.resources.length; i++) {
       const resource = sourceModule.resourceStorage.resources[i];
