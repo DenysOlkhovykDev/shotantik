@@ -2,13 +2,18 @@ import { Container, Graphics, Text } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
-import { createModule, getModuleClass } from "@aircraft/aircraft";
+import { getModuleClass } from "@aircraft/aircraft";
 
-import { Road } from "@roads/road";
 import { Worker } from "@workers/worker";
 
 import { moduleThemes, moduleTheme } from "@themes/module-themes";
 import { getEngineClass } from "@aircraft/modules/engine";
+import {
+  createModuleImage,
+  createRoadImage,
+  makeMenuBackground,
+  makeMenuItems,
+} from "@utils/menu-parts";
 
 interface ResearchMenuItem extends moduleTheme {
   level: number;
@@ -42,6 +47,7 @@ export class ResearchMenu extends Container {
   private upgradesInfoDisplay = new Text();
 
   private rows = this.menuItems.length + 2;
+  private columns = 1;
 
   private static params = {
     columnWidth: 350,
@@ -49,7 +55,27 @@ export class ResearchMenu extends Container {
     gap: 10,
     borderRadius: 26,
 
+    imageScale: 0.5,
+
+    textColor: "#000000",
+
     backgroundColor: "#cfcbc8",
+    valuePartColor: "#b2afad",
+    levelPartColor: "#ece7e3",
+
+    symbolBackgroundColor: "#d5d5d5",
+    symbolStrokeColor: "#000000",
+
+    upgradeButtonBackgroundColor: "#b0e9af",
+    upgradeButtonMainColor: "#558754",
+    upgradeButtonStrokeColor: "#2f4c2e",
+
+    upgradesInfoBackground: "#ece7e3",
+
+    progressBarBackgroundColor: "#b2afad",
+    progressBarMainColor: "#35eb38",
+    progressBarStrokeWidth: 2,
+    progressBarStrokeColor: "#000000",
   };
 
   private menuWidth =
@@ -85,39 +111,29 @@ export class ResearchMenu extends Container {
   }
 
   private makeMenuBackground() {
-    this.menuBackground
-      .roundRect(
-        -ResearchMenu.params.gap,
-        -ResearchMenu.params.gap,
-        this.menuWidth,
-        this.menuHeight,
-        ResearchMenu.params.borderRadius,
-      )
-      .fill("#cfcbc8");
-
-    this.menuBackground.eventMode = "static";
-    this.menuBackground.on("pointerdown", (e) => {
-      e.stopPropagation();
-    });
-
-    this.addChild(this.menuBackground);
+    makeMenuBackground(
+      this.menuBackground,
+      -ResearchMenu.params.gap,
+      -ResearchMenu.params.gap,
+      this.menuWidth,
+      this.menuHeight,
+      ResearchMenu.params.borderRadius,
+      ResearchMenu.params.backgroundColor,
+      this,
+    );
   }
 
   private makeMenuItems() {
-    this.menuItems.forEach((item, index) => {
-      const row = index;
-
-      const x = 0;
-      const y = row * (ResearchMenu.params.rowHeight + ResearchMenu.params.gap);
-
-      this.menuItemsContainers[index] = new Container();
-
-      this.menuItemsContainers[index].position.set(x, y);
-
-      this.createMenuItem(item, this.menuItemsContainers[index]);
-
-      this.addChild(this.menuItemsContainers[index]);
-    });
+    makeMenuItems(
+      this.menuItems,
+      this.menuItemsContainers,
+      this.columns,
+      ResearchMenu.params.columnWidth,
+      ResearchMenu.params.rowHeight,
+      ResearchMenu.params.gap,
+      this,
+      (item, container) => this.createMenuItem(item, container),
+    );
   }
 
   private createMenuItem(item: ResearchMenuItem, container: Container) {
@@ -161,7 +177,7 @@ export class ResearchMenu extends Container {
         ResearchMenu.params.rowHeight,
         ResearchMenu.params.borderRadius - ResearchMenu.params.gap,
       )
-      .fill("#b2afad");
+      .fill(ResearchMenu.params.valuePartColor);
 
     background
       .roundRect(
@@ -173,11 +189,11 @@ export class ResearchMenu extends Container {
         ResearchMenu.params.rowHeight,
         ResearchMenu.params.borderRadius - ResearchMenu.params.gap,
       )
-      .fill("#ece7e3");
+      .fill(ResearchMenu.params.levelPartColor);
 
     background
       .rect(levelPartX, 0, levelPartWidth, ResearchMenu.params.rowHeight)
-      .fill("#ece7e3");
+      .fill(ResearchMenu.params.levelPartColor);
 
     background
       .roundRect(
@@ -194,30 +210,22 @@ export class ResearchMenu extends Container {
   }
 
   private createRoadImage(container: Container) {
-    const road = Road.crateRoadImage(
+    createRoadImage(
+      container,
       ResearchMenu.params.rowHeight,
       ResearchMenu.params.rowHeight,
+      ResearchMenu.params.imageScale,
     );
-
-    road.scale = 0.5;
-    road.eventMode = "none";
-
-    container.addChild(road);
   }
 
   private createModuleImage(moduleName: string, container: Container) {
-    const module = createModule(
+    createModuleImage(
       moduleName,
+      container,
       ResearchMenu.params.rowHeight / 2,
       ResearchMenu.params.rowHeight / 2,
-      true,
+      ResearchMenu.params.imageScale,
     );
-
-    module.scale = 0.5;
-    module.eventMode = "none";
-    module.contentContainer.filters = [];
-
-    container.addChild(module);
   }
 
   private createIncreaseSpeedSymbol(container: Container) {
@@ -230,11 +238,19 @@ export class ResearchMenu extends Container {
     graphic
       .arc(x, y, size + 5, (2 * Math.PI) / 3, Math.PI / 3)
       .closePath()
-      .fill("#d5d5d5")
-      .stroke({ width: 3, color: "#000000", join: "round" })
+      .fill(ResearchMenu.params.backgroundColor)
+      .stroke({
+        width: 3,
+        color: ResearchMenu.params.symbolStrokeColor,
+        join: "round",
+      })
       .moveTo(x, y)
       .lineTo(x + size, y - size)
-      .stroke({ width: 4, color: "#000000", join: "round" });
+      .stroke({
+        width: 4,
+        color: ResearchMenu.params.symbolStrokeColor,
+        join: "round",
+      });
 
     container.addChild(graphic);
   }
@@ -248,20 +264,20 @@ export class ResearchMenu extends Container {
 
     graphic
       .circle(x, y, size * 3.5)
-      .fill("#000000")
+      .fill(ResearchMenu.params.symbolStrokeColor)
       .circle(x, y, size * 3)
-      .fill("#d5d5d5")
+      .fill(ResearchMenu.params.backgroundColor)
       .moveTo(x, y - size * 2)
       .lineTo(x, y)
       .lineTo(x + size * 2, y + size * 2)
-      .stroke({ width: 4, color: "#000000" });
+      .stroke({ width: 4, color: ResearchMenu.params.symbolStrokeColor });
 
     container.addChild(graphic);
   }
 
   private createInfoText(item: ResearchMenuItem, container: Container) {
     const textStyle = {
-      fill: "#000000",
+      fill: ResearchMenu.params.textColor,
       fontSize: 20,
     };
 
@@ -316,7 +332,7 @@ export class ResearchMenu extends Container {
         ResearchMenu.params.rowHeight,
         ResearchMenu.params.borderRadius - ResearchMenu.params.gap,
       )
-      .fill("#b0e9af");
+      .fill(ResearchMenu.params.upgradeButtonBackgroundColor);
 
     const centerX = buttonX + buttonWidth / 2;
     const centerY = ResearchMenu.params.rowHeight / 2;
@@ -330,8 +346,11 @@ export class ResearchMenu extends Container {
       .lineTo(centerX + 10, centerY - 5)
       .lineTo(centerX + 10, centerY + 15)
       .closePath()
-      .fill("#558754")
-      .stroke({ width: 4, color: "#2f4c2e" });
+      .fill(ResearchMenu.params.upgradeButtonMainColor)
+      .stroke({
+        width: 4,
+        color: ResearchMenu.params.upgradeButtonStrokeColor,
+      });
 
     button.eventMode = "static";
 
@@ -433,12 +452,12 @@ export class ResearchMenu extends Container {
         ResearchMenu.params.rowHeight,
         ResearchMenu.params.borderRadius - ResearchMenu.params.gap,
       )
-      .fill("#ece7e3");
+      .fill(ResearchMenu.params.upgradesInfoBackground);
 
     this.upgradesInfoDisplay = new Text({
-      text: "a",
+      text: "",
       style: {
-        fill: "#000000",
+        fill: ResearchMenu.params.textColor,
         fontSize: 20,
       },
     });
@@ -464,7 +483,7 @@ export class ResearchMenu extends Container {
         ResearchMenu.params.rowHeight,
         ResearchMenu.params.borderRadius - ResearchMenu.params.gap,
       )
-      .fill("#b2afad");
+      .fill(ResearchMenu.params.progressBarBackgroundColor);
 
     this.addChild(this.researchingProgressBar);
   }
@@ -506,10 +525,10 @@ export class ResearchMenu extends Container {
         ResearchMenu.params.rowHeight - padding * 2,
         ResearchMenu.params.borderRadius - ResearchMenu.params.gap - padding,
       )
-      .fill("#35eb38")
+      .fill(ResearchMenu.params.progressBarMainColor)
       .stroke({
-        width: 2,
-        color: "#000000",
+        width: ResearchMenu.params.progressBarStrokeWidth,
+        color: ResearchMenu.params.progressBarStrokeColor,
       });
 
     this.upgradesInfoDisplay.text =

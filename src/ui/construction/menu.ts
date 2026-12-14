@@ -1,15 +1,18 @@
 import { Container, Graphics } from "pixi.js";
 
-import { createModule } from "@aircraft/aircraft";
 import { Module } from "@aircraft/module";
 import {
   RecipeIngredient,
   RecipeSign,
 } from "@aircraft/module-parts/recipe-sign";
 
-import { Road } from "@roads/road";
-
 import { moduleThemes, moduleTheme } from "@themes/module-themes";
+import {
+  createModuleImage,
+  createRoadImage,
+  makeMenuBackground,
+  makeMenuItems,
+} from "@utils/menu-parts";
 
 export class ConstructionMenu extends Container {
   public menuItems: moduleTheme[] = moduleThemes.filter((item) =>
@@ -36,6 +39,9 @@ export class ConstructionMenu extends Container {
     borderRadius: 26,
 
     backgroundColor: "#cfcbc8",
+
+    roadImageScale: 0.6,
+    moduleImageScale: 0.75,
   };
 
   private rows!: number;
@@ -80,38 +86,29 @@ export class ConstructionMenu extends Container {
   }
 
   private makeMenuBackground() {
-    this.menuBackground
-      .roundRect(
-        -ConstructionMenu.params.gap,
-        -ConstructionMenu.params.gap,
-        this.menuWidth,
-        this.menuHeight,
-        ConstructionMenu.params.borderRadius,
-      )
-      .fill(ConstructionMenu.params.backgroundColor);
-
-    this.addChild(this.menuBackground);
+    makeMenuBackground(
+      this.menuBackground,
+      -ConstructionMenu.params.gap,
+      -ConstructionMenu.params.gap,
+      this.menuWidth,
+      this.menuHeight,
+      ConstructionMenu.params.borderRadius,
+      ConstructionMenu.params.backgroundColor,
+      this,
+    );
   }
 
   private makeMenuItems() {
-    this.menuItems.forEach((item, index) => {
-      const column = index % this.columns;
-      const row = Math.floor(index / this.columns);
-
-      const x =
-        column *
-        (ConstructionMenu.params.columnWidth + ConstructionMenu.params.gap);
-      const y =
-        row * (ConstructionMenu.params.rowHeight + ConstructionMenu.params.gap);
-
-      this.menuItemsContainers[index] = new Container();
-
-      this.menuItemsContainers[index].position.set(x, y);
-
-      this.createMenuItem(item, this.menuItemsContainers[index]);
-
-      this.addChild(this.menuItemsContainers[index]);
-    });
+    makeMenuItems(
+      this.menuItems,
+      this.menuItemsContainers,
+      this.columns,
+      ConstructionMenu.params.columnWidth,
+      ConstructionMenu.params.rowHeight,
+      ConstructionMenu.params.gap,
+      this,
+      (item, container) => this.createMenuItem(item, container),
+    );
   }
 
   private createMenuItem(item: moduleTheme, container: Container) {
@@ -149,15 +146,12 @@ export class ConstructionMenu extends Container {
   }
 
   private createRoadImage(container: Container) {
-    const road = Road.crateRoadImage(
+    createRoadImage(
+      container,
       ConstructionMenu.params.columnWidth / 1.7,
       ConstructionMenu.params.rowHeight / 1.8,
+      ConstructionMenu.params.roadImageScale,
     );
-
-    road.scale = 0.6;
-    road.eventMode = "none";
-
-    container.addChild(road);
 
     const constructionRecipe = [{ resourceName: "Metal", amount: 1 }];
 
@@ -165,18 +159,13 @@ export class ConstructionMenu extends Container {
   }
 
   private createModuleImage(moduleName: string, container: Container) {
-    const module = createModule(
+    const module = createModuleImage(
       moduleName,
+      container,
       ConstructionMenu.params.columnWidth / 2.5,
       ConstructionMenu.params.rowHeight / 2.5,
-      true,
+      ConstructionMenu.params.moduleImageScale,
     );
-
-    module.scale = 0.75;
-    module.eventMode = "none";
-    module.contentContainer.filters = [];
-
-    container.addChild(module);
 
     this.createConstructionRecipe(module.constructionRecipe, container);
     this.createCraftRecipe(module, container);

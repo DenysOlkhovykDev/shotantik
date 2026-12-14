@@ -46,6 +46,8 @@ export class Researcher extends Module {
 
   private static baseParams = {
     baseColor: "#908d92",
+
+    rotationSparkleCOlor: "#ffffff",
   };
 
   private static cubesParams = {
@@ -371,7 +373,11 @@ export class Researcher extends Module {
     this.rotationSparkle
       .moveTo(startX, startY)
       .lineTo(endX, endY)
-      .stroke({ width: 15, color: "#ffffff", cap: "round" });
+      .stroke({
+        width: 15,
+        color: Researcher.baseParams.rotationSparkleCOlor,
+        cap: "round",
+      });
   }
 
   private getCurrentSide() {
