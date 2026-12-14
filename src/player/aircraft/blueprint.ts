@@ -1,13 +1,13 @@
-import { Graphics, Text } from "pixi.js";
+import { Graphics } from "pixi.js";
 
 import { Module, ModuleConfig } from "@aircraft/module";
 import { aircraft } from "@aircraft/aircraft";
 import { RecipeIngredient } from "@aircraft/module-parts/recipe-sign";
+import { Collider } from "@aircraft/blueprint-parts/collider";
+import { ResourceObserver } from "@aircraft/blueprint-parts/resource-observer";
 
 import { Resource } from "@resources/resource";
-import { Task, TaskStatus } from "@tasks/task";
-
-import { getDistance } from "@utils/basic-geometry";
+import { Task } from "@tasks/task";
 
 type ModuleClass = {
   new (x: number, y: number, isDecorative?: boolean): Module;
@@ -35,19 +35,11 @@ export class Blueprint extends Module {
   static constructionRecipe = [];
 
   private targetModule: ModuleClass;
-  collisions = 0;
+
+  private collider: Collider;
+  private resourceObserver: ResourceObserver;
 
   tasks: Task[] = [];
-  constructionResources: string[] = [];
-  reservedConstructionResources: Resource[] = [];
-
-  private DEBUGCollisionDisplay = new Text({
-    text: "",
-    style: {
-      fill: "#000000",
-      fontSize: 24,
-    },
-  });
 
   constructor(
     x: number,
@@ -58,9 +50,13 @@ export class Blueprint extends Module {
     super(x, y, "Blueprint", false);
 
     this.targetModule = targetModule;
+
+    this.collider = new Collider(this, this.targetModule.moduleConfig);
+    this.resourceObserver = new ResourceObserver(this);
+
     this.draw();
 
-    this.addChild(this.DEBUGCollisionDisplay);
+    this.addChild(this.collider);
   }
 
   public get moduleConfig(): ModuleConfig {
@@ -144,223 +140,39 @@ export class Blueprint extends Module {
     graphics.stroke({ width: 4 });
   }
 
-  private moveAwayFrom(
-    x: number,
-    y: number,
-    delta: number,
-    speed: number,
-    center = this.getBaseCenter(),
-  ) {
-    const dx = center.x - x;
-    const dy = center.y - y;
-    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-
-    const nx = dx / len;
-    const ny = dy / len;
-
-    this.x += nx * speed * delta;
-    this.y += ny * speed * delta;
-    this.position.set(this.x, this.y);
-    this.orientByConstructionDirection(this.roads[0].from);
-
-    for (const road of this.roads) {
-      road.draw(road.from, road.to);
-    }
-  }
-
-  private moveTowards(x: number, y: number, delta: number, speed: number) {
-    const center = this.getBaseCenter();
-    const dx = x - center.x;
-    const dy = y - center.y;
-    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-
-    const nx = dx / len;
-    const ny = dy / len;
-
-    this.x += nx * speed * delta;
-    this.y += ny * speed * delta;
-    this.position.set(this.x, this.y);
-    this.orientByConstructionDirection(this.roads[0].from);
-
-    for (const road of this.roads) {
-      road.draw(road.from, road.to);
-    }
-  }
-
   public checkAndMove(module: Module, delta: number) {
-    const prevPosition = this.getBoundsCenter();
-
-    if (
-      this.getDistanceToModule(module) <=
-      this.targetModule.moduleConfig.boundsRadius +
-        module.moduleConfig.boundsRadius +
-        20
-    ) {
-      this.collisions += 5 * delta;
-      this.moveAwayFrom(
-        module.getBoundsCenter().x,
-        module.getBoundsCenter().y,
-        delta,
-        2,
-        this.getBoundsCenter(),
-      );
-    }
-
-    if (
-      this.getDistanceToSource() <= this.targetModule.moduleConfig.minRoadLength
-    ) {
-      this.collisions += 1 * delta;
-      this.moveAwayFrom(
-        this.roads[0].from.getBaseCenter().x,
-        this.roads[0].from.getBaseCenter().y,
-        delta,
-        0.5,
-      );
-    }
-
-    if (
-      this.getDistanceToSource() >= this.targetModule.moduleConfig.maxRoadLength
-    ) {
-      this.collisions += 1 * delta;
-      this.moveTowards(
-        this.roads[0].from.getBaseCenter().x,
-        this.roads[0].from.getBaseCenter().y,
-        delta,
-        0.5,
-      );
-    }
-
-    this.checkRoadsCollision(module, delta);
-
-    if (
-      getDistance(
-        prevPosition.x,
-        prevPosition.y,
-        this.getBoundsCenter().x,
-        this.getBoundsCenter().y,
-      ) === 0
-    ) {
-      if (this.collisions > 0) {
-        this.collisions -= 2 * delta;
-      }
-      if (this.collisions < 1 && this.contentContainer.tint !== 0x000000) {
-        this.contentContainer.tint = "#000000";
-      }
-    } else if (this.contentContainer.tint !== 0xff0000) {
-      this.contentContainer.tint = "#ff0000";
-    }
-
-    if (import.meta.env.VITE_IS_DEBUG_BLUEPRINT_COLLISIONS === "true") {
-      this.DEBUGCollisionDisplay.text = Math.trunc(this.collisions);
-    }
+    this.collider.checkAndMove(module, delta);
   }
 
-  private getDistanceToModule(module: Module) {
-    return getDistance(
-      module.getBoundsCenter().x,
-      module.getBoundsCenter().y,
-      this.getBoundsCenter().x,
-      this.getBoundsCenter().y,
-    );
+  public isTooMuchCollisions() {
+    return this.collider.isTooMuchCollisions();
   }
 
-  private getDistanceToSource() {
-    return this.getDistanceToModule(this.roads[0].from);
-  }
-
-  private checkRoadsCollision(module: Module, delta: number) {
-    const minDist = this.targetModule.moduleConfig.boundsRadius + 25;
-    for (const road of module.roads) {
-      const fromCenter = road.from.getBaseCenter();
-      const toCenter = road.to.getBaseCenter();
-
-      const ax = fromCenter.x;
-      const ay = fromCenter.y;
-      const bx = toCenter.x;
-      const by = toCenter.y;
-
-      const boundsCenter = this.getBoundsCenter();
-      const px = boundsCenter.x;
-      const py = boundsCenter.y;
-
-      const abx = bx - ax;
-      const aby = by - ay;
-
-      const apx = px - ax;
-      const apy = py - ay;
-
-      const abLenSq = abx * abx + aby * aby || 1;
-
-      let t = (apx * abx + apy * aby) / abLenSq;
-      t = Math.max(0, Math.min(1, t));
-
-      const closestX = ax + abx * t;
-      const closestY = ay + aby * t;
-
-      const dx = px - closestX;
-      const dy = py - closestY;
-
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      if (dist < minDist) {
-        this.collisions += 5 * delta;
-        this.moveAwayFrom(closestX, closestY, delta, 2, boundsCenter);
-      }
-    }
+  public addConstructionResource(resourceName: string) {
+    this.resourceObserver.addConstructionResource(resourceName);
   }
 
   public reserveConstructionResource(resource: Resource) {
-    resource.isReserved = true;
-    this.reservedConstructionResources.push(resource);
+    this.resourceObserver.reserveConstructionResource(resource);
   }
 
   public onBlueprintResourceAdded(task: Task, resource: Resource) {
-    if (task.resource) {
-      const index = this.tasks.indexOf(task);
-      if (index !== -1) {
-        task.status = TaskStatus.completed;
-        this.tasks.splice(index, 1);
-        this.reserveConstructionResource(resource);
-      }
-    }
-
-    if (this.recipeSign.isShown()) {
-      this.updateRecipeSign();
-    }
-
-    this.blueprintToModule();
+    this.resourceObserver.onBlueprintResourceAdded(task, resource);
   }
 
   public reuseUselessResource(resource: Resource) {
-    const taskWithNeededResource = this.tasks.find(
-      (task) => task.resource === resource.resourceType,
-    );
-
-    if (
-      taskWithNeededResource &&
-      !resource.isReserved &&
-      taskWithNeededResource.target.resourceStorage.resources.includes(resource)
-    ) {
-      this.onBlueprintResourceAdded(taskWithNeededResource, resource);
-    }
+    this.resourceObserver.reuseUselessResource(resource);
   }
 
   public blueprintToModule() {
     const source = this.roads[0]?.from;
     if (!source) return;
 
-    const hasAllReservedResources =
-      this.reservedConstructionResources.length ===
-        this.constructionResources.length &&
-      this.reservedConstructionResources.every((resource) =>
-        source.resourceStorage.resources.includes(resource),
-      );
-
-    if (this.tasks.length === 0 && hasAllReservedResources) {
-      for (const resource of this.reservedConstructionResources) {
-        source.takeResourceByTypeWithoutRefresh(resource);
-      }
-      this.reservedConstructionResources = [];
+    if (
+      this.tasks.length === 0 &&
+      this.resourceObserver.hasAllReservedResources(source)
+    ) {
+      this.resourceObserver.takeAllReservedResources(source);
 
       const oldConstructionSource = aircraft.constructionSource;
 
@@ -373,16 +185,13 @@ export class Blueprint extends Module {
     }
   }
 
-  public cleanup() {
+  public cleanDataAfterDelete() {
     const source = this.roads[0]?.from;
 
     this.unsubscribe?.();
     this.unsubscribe = undefined;
 
-    for (const resource of this.reservedConstructionResources) {
-      resource.isReserved = false;
-    }
-    this.reservedConstructionResources = [];
+    this.resourceObserver.deReserveAllResources();
 
     for (const task of this.tasks) {
       source?.taskManager.cancelTask(task);
@@ -392,30 +201,27 @@ export class Blueprint extends Module {
 
   public unsubscribe?: () => void;
 
-  showRecipeState() {
+  public showRecipeState() {
     this.recipeSign.show(
       {
-        ingredients: this.constructionResources.map((resourceName) => ({
-          resourceName,
-          amount: 1,
-        })),
+        ingredients: this.resourceObserver.getConstructionIngredients(),
       },
       {
         layout: "vertical",
-        availableResources: this.reservedConstructionResources.map(
-          (resource) => resource.resourceType,
-        ),
+        availableResources:
+          this.resourceObserver.getAvailableConstructionResources(),
       },
     );
 
     this.recipeSign.position.set(
       this.moduleConfig.boundsCenter.x + this.moduleConfig.boundsRadius + 6,
       this.moduleConfig.boundsCenter.y -
-        (this.constructionResources.length * 15 - 7) / 2,
+        (this.resourceObserver.getAllConstructionIngredientsAmount() * 15 - 7) /
+          2,
     );
   }
 
-  updateRecipeSign() {
+  public updateRecipeSign() {
     this.showRecipeState();
   }
 }
