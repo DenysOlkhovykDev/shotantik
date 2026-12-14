@@ -15,6 +15,7 @@ later`,
   private static params = {
     padding: 16,
     radius: 26,
+    backgroundColor: "#cfcbc8",
   };
 
   constructor() {
@@ -32,7 +33,7 @@ later`,
         this.text.height + 2 * InfoBoard.params.padding,
         InfoBoard.params.radius,
       )
-      .fill("#cfcbc8");
+      .fill(InfoBoard.params.backgroundColor);
 
     this.background.eventMode = "none";
     this.addChild(this.background);

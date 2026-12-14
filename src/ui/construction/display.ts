@@ -1,12 +1,11 @@
 import { Container, Graphics } from "pixi.js";
 
-import { aircraft, createModule } from "@aircraft/aircraft";
-
-import { Road } from "@roads/road";
+import { aircraft } from "@aircraft/aircraft";
 
 import { constructionManager } from "@construction/manager";
 
 import { moduleThemes } from "@themes/module-themes";
+import { createModuleImage, createRoadImage } from "@utils/menu-parts";
 
 export class ConstructionDisplay extends Container {
   private static display = {
@@ -39,17 +38,15 @@ export class ConstructionDisplay extends Container {
       this.createCancelButton();
 
       if (moduleName === "Road") {
-        const road = Road.crateRoadImage(0, 0);
-
-        road.scale = ConstructionDisplay.display.scale;
-        road.eventMode = "none";
-        this.addChild(road);
+        createRoadImage(this, 0, 0, ConstructionDisplay.display.scale);
       } else {
-        const module = createModule(moduleName, 0, 0, true);
-
-        module.scale = ConstructionDisplay.display.scale;
-        module.eventMode = "none";
-        this.addChild(module);
+        createModuleImage(
+          moduleName,
+          this,
+          0,
+          0,
+          ConstructionDisplay.display.scale,
+        );
       }
       this.visible = true;
     } else {

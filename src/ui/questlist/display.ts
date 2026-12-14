@@ -29,6 +29,8 @@ export class QuestListDisplay extends Container {
 
     backgroundColor: "#cfcbc8",
 
+    itemBackgroundColor: "#aeadab",
+
     moduleLabelX: 10,
     moduleLabelY: 15,
   };
@@ -173,7 +175,7 @@ export class QuestListDisplay extends Container {
         QuestListDisplay.params.rowHeight,
         QuestListDisplay.params.borderRadius - QuestListDisplay.params.gap,
       )
-      .fill("#aeadab");
+      .fill(QuestListDisplay.params.itemBackgroundColor);
 
     container.addChild(background);
   }

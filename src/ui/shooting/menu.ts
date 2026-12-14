@@ -1,4 +1,5 @@
 import { CanonType } from "@aircraft/modules/canon";
+import { makeMenuBackground } from "@utils/menu-parts";
 import { Container, Graphics } from "pixi.js";
 
 export class SettingsMenu extends Container {
@@ -30,17 +31,16 @@ export class SettingsMenu extends Container {
   }
 
   private makeMenuBackground() {
-    this.menuBackground
-      .roundRect(
-        -SettingsMenu.params.gap - this.menuWidth / 2,
-        -SettingsMenu.params.gap - this.menuHeight,
-        this.menuWidth + SettingsMenu.params.gap * 2,
-        this.menuHeight + SettingsMenu.params.gap * 2,
-        SettingsMenu.params.borderRadius,
-      )
-      .fill(SettingsMenu.params.backgroundColor);
-
-    this.addChild(this.menuBackground);
+    makeMenuBackground(
+      this.menuBackground,
+      -SettingsMenu.params.gap - this.menuWidth / 2,
+      -SettingsMenu.params.gap - this.menuHeight,
+      this.menuWidth + SettingsMenu.params.gap * 2,
+      this.menuHeight + SettingsMenu.params.gap * 2,
+      SettingsMenu.params.borderRadius,
+      SettingsMenu.params.backgroundColor,
+      this,
+    );
   }
 
   private makeCanonSettings() {

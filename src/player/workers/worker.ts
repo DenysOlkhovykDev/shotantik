@@ -18,7 +18,14 @@ export class Worker extends Container {
   private tasks: TaskManager;
   navigator: Navigator;
 
-  private mainColor = "#000000";
+  private colors = {
+    main: "#000000",
+    eyes: "#ffffff",
+    jobless: "#000000",
+    construction: "#127ce1",
+    delivering: "#bdb434",
+    production: "#2ccb1a",
+  };
 
   static movingSpeed = 1;
 
@@ -48,19 +55,19 @@ export class Worker extends Container {
   private draw() {
     this.head
       .circle(0, 0, 8)
-      .stroke({ width: 3, color: "#000000" })
-      .fill(this.mainColor);
+      .stroke({ width: 3, color: this.colors.main })
+      .fill(this.colors.main);
 
-    this.head.circle(-5, -4, 2).fill("#ffffff");
-    this.head.circle(5, -4, 2).fill("#ffffff");
+    this.head.circle(-5, -4, 2).fill(this.colors.eyes);
+    this.head.circle(5, -4, 2).fill(this.colors.eyes);
 
-    let jobColor = "#000000";
+    let jobColor = this.colors.jobless;
     if (this.tasks.profession === "construction") {
-      jobColor = "#127ce1";
+      jobColor = this.colors.construction;
     } else if (this.tasks.profession === "delivering") {
-      jobColor = "#bdb434";
+      jobColor = this.colors.delivering;
     } else if (this.tasks.profession === "production") {
-      jobColor = "#2ccb1a";
+      jobColor = this.colors.production;
     }
 
     this.head.circle(0, 3, 4).fill(jobColor);
