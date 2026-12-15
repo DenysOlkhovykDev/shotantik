@@ -8,6 +8,7 @@ import { chunkManager } from "../../main";
 
 import { getGameScreenCenter } from "@ui-config";
 import { rotatePointByCenter } from "@utils/basic-geometry";
+import { enemies } from "@objects/enemies/manager";
 
 const isTest = import.meta.env.MODE === "test";
 
@@ -51,6 +52,8 @@ export function moveShip(
   thrustShip(delta, thrustInput);
   turnShip(delta, turnInput);
 
+  enemies.isCollideWithAircraft();
+
   return thrustInput === 0 ? undefined : Math.atan2(thrustInput, 0);
 }
 
@@ -84,7 +87,7 @@ function thrustShip(delta: number, thrustInput: number) {
       delta;
 
   if (!isTest) {
-    const isCollide = chunkManager.checkCollision(
+    const isCollide = chunkManager.checkAircraftCollision(
       aircraft.rotation,
       newX,
       newY,
@@ -121,7 +124,7 @@ function turnShip(delta: number, turnInput: number) {
     aircraft.rotation + aircraft.motionParameters.angularVelocity * delta;
 
   if (!isTest) {
-    const isCollide = chunkManager.checkCollision(
+    const isCollide = chunkManager.checkAircraftCollision(
       newRotation,
       aircraft.x,
       aircraft.y,

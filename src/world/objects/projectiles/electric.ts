@@ -20,6 +20,8 @@ export class Electric extends Projectile {
 
   private sparkFrame = 0;
 
+  size = 10;
+
   private temp = 0;
 
   constructor() {
@@ -50,6 +52,7 @@ export class Electric extends Projectile {
 
     this.sparkFrame = 0;
     this.temp = 0;
+    this.size = 10;
   }
 
   public afterStopActivity() {
@@ -62,6 +65,7 @@ export class Electric extends Projectile {
     const graphics = new Graphics();
 
     if (this.sparkFrame === 0) {
+      this.size = 20;
       makeStar(graphics, 8, 5, 12, Electric.spark.cyan, 0);
       makeCircle(0, 0, graphics, 4, Electric.spark.darkBlue, false);
     } else if (this.sparkFrame === 1) {

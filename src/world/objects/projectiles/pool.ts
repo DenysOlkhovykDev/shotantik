@@ -4,6 +4,7 @@ import { Projectile } from "./projectile";
 
 import { Target } from "@objects/targets/target";
 import { targetsManager } from "@objects/targets/manager";
+import { enemies } from "@objects/enemies/manager";
 
 class activeProjectile {
   constructor(
@@ -46,7 +47,13 @@ class ProjectilePool extends Container {
 
       const distance = Math.sqrt(dx * dx + dy * dy);
 
-      if (distance > 15) {
+      const resultOfCollision = enemies.isCollideWithProjectile(
+        x,
+        y,
+        projectile.projectile.size,
+      );
+
+      if (distance > 15 && !resultOfCollision) {
         const vx = dx / distance;
         const vy = dy / distance;
 

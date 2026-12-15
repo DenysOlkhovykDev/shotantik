@@ -3,6 +3,8 @@ import { Container, Texture } from "pixi.js";
 export abstract class Projectile extends Container {
   static baseTexture: Texture;
 
+  public abstract size: number;
+
   constructor() {
     super();
   }

@@ -115,17 +115,28 @@ export class ChunkManager extends Container {
     this.pendingChunks.delete(key);
   }
 
-  public checkCollision(
+  public checkAircraftCollision(
     rotation: number,
     aircraftX: number,
     aircraftY: number,
   ) {
     for (const chunk of this.chunks) {
-      const result = chunk[1].isCollideWithIsland(
+      const result = chunk[1].isCollideIslandWithAircraft(
         rotation,
         aircraftX,
         aircraftY,
       );
+
+      if (result) {
+        return result;
+      }
+    }
+    return false;
+  }
+
+  public checkEnemyCollision(x: number, y: number, size: number) {
+    for (const chunk of this.chunks) {
+      const result = chunk[1].isCollideIslandWithEnemy(x, y, size);
 
       if (result) {
         return result;

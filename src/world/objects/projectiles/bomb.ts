@@ -20,6 +20,8 @@ export class Bomb extends Projectile {
 
   private explosionFrame = 0;
 
+  size = 10;
+
   private temp = 0;
 
   constructor() {
@@ -50,6 +52,7 @@ export class Bomb extends Projectile {
 
     this.explosionFrame = 0;
     this.temp = 0;
+    this.size = 10;
   }
 
   public afterStopActivity() {
@@ -62,6 +65,7 @@ export class Bomb extends Projectile {
     const graphics = new Graphics();
 
     if (this.explosionFrame === 0) {
+      this.size = 20;
       makeStar(graphics, 8, 5, 12, Bomb.explosion.yellow, 0);
       makeCircle(0, 0, graphics, 4, Bomb.explosion.lightOrange, false);
     } else if (this.explosionFrame === 1) {

@@ -91,12 +91,15 @@ class ShootingManager extends Container {
     ) {
       const canon = aircraft.modules[aircraft.selectedModule.index];
 
+      const canonX = aircraft.x + canon.positionX;
+      const canonY = aircraft.y + canon.positionY;
+
       if (isCanon(canon)) {
         if (canon.canonType === "bullet") {
           projectilePool.launchProjectile(
             Bullet,
-            canon.positionX,
-            canon.positionY,
+            canonX,
+            canonY,
             pointerX,
             pointerY,
             target,
@@ -104,8 +107,8 @@ class ShootingManager extends Container {
         } else if (canon.canonType === "bomb") {
           projectilePool.launchProjectile(
             Bomb,
-            canon.positionX,
-            canon.positionY,
+            canonX,
+            canonY,
             pointerX,
             pointerY,
             target,
@@ -113,8 +116,8 @@ class ShootingManager extends Container {
         } else if (canon.canonType === "electric") {
           projectilePool.launchProjectile(
             Electric,
-            canon.positionX,
-            canon.positionY,
+            canonX,
+            canonY,
             pointerX,
             pointerY,
             target,
@@ -122,8 +125,8 @@ class ShootingManager extends Container {
         } else if (canon.canonType === "fire") {
           projectilePool.launchProjectile(
             Fire,
-            canon.positionX,
-            canon.positionY,
+            canonX,
+            canonY,
             pointerX,
             pointerY,
             target,
@@ -131,8 +134,8 @@ class ShootingManager extends Container {
         } else if (canon.canonType === "mine") {
           projectilePool.launchProjectile(
             Mine,
-            canon.positionX,
-            canon.positionY,
+            canonX,
+            canonY,
             pointerX,
             pointerY,
             target,

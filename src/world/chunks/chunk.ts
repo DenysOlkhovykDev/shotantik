@@ -61,13 +61,20 @@ export class Chunk extends Container {
     );
   }
 
-  public isCollideWithIsland(
+  public isCollideIslandWithAircraft(
     rotation: number,
     aircraftX: number,
     aircraftY: number,
   ) {
     if (this.island !== undefined) {
       return this.island.isCollideWithAircraft(rotation, aircraftX, aircraftY);
+    }
+    return false;
+  }
+
+  public isCollideIslandWithEnemy(x: number, y: number, size: number) {
+    if (this.island !== undefined) {
+      return this.island.isCollideWithEnemy(x, y, size);
     }
     return false;
   }

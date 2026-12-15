@@ -6,6 +6,7 @@ import { onGroundObjects } from "@objects/research-points/research-points";
 import { createTestSituation } from "@test-situations/test-situation";
 import { moveShip, moveCamera } from "@moving/moving";
 import { ChunkManager } from "@chunks/manager";
+import { enemies } from "@objects/enemies/manager";
 
 import { joystick } from "@joystick/joystick";
 import { pauseButton } from "@pause/button";
@@ -98,6 +99,7 @@ aircraft.initializeAircraft(worldLayer);
 
 worldLayer.addChild(targetsManager);
 worldLayer.addChild(projectilePool);
+worldLayer.addChild(enemies);
 
 app.stage.addChild(worldLayer);
 app.stage.addChild(UIcontainer);
@@ -261,6 +263,8 @@ function updateGame(deltaTime: number) {
   }
 
   projectilePool.moveActiveProjectiles(deltaTime);
+
+  enemies.moveActiveEnemies(deltaTime);
 
   compasses.updateCompasses();
 
