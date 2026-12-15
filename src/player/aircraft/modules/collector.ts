@@ -22,6 +22,8 @@ export class Collector extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -55,8 +57,8 @@ export class Collector extends Module {
 
   private gridsGraphics: Graphics = new Graphics();
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Collector", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Collector", isDecorative, health);
     this.draw();
     this.priorityForTasks = 5;
     this.refreshTasks();

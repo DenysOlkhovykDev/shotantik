@@ -58,6 +58,11 @@ export class GeometryCalculator {
         15,
     );
 
+    this.module.healthBar.position.set(
+      this.module.moduleConfig.boundsCenter.x,
+      this.module.moduleConfig.boundsCenter.y,
+    );
+
     this.module.baseContainer.rotation = this.orientation;
   }
 }

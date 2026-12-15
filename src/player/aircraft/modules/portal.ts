@@ -20,6 +20,8 @@ export class Portal extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -71,8 +73,8 @@ export class Portal extends Module {
   private cubesMovingDirection = 1;
   private cubesOffsetFromCenter = 4;
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Portal", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Portal", isDecorative, health);
     this.draw();
     this.priorityForTasks = 5;
   }

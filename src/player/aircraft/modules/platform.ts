@@ -24,6 +24,8 @@ export class Platform extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -36,8 +38,8 @@ export class Platform extends Module {
     centerColor: "#c3b497",
   };
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Platform", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Platform", isDecorative, health);
     this.draw();
   }
 

@@ -10,11 +10,21 @@ export function createAirCraftByScenario(scenario: AircraftScenario) {
 
   for (const module of scenario.modules) {
     if (module.from === "") {
-      const newModule = aircraft.addModule(module.x, module.y, module.type);
+      const newModule = aircraft.addModule(
+        module.x,
+        module.y,
+        module.type,
+        module.health,
+      );
       modules.set(module.id, newModule);
     } else {
       aircraft.setConstructionSource(modules.get(module.from));
-      const newModule = aircraft.addModule(module.x, module.y, module.type);
+      const newModule = aircraft.addModule(
+        module.x,
+        module.y,
+        module.type,
+        module.health,
+      );
       modules.set(module.id, newModule);
     }
   }

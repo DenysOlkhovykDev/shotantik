@@ -22,6 +22,8 @@ export class GlassMaker extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -30,8 +32,8 @@ export class GlassMaker extends Module {
     { resourceName: "Metal", amount: 3 },
   ];
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "GlassMaker", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "GlassMaker", isDecorative, health);
     this.draw();
   }
 

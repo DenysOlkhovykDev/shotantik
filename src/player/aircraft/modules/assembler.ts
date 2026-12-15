@@ -16,12 +16,14 @@ export class Assembler extends Module {
     inventorySize: 4,
 
     boundsCenter: { x: 0, y: 0 },
-    boundsRadius: 48,
+    boundsRadius: 44,
 
     baseGraphicalSize: 40,
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -83,8 +85,8 @@ export class Assembler extends Module {
     direction: [1, 1, 1],
   };
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Assembler", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Assembler", isDecorative, health);
     this.draw();
 
     this.priorityForTasks = 5;

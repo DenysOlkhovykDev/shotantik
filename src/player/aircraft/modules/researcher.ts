@@ -36,6 +36,8 @@ export class Researcher extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -125,8 +127,8 @@ export class Researcher extends Module {
     rotationSparklePosition: 0,
   };
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Researcher", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Researcher", isDecorative, health);
     this.draw();
     this.priorityForTasks = 5;
   }
@@ -370,14 +372,11 @@ export class Researcher extends Module {
     const startY = startPoint.y + (endPoint.y - startPoint.y) * start;
     const endX = startPoint.x + (endPoint.x - startPoint.x) * end;
     const endY = startPoint.y + (endPoint.y - startPoint.y) * end;
-    this.rotationSparkle
-      .moveTo(startX, startY)
-      .lineTo(endX, endY)
-      .stroke({
-        width: 15,
-        color: Researcher.baseParams.rotationSparkleCOlor,
-        cap: "round",
-      });
+    this.rotationSparkle.moveTo(startX, startY).lineTo(endX, endY).stroke({
+      width: 15,
+      color: Researcher.baseParams.rotationSparkleCOlor,
+      cap: "round",
+    });
   }
 
   private getCurrentSide() {

@@ -30,6 +30,8 @@ export class Blueprint extends Module {
     maxRoadLength: 200,
 
     baseGraphicalSize: 0,
+
+    maxHealth: 0,
   };
 
   static constructionRecipe = [];

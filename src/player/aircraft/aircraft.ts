@@ -75,10 +75,11 @@ export function createModule(
   x: number,
   y: number,
   isDecorative = false,
+  health?: number,
 ) {
   const ModuleClass = getModuleClass(moduleType);
 
-  return new ModuleClass(x, y, isDecorative);
+  return new ModuleClass(x, y, isDecorative, health);
 }
 
 const InWhichArray = {
@@ -128,8 +129,8 @@ class Aircraft extends Container {
     worldLayer.addChild(this);
   }
 
-  public addModule(x: number, y: number, moduleType: string) {
-    const module = createModule(moduleType, x, y, false);
+  public addModule(x: number, y: number, moduleType: string, health?: number) {
+    const module = createModule(moduleType, x, y, false, health);
 
     if (moduleType === "Researcher") {
       researchManager.researchProgress.amountOfResearchers++;
