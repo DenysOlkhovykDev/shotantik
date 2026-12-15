@@ -22,6 +22,8 @@ export class Farm extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -73,8 +75,8 @@ export class Farm extends Module {
     yLeft: number;
   }[] = [];
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Farm", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Farm", isDecorative, health);
     this.draw();
 
     this.priorityForTasks = 5;

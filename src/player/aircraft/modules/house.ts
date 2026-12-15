@@ -22,6 +22,8 @@ export class House extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 20,
   };
 
   static constructionRecipe = [
@@ -54,8 +56,8 @@ export class House extends Module {
     changeSizeDelay: 300,
   };
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "House", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "House", isDecorative, health);
     this.draw();
   }
 

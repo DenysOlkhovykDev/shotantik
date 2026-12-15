@@ -13,6 +13,7 @@ import { TaskManager } from "@aircraft/module-parts/task-manager";
 import { CraftingProcessor } from "@aircraft/module-parts/crafting-processor";
 import { GeometryCalculator } from "@aircraft/module-parts/geometry-calculator";
 import { shadowFilter } from "@aircraft/module-parts/shadow-filter";
+import { HealthBar } from "@aircraft/module-parts/health-bar";
 
 import { Road } from "@roads/road";
 import { Task } from "@tasks/task";
@@ -48,6 +49,8 @@ export interface ModuleConfig {
 
   minRoadLength: number;
   maxRoadLength: number;
+
+  maxHealth: number;
 }
 
 export abstract class Module extends Container {
@@ -79,6 +82,8 @@ export abstract class Module extends Container {
   static craftRecipe: Recipe | undefined;
   static constructionRecipe: RecipeIngredient[];
 
+  healthBar: HealthBar;
+
   private DEBUGTaskDisplay: Graphics = new Graphics();
 
   public get moduleConfig(): ModuleConfig {
@@ -98,6 +103,7 @@ export abstract class Module extends Container {
     public positionY: number,
     public moduleType: string,
     public isDecorative: boolean,
+    health?: number,
   ) {
     super();
 
@@ -114,10 +120,17 @@ export abstract class Module extends Container {
     );
     this.taskManager = new TaskManager(this);
 
+    this.healthBar = new HealthBar(
+      this.moduleConfig.maxHealth,
+      health === undefined ? this.moduleConfig.maxHealth : health,
+      this.moduleConfig.boundsRadius,
+    );
+
     this.x = this.positionX;
     this.y = this.positionY;
 
     this.addChild(this.DEBUGTaskDisplay);
+    this.addChild(this.healthBar);
     this.baseContainer.addChild(this.shadowFilter);
     this.baseContainer.addChild(this.contentContainer);
     this.baseContainer.addChild(this.resourceStorage);

@@ -22,6 +22,8 @@ export class Extractor extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -65,8 +67,8 @@ export class Extractor extends Module {
     movingDirection: 1,
   };
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Extractor", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Extractor", isDecorative, health);
     this.draw();
 
     this.priorityForTasks = 5;

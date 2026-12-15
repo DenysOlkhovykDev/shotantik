@@ -27,6 +27,7 @@ import { deleteModule } from "@test-scenarios/delete-module";
 import { deliveringPriorities } from "@test-scenarios/delivering-priorities";
 import { differentAngles } from "@test-scenarios/different-angles";
 import { engineGases } from "@test-scenarios/engine-gases";
+import { healthBar } from "@test-scenarios/health-bar";
 import { interfacePause } from "@test-scenarios/interface-pause";
 import { interfaceSpeed } from "@test-scenarios/interface-speed";
 import { manyConstructorsOnDifferentTasks } from "@test-scenarios/many-constructors-on-different-tasks";
@@ -59,6 +60,7 @@ export interface AircraftScenario {
     type: string;
     x: number;
     y: number;
+    health?: number;
   }[];
 
   resources?: {
@@ -157,6 +159,7 @@ const scenarios: Record<string, Scenario> = {
   "delivering-priorities": deliveringPriorities,
   "different-angles": differentAngles,
   "engine-gases": engineGases,
+  "health-bar": healthBar,
   "interface-pause": interfacePause,
   "interface-speed": interfaceSpeed,
   "many-constructors-on-different-tasks": manyConstructorsOnDifferentTasks,

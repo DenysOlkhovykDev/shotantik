@@ -22,6 +22,8 @@ export class Mixer extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -59,8 +61,8 @@ export class Mixer extends Module {
 
   private satellitesGraphics: Graphics[] = [];
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Mixer", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Mixer", isDecorative, health);
     this.draw();
 
     this.priorityForTasks = 5;

@@ -23,6 +23,8 @@ export class Grinder extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -73,8 +75,8 @@ export class Grinder extends Module {
 
   private gearSatellites: Graphics[] = [];
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Grinder", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Grinder", isDecorative, health);
     this.draw();
 
     this.priorityForTasks = 5;

@@ -24,6 +24,8 @@ export class Canon extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 30,
   };
 
   static constructionRecipe = [
@@ -48,8 +50,8 @@ export class Canon extends Module {
   static fireCanonTexture: Texture;
   static mineCanonTexture: Texture;
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Canon", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Canon", isDecorative, health);
     this.draw();
   }
 

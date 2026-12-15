@@ -30,6 +30,8 @@ export class Junkyard extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 40,
   };
 
   static constructionRecipe = [
@@ -49,8 +51,8 @@ export class Junkyard extends Module {
   private particlesColor = "#000000";
   private amountOfParticles = 4;
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Junkyard", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Junkyard", isDecorative, health);
     this.draw();
   }
 

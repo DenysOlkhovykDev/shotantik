@@ -34,6 +34,8 @@ export class Engine extends Module {
 
     minRoadLength: 120,
     maxRoadLength: 200,
+
+    maxHealth: 20,
   };
 
   static constructionRecipe = [
@@ -78,8 +80,8 @@ export class Engine extends Module {
   private particlesColor = "#000000";
   private amountOfParticles = 4;
 
-  constructor(x: number, y: number, isDecorative = false) {
-    super(x, y, "Engine", isDecorative);
+  constructor(x: number, y: number, isDecorative = false, health?: number) {
+    super(x, y, "Engine", isDecorative, health);
     this.draw();
   }
 
