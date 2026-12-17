@@ -4,7 +4,7 @@ import { aircraft } from "@aircraft/aircraft";
 
 import { onGroundObjects } from "@objects/research-points/research-points";
 import { createTestSituation } from "@test-situations/test-situation";
-import { moveWorld } from "@moving/moving";
+import { moveShip, moveCamera } from "@moving/moving";
 import { ChunkManager } from "@chunks/manager";
 
 import { joystick } from "@joystick/joystick";
@@ -224,14 +224,9 @@ Viewport: ${innerWidth}x${innerHeight}, DPR: ${devicePixelRatio}`;
 
 function updateAlways() {
   chunkManager.createNextChunk();
-}
 
-function updateGame(deltaTime: number) {
-  const angle = moveWorld(
-    deltaTime,
+  moveCamera(
     worldLayer,
-    joystick.inputX,
-    joystick.inputY,
     cameraSettings.offsetX,
     cameraSettings.offsetY,
     cameraSettings.getZoom(),
@@ -246,6 +241,11 @@ function updateGame(deltaTime: number) {
   );
 
   chunkManager.update(aircraft.x + cameraX, aircraft.y + cameraY);
+}
+
+function updateGame(deltaTime: number) {
+  const angle = moveShip(deltaTime, joystick.inputX, joystick.inputY);
+
   onGroundObjects.checkCollision();
 
   aircraft.workers.moveWorkers(deltaTime);
