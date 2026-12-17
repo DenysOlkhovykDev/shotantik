@@ -11,14 +11,31 @@ import { rotatePointByCenter } from "@utils/basic-geometry";
 
 const isTest = import.meta.env.MODE === "test";
 
-export function moveWorld(
-  delta: number,
+export function moveCamera(
   cameraLayer: Container,
-  turnInput: number,
-  thrustInput: number,
   offsetX: number,
   offsetY: number,
   zoom: number,
+) {
+  const { x, y } = rotatePointByCenter(
+    offsetX,
+    offsetY,
+    0,
+    0,
+    aircraft.rotation,
+  );
+
+  cameraLayer.pivot.set(aircraft.x + x, aircraft.y + y);
+  cameraLayer.position.set(getGameScreenCenter().x, getGameScreenCenter().y);
+
+  cameraLayer.rotation = -aircraft.rotation;
+  cameraLayer.scale.set(zoom);
+}
+
+export function moveShip(
+  delta: number,
+  turnInput: number,
+  thrustInput: number,
 ) {
   const absTurn = Math.abs(turnInput);
   const absThrust = Math.abs(thrustInput);
@@ -33,19 +50,6 @@ export function moveWorld(
 
   thrustShip(delta, thrustInput);
   turnShip(delta, turnInput);
-
-  const { x: newX, y: newY } = rotatePointByCenter(
-    offsetX,
-    offsetY,
-    0,
-    0,
-    aircraft.rotation,
-  );
-
-  cameraLayer.pivot.set(aircraft.x + newX, aircraft.y + newY);
-  cameraLayer.position.set(getGameScreenCenter().x, getGameScreenCenter().y);
-  cameraLayer.rotation = -aircraft.rotation;
-  cameraLayer.scale.set(zoom);
 
   return thrustInput === 0 ? undefined : Math.atan2(thrustInput, 0);
 }
