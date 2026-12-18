@@ -102,6 +102,7 @@ class ShootingManager extends Container {
             canonY,
             pointerX,
             pointerY,
+            "player",
             target,
           );
         } else if (canon.canonType === "bomb") {
@@ -111,6 +112,7 @@ class ShootingManager extends Container {
             canonY,
             pointerX,
             pointerY,
+            "player",
             target,
           );
         } else if (canon.canonType === "electric") {
@@ -120,6 +122,7 @@ class ShootingManager extends Container {
             canonY,
             pointerX,
             pointerY,
+            "player",
             target,
           );
         } else if (canon.canonType === "fire") {
@@ -129,6 +132,7 @@ class ShootingManager extends Container {
             canonY,
             pointerX,
             pointerY,
+            "player",
             target,
           );
         } else if (canon.canonType === "mine") {
@@ -138,6 +142,7 @@ class ShootingManager extends Container {
             canonY,
             pointerX,
             pointerY,
+            "player",
             target,
           );
         }

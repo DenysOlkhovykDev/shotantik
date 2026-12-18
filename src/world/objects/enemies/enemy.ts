@@ -3,6 +3,9 @@ import { aircraft } from "@aircraft/aircraft";
 import { Container, Graphics } from "pixi.js";
 import { chunkManager } from "../../../main";
 import { enemies } from "./manager";
+import { getRandomPointInRadius } from "@utils/basic-geometry";
+import { projectilePool } from "@objects/projectiles/pool";
+import { Bullet } from "@objects/projectiles/bullet";
 
 export class Enemy extends Container {
   private body: Graphics;
@@ -11,6 +14,12 @@ export class Enemy extends Container {
 
   private targetPositionX: number | undefined;
   private targetPositionY: number | undefined;
+
+  private minDistance = 300;
+  private maxDistance = 700;
+  private ignoreDistance = 1500;
+
+  private shootingCooldown = 0;
 
   constructor() {
     super();
@@ -66,12 +75,11 @@ export class Enemy extends Container {
     } else {
       this.step(delta);
     }
+
+    this.tryToShoot(delta);
   }
 
   private findNewTargetPosition() {
-    const minDistance = 300;
-    const maxDistance = 700;
-
     const dx = this.x - aircraft.x;
     const dy = this.y - aircraft.y;
 
@@ -80,21 +88,31 @@ export class Enemy extends Container {
     const angle = Math.atan2(dy, dx);
 
     let targetAngle = angle;
-    let targetDistance = (maxDistance + minDistance) / 2;
+    let targetDistance = (this.maxDistance + this.minDistance) / 2;
 
-    if (distance > maxDistance) {
-      targetAngle = angle;
-    } else if (distance < minDistance) {
-      targetDistance = maxDistance;
+    if (distance <= this.ignoreDistance) {
+      if (distance > this.maxDistance) {
+        targetAngle = angle;
+      } else if (distance < this.minDistance) {
+        targetDistance = this.maxDistance;
+      } else {
+        const direction = Math.random() < 0.5 ? -1 : 1;
+        targetAngle += direction * 0.3;
+        targetDistance =
+          Math.random() * (this.maxDistance - this.minDistance) +
+          this.minDistance;
+      }
+
+      this.targetPositionX =
+        aircraft.x + Math.cos(targetAngle) * targetDistance;
+      this.targetPositionY =
+        aircraft.y + Math.sin(targetAngle) * targetDistance;
     } else {
-      const direction = Math.random() < 0.5 ? -1 : 1;
-      targetAngle += direction * 0.3;
-      targetDistance =
-        Math.random() * (maxDistance - minDistance) + minDistance;
-    }
+      const { x, y } = getRandomPointInRadius(150);
 
-    this.targetPositionX = aircraft.x + Math.cos(targetAngle) * targetDistance;
-    this.targetPositionY = aircraft.y + Math.sin(targetAngle) * targetDistance;
+      this.targetPositionX = this.x + x;
+      this.targetPositionY = this.y + y;
+    }
 
     this.rotation = Math.atan2(
       this.targetPositionY - this.y,
@@ -119,27 +137,51 @@ export class Enemy extends Container {
       const vx = (dx / distance) * speed * delta;
       const vy = (dy / distance) * speed * delta;
 
+      const newX = x + vx;
+      const newY = y + vy;
+
       const isCollideWithIsland = chunkManager.checkEnemyCollision(
-        x + vx,
-        y + vy,
+        newX,
+        newY,
         this.size,
       );
 
-      const isCollideWithEnemy = enemies.isCollideWithEnemy(
-        x + vx,
-        y + vy,
-        this,
-      );
+      const isCollideWithEnemy = enemies.isCollideWithEnemy(newX, newY, this);
 
       if (distance > 15 && !isCollideWithIsland && !isCollideWithEnemy) {
-        x += vx;
-        y += vy;
+        x = newX;
+        y = newY;
       } else {
         this.targetPositionX = undefined;
         this.targetPositionY = undefined;
       }
 
       this.position.set(x, y);
+    }
+  }
+
+  private tryToShoot(delta: number) {
+    this.shootingCooldown -= 1 * delta;
+
+    const dx = this.x - aircraft.x;
+    const dy = this.y - aircraft.y;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (
+      distance > this.minDistance &&
+      distance < this.maxDistance &&
+      this.shootingCooldown <= 0
+    ) {
+      this.shootingCooldown = 300;
+      projectilePool.launchProjectile(
+        Bullet,
+        this.x,
+        this.y,
+        aircraft.x,
+        aircraft.y,
+        "enemy",
+      );
     }
   }
 }

@@ -5,13 +5,15 @@ import { Projectile } from "./projectile";
 import { Target } from "@objects/targets/target";
 import { targetsManager } from "@objects/targets/manager";
 import { enemies } from "@objects/enemies/manager";
+import { aircraft } from "@aircraft/aircraft";
 
 class activeProjectile {
   constructor(
     public projectile: Projectile,
     public toX: number,
     public toY: number,
-    public target: Target,
+    public owner: "player" | "enemy",
+    public target?: Target,
   ) {}
 }
 
@@ -26,14 +28,15 @@ class ProjectilePool extends Container {
     fromY: number,
     toX: number,
     toY: number,
-    target: Target,
+    owner: "player" | "enemy",
+    target?: Target,
   ) {
     const projectile = this.get(projectileClass);
 
     projectile.position.set(fromX, fromY);
 
     this.activeProjectiles.push(
-      new activeProjectile(projectile, toX, toY, target),
+      new activeProjectile(projectile, toX, toY, owner, target),
     );
   }
 
@@ -47,11 +50,21 @@ class ProjectilePool extends Container {
 
       const distance = Math.sqrt(dx * dx + dy * dy);
 
-      const resultOfCollision = enemies.isCollideWithProjectile(
-        x,
-        y,
-        projectile.projectile.size,
-      );
+      let resultOfCollision = false;
+
+      if (projectile.owner === "player") {
+        resultOfCollision = enemies.isCollideWithProjectile(
+          x,
+          y,
+          projectile.projectile.size,
+        );
+      } else if (projectile.owner === "enemy") {
+        resultOfCollision = aircraft.isCollideWithProjectile(
+          x,
+          y,
+          projectile.projectile.size,
+        );
+      }
 
       if (distance > 15 && !resultOfCollision) {
         const vx = dx / distance;
@@ -64,11 +77,8 @@ class ProjectilePool extends Container {
         if (!result) {
           this.release(projectile.projectile);
 
-          targetsManager.removeTarget(projectile.target);
-
-          const index = this.activeProjectiles.indexOf(projectile);
-          if (index > -1) {
-            this.activeProjectiles.splice(index, 1);
+          if (projectile.target !== undefined) {
+            targetsManager.removeTarget(projectile.target);
           }
         }
       }
@@ -95,6 +105,14 @@ class ProjectilePool extends Container {
   private release(projectile: Projectile) {
     projectile.visible = false;
     this.pool.push(projectile);
+
+    const index = this.activeProjectiles.findIndex(
+      (item) => item.projectile === projectile,
+    );
+
+    if (index > -1) {
+      this.activeProjectiles.splice(index, 1);
+    }
   }
 }
 

@@ -151,4 +151,18 @@ export class ChunkManager extends Container {
       y: Math.floor((y + this.chunkHeight / 2) / this.chunkHeight),
     };
   }
+
+  public findChunkWithoutIsland(x: number, y: number) {
+    let { x: chunkX, y: chunkY } = this.getChunkCoordinates(x, y);
+
+    while (Chunk.isIslandInChunk(chunkX, chunkY)) {
+      y += 100;
+      ({ x: chunkX, y: chunkY } = this.getChunkCoordinates(x, y));
+    }
+
+    return {
+      x,
+      y,
+    };
+  }
 }

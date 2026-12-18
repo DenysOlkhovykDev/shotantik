@@ -1,8 +1,8 @@
 import { Container } from "pixi.js";
 import { Enemy } from "./enemy";
-import { getDistance, rotatePointByCenter } from "@utils/basic-geometry";
+import { getDistance } from "@utils/basic-geometry";
 import { aircraft } from "@aircraft/aircraft";
-import { Module } from "@aircraft/module";
+import { chunkManager } from "../../../main";
 
 class activeEnemy {
   constructor(public enemy: Enemy) {}
@@ -16,7 +16,9 @@ class EnemiesPool extends Container {
   public summonEnemy(enemyClass: new () => Enemy, x: number, y: number) {
     const enemy = this.get(enemyClass);
 
-    enemy.position.set(x, y);
+    const { x: newX, y: newY } = chunkManager.findChunkWithoutIsland(x, y);
+
+    enemy.position.set(newX, newY);
 
     this.activeEnemies.push(new activeEnemy(enemy));
   }
@@ -49,38 +51,16 @@ class EnemiesPool extends Container {
 
   public isCollideWithAircraft() {
     for (const enemy of [...this.activeEnemies]) {
-      if (this.overlapWithAircraftBounds(enemy.enemy)) {
-        for (const module of aircraft.modules) {
-          const result = this.overlapWithModule(enemy.enemy, module);
-
-          if (result) {
-            this.killEnemy(enemy.enemy);
-          }
-        }
+      if (
+        aircraft.checkCollisionWithAircraft(
+          enemy.enemy.x,
+          enemy.enemy.y,
+          enemy.enemy.size,
+        ).result
+      ) {
+        this.killEnemy(enemy.enemy);
       }
     }
-  }
-
-  private overlapWithAircraftBounds(enemy: Enemy) {
-    return (
-      getDistance(aircraft.x, aircraft.y, enemy.x, enemy.y) <=
-      aircraft.boundsRadius + enemy.size
-    );
-  }
-
-  private overlapWithModule(enemy: Enemy, module: Module) {
-    const moduleCoordinate = rotatePointByCenter(
-      aircraft.x + module.getBoundsCenter().x,
-      aircraft.y + module.getBoundsCenter().y,
-      aircraft.x,
-      aircraft.y,
-      aircraft.rotation,
-    );
-
-    return (
-      getDistance(moduleCoordinate.x, moduleCoordinate.y, enemy.x, enemy.y) <=
-      module.moduleConfig.boundsRadius + enemy.size
-    );
   }
 
   public moveActiveEnemies(delta: number) {
@@ -108,6 +88,12 @@ class EnemiesPool extends Container {
   private killEnemy(enemy: Enemy) {
     enemy.visible = false;
     this.pool.push(enemy);
+
+    const index = this.activeEnemies.findIndex((item) => item.enemy === enemy);
+
+    if (index > -1) {
+      this.activeEnemies.splice(index, 1);
+    }
   }
 }
 

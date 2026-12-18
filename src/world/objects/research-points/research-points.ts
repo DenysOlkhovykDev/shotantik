@@ -3,16 +3,13 @@ import { Container } from "pixi.js";
 import { eventManager } from "@events/manager";
 
 import { aircraft } from "@aircraft/aircraft";
-import { Module } from "@aircraft/module";
 import { Researcher } from "@aircraft/modules/researcher";
 
-import { Chunk } from "@chunks/chunk";
 import { chunkManager } from "../../../main";
 
 import { compasses } from "@compass/manager";
 import { researchManager } from "@research/manager";
 
-import { getDistance } from "@utils/basic-geometry";
 import {
   hasClosedResearchMenu,
   isCurrentTargetReached,
@@ -42,67 +39,19 @@ class OnGroundObjects extends Container {
 
   public checkCollision() {
     for (let i = 0; i < this.objectsOnGround.length; i++) {
-      if (this.overlapWithAircraftBounds(this.objectsOnGround[i])) {
-        const worldAngle = aircraft.rotation;
-        const cos = Math.cos(worldAngle);
-        const sin = Math.sin(worldAngle);
+      const object = this.objectsOnGround[i];
 
-        for (const module of aircraft.modules) {
-          this.objectsOnGround[i].isCollide = this.overlapWithModule(
-            this.objectsOnGround[i],
-            module,
-            aircraft.x,
-            aircraft.y,
-            sin,
-            cos,
-          );
-
-          if (this.objectsOnGround[i].isCollide) {
-            eventManager.researchPointCollide();
-            break;
-          }
-        }
-      }
-    }
-  }
-
-  private overlapWithAircraftBounds(object: GroundObject) {
-    return (
-      getDistance(
-        aircraft.x,
-        aircraft.y,
+      object.isCollide = aircraft.checkCollisionWithAircraft(
         object.container.x,
         object.container.y,
-      ) <=
-      aircraft.boundsRadius + object.boundsRadius
-    );
-  }
+        object.boundsRadius,
+      ).result;
 
-  private overlapWithModule(
-    object: GroundObject,
-    module: Module,
-    worldX: number,
-    worldY: number,
-    sin: number,
-    cos: number,
-  ) {
-    const localX = module.x + module.moduleConfig.boundsCenter.x;
-    const localY = module.y + module.moduleConfig.boundsCenter.y;
-
-    const moduleX = worldX + localX * cos - localY * sin;
-    const moduleY = worldY + localX * sin + localY * cos;
-
-    const distance = getDistance(
-      moduleX,
-      moduleY,
-      object.container.x,
-      object.container.y,
-    );
-
-    return (
-      distance <
-      module.moduleConfig.boundsRadius + Researcher.moduleConfig.boundsRadius
-    );
+      if (object.isCollide) {
+        eventManager.researchPointCollide();
+        break;
+      }
+    }
   }
 
   public deleteOldAndCreateNewTarget() {
@@ -139,16 +88,11 @@ class OnGroundObjects extends Container {
   }
 
   public createNewTarget(x: number, y: number) {
-    let { x: chunkX, y: chunkY } = chunkManager.getChunkCoordinates(x, y);
+    const { x: newX, y: newY } = chunkManager.findChunkWithoutIsland(x, y);
 
-    while (Chunk.isIslandInChunk(chunkX, chunkY)) {
-      y += 100;
-      ({ x: chunkX, y: chunkY } = chunkManager.getChunkCoordinates(x, y));
-    }
+    this.addResearcher(newX, newY);
 
-    this.addResearcher(x, y);
-
-    compasses.addCompass(x, y, () => {
+    compasses.addCompass(newX, newY, () => {
       return !isCurrentTargetReached() && hasClosedResearchMenu();
     });
   }
