@@ -5,6 +5,8 @@ import { Projectile } from "./projectile";
 import { generateTextureFromOrigin } from "@utils/basic-graphic";
 
 export class Mine extends Projectile {
+  size = 10;
+
   constructor() {
     super();
 

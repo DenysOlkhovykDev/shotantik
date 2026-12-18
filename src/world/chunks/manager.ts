@@ -115,13 +115,13 @@ export class ChunkManager extends Container {
     this.pendingChunks.delete(key);
   }
 
-  public checkCollision(
+  public checkAircraftCollision(
     rotation: number,
     aircraftX: number,
     aircraftY: number,
   ) {
     for (const chunk of this.chunks) {
-      const result = chunk[1].isCollideWithIsland(
+      const result = chunk[1].isCollideIslandWithAircraft(
         rotation,
         aircraftX,
         aircraftY,
@@ -134,10 +134,35 @@ export class ChunkManager extends Container {
     return false;
   }
 
+  public checkEnemyCollision(x: number, y: number, size: number) {
+    for (const chunk of this.chunks) {
+      const result = chunk[1].isCollideIslandWithEnemy(x, y, size);
+
+      if (result) {
+        return result;
+      }
+    }
+    return false;
+  }
+
   public getChunkCoordinates(x: number, y: number) {
     return {
       x: Math.floor((x + this.chunkWidth / 2) / this.chunkWidth),
       y: Math.floor((y + this.chunkHeight / 2) / this.chunkHeight),
+    };
+  }
+
+  public findChunkWithoutIsland(x: number, y: number) {
+    let { x: chunkX, y: chunkY } = this.getChunkCoordinates(x, y);
+
+    while (Chunk.isIslandInChunk(chunkX, chunkY)) {
+      y += 100;
+      ({ x: chunkX, y: chunkY } = this.getChunkCoordinates(x, y));
+    }
+
+    return {
+      x,
+      y,
     };
   }
 }

@@ -16,6 +16,7 @@ import {
 import {
   getDistance,
   getValueFromCoordinates,
+  rotatePointByCenter,
   transformCoordinatesByHexOddRows,
 } from "@utils/basic-geometry";
 
@@ -281,20 +282,15 @@ export class Island extends Container {
     aircraftX: number,
     aircraftY: number,
   ) {
-    if (this.overlapWithAircraftBounds(aircraftX, aircraftY)) {
-      const worldAngle = rotation;
-      const cos = Math.cos(worldAngle);
-      const sin = Math.sin(worldAngle);
-
-      for (const modules of aircraft.modules) {
+    if (this.overlapMainColliderWithAircraftBounds(aircraftX, aircraftY)) {
+      for (const module of aircraft.modules) {
         for (const tile of this.colliders) {
-          const result = this.overlapWithModule(
+          const result = this.overlapTileWithModule(
             tile,
-            modules,
+            module,
             aircraftX,
             aircraftY,
-            sin,
-            cos,
+            rotation,
           );
 
           if (result) {
@@ -305,9 +301,38 @@ export class Island extends Container {
     }
   }
 
-  private overlapWithAircraftBounds(aircraftX: number, aircraftY: number) {
+  public isCollideWithEnemy(x: number, y: number, size: number) {
+    if (this.overlapMainColliderWithEnemy(x, y, size)) {
+      for (const tile of this.colliders) {
+        const result = this.overlapTileWithEnemy(tile, x, y, size);
+
+        if (result) {
+          return result;
+        }
+      }
+    }
+  }
+
+  private overlapMainColliderWithAircraftBounds(
+    aircraftX: number,
+    aircraftY: number,
+  ) {
     if (this === undefined) return false;
 
+    return this.overlapMainCollider(
+      aircraftX,
+      aircraftY,
+      aircraft.boundsRadius,
+    );
+  }
+
+  private overlapMainColliderWithEnemy(x: number, y: number, size: number) {
+    if (this === undefined) return false;
+
+    return this.overlapMainCollider(x, y, size);
+  }
+
+  private overlapMainCollider(x: number, y: number, radius: number) {
     const { x: mainTileX, y: mainTileY } = transformCoordinatesByHexOddRows(
       this.mainColliderX,
       this.mainColliderY,
@@ -319,25 +344,49 @@ export class Island extends Container {
       this.getGLobalTIleCoordinates(mainTileX, mainTileY);
 
     return (
-      getDistance(aircraftX, aircraftY, globalMainTileX, globalMainTileY) <=
-      aircraft.boundsRadius + this.mainColliderRadius * this.cellSize
+      getDistance(x, y, globalMainTileX, globalMainTileY) <=
+      radius + this.mainColliderRadius * this.cellSize
     );
   }
 
-  private overlapWithModule(
+  private overlapTileWithModule(
     collider: { y: number; x: number },
     module: Module,
     worldX: number,
     worldY: number,
-    sin: number,
-    cos: number,
+    angle: number,
   ) {
-    const localX = module.x + module.moduleConfig.boundsCenter.x;
-    const localY = module.y + module.moduleConfig.boundsCenter.y;
+    const moduleCoordinate = rotatePointByCenter(
+      worldX + module.getBoundsCenter().x,
+      worldY + module.getBoundsCenter().y,
+      worldX,
+      worldY,
+      angle,
+    );
 
-    const moduleX = worldX + localX * cos - localY * sin;
-    const moduleY = worldY + localX * sin + localY * cos;
+    return this.overlapWithTile(
+      collider,
+      moduleCoordinate.x,
+      moduleCoordinate.y,
+      module.moduleConfig.boundsRadius,
+    );
+  }
 
+  private overlapTileWithEnemy(
+    collider: { y: number; x: number },
+    x: number,
+    y: number,
+    size: number,
+  ) {
+    return this.overlapWithTile(collider, x, y, size);
+  }
+
+  private overlapWithTile(
+    collider: { y: number; x: number },
+    x: number,
+    y: number,
+    radius: number,
+  ) {
     const { x: tileX, y: tileY } = transformCoordinatesByHexOddRows(
       collider.x,
       collider.y,
@@ -350,9 +399,9 @@ export class Island extends Container {
       tileY,
     );
 
-    const distance = getDistance(moduleX, moduleY, globalTileX, globalTileY);
+    const distance = getDistance(x, y, globalTileX, globalTileY);
 
-    return distance < module.moduleConfig.boundsRadius + this.cellSize / 2;
+    return distance < radius + this.cellSize / 2;
   }
 
   private getGLobalTIleCoordinates(tileX: number, tileY: number) {

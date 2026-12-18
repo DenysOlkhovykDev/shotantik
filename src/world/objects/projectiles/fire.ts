@@ -20,6 +20,8 @@ export class Fire extends Projectile {
 
   private fireFrame = 0;
 
+  size = 10;
+
   private temp = 0;
 
   constructor() {
@@ -50,6 +52,7 @@ export class Fire extends Projectile {
 
     this.fireFrame = 0;
     this.temp = 0;
+    this.size = 10;
   }
 
   public afterStopActivity() {
@@ -62,6 +65,7 @@ export class Fire extends Projectile {
     const graphics = new Graphics();
 
     if (this.fireFrame % 6 === 0) {
+      this.size = 30;
       makeStar(graphics, 8, 5, 12, Fire.fire.yellow, 0);
       makeCircle(0, 0, graphics, 4, Fire.fire.lightOrange, false);
     } else if (this.fireFrame % 6 === 1) {

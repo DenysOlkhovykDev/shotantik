@@ -33,7 +33,7 @@ import { header } from "@header/manager";
 
 import { onGroundObjects } from "@objects/research-points/research-points";
 
-import { getDistance } from "@utils/basic-geometry";
+import { getDistance, rotatePointByCenter } from "@utils/basic-geometry";
 
 export function getModuleClass(moduleType: string) {
   switch (moduleType) {
@@ -546,6 +546,53 @@ class Aircraft extends Container {
         this.deleteBlueprint(aircraft.blueprints[this.selectedModule.index]);
       }
     }
+  }
+
+  public isCollideWithProjectile(x: number, y: number, radius: number) {
+    const result = this.checkCollisionWithAircraft(x, y, radius);
+
+    if (result.result && result.module !== undefined) {
+      result.module.takeDamage(1);
+    }
+
+    return result.result;
+  }
+
+  public checkCollisionWithAircraft(x: number, y: number, radius: number) {
+    if (this.overlapWithAircraftBounds(x, y, radius)) {
+      for (const module of aircraft.modules) {
+        const result = this.overlapWithModule(x, y, radius, module);
+
+        if (result) {
+          return { result: true, module: module };
+        }
+      }
+    }
+    return { result: false, module: undefined };
+  }
+
+  private overlapWithAircraftBounds(x: number, y: number, radius: number) {
+    return getDistance(this.x, this.y, x, y) <= aircraft.boundsRadius + radius;
+  }
+
+  private overlapWithModule(
+    x: number,
+    y: number,
+    radius: number,
+    module: Module,
+  ) {
+    const moduleCoordinate = rotatePointByCenter(
+      aircraft.x + module.getBoundsCenter().x,
+      aircraft.y + module.getBoundsCenter().y,
+      aircraft.x,
+      aircraft.y,
+      aircraft.rotation,
+    );
+
+    return (
+      getDistance(moduleCoordinate.x, moduleCoordinate.y, x, y) <=
+      module.moduleConfig.boundsRadius + radius
+    );
   }
 }
 

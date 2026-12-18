@@ -26,6 +26,7 @@ import { deleteBlueprint } from "@test-scenarios/delete-blueprint";
 import { deleteModule } from "@test-scenarios/delete-module";
 import { deliveringPriorities } from "@test-scenarios/delivering-priorities";
 import { differentAngles } from "@test-scenarios/different-angles";
+import { enemiesInteraction } from "@test-scenarios/enemies-interaction";
 import { engineGases } from "@test-scenarios/engine-gases";
 import { healthBar } from "@test-scenarios/health-bar";
 import { interfacePause } from "@test-scenarios/interface-pause";
@@ -127,7 +128,12 @@ export interface UiElementsScenario {
 }
 
 export interface WorldObjects {
-  researchPoints: {
+  researchPoints?: {
+    x: number;
+    y: number;
+  }[];
+
+  enemies?: {
     x: number;
     y: number;
   }[];
@@ -158,6 +164,7 @@ const scenarios: Record<string, Scenario> = {
   "delete-module": deleteModule,
   "delivering-priorities": deliveringPriorities,
   "different-angles": differentAngles,
+  "enemies-interaction": enemiesInteraction,
   "engine-gases": engineGases,
   "health-bar": healthBar,
   "interface-pause": interfacePause,

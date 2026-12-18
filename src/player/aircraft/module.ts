@@ -213,6 +213,12 @@ export abstract class Module extends Container {
     this.roads.push(road);
   }
 
+  // HealthBar
+
+  public takeDamage(damage: number) {
+    this.healthBar.setCurrentHealth(this.healthBar.getCurrentHealth() - damage);
+  }
+
   // TaskManager
 
   public refreshTasks() {
