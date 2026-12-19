@@ -121,6 +121,8 @@ export class ConstructionDisplay extends Container {
       constructionManager.setModuleType(undefined);
 
       aircraft.resetConstructionSource();
+      aircraft.hideConstructionBorders();
+      aircraft.hideRoadsTargets();
       aircraft.deSelectAllModules();
 
       constructionManager.hideButton();

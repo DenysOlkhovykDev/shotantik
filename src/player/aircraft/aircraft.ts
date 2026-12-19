@@ -330,12 +330,18 @@ class Aircraft extends Container {
   }
 
   public deSelectAllModules() {
-    for (const module of this.modules) {
-      module.shadowFilter.removeSelectShadow(module.contentContainer);
-    }
+    const index = this.selectedModule.index;
 
-    for (const blueprint of this.blueprints) {
-      blueprint.shadowFilter.removeSelectShadow(blueprint.contentContainer);
+    if (index !== undefined) {
+      if (this.selectedModule.array === "modules") {
+        this.modules[index].shadowFilter.removeSelectShadow(
+          this.modules[index].contentContainer,
+        );
+      } else {
+        this.blueprints[index].shadowFilter.removeSelectShadow(
+          this.blueprints[index].contentContainer,
+        );
+      }
     }
 
     this.selectedModule.index = undefined;
@@ -356,14 +362,73 @@ class Aircraft extends Container {
     }
   }
 
-  public showCraftSigns() {
-    this.hideCraftSigns();
+  public showConstructionBorders() {
+    const index = this.selectedModule.index;
+
+    if (index !== undefined) {
+      if (this.selectedModule.array === "modules") {
+        this.modules[index].shadowFilter.showConstructionBorder();
+      } else {
+        this.blueprints[index].shadowFilter.showConstructionBorder();
+      }
+    }
+  }
+
+  public hideConstructionBorders() {
+    const index = this.selectedModule.index;
+
+    if (index !== undefined) {
+      if (this.selectedModule.array === "modules") {
+        this.modules[index].shadowFilter.hideConstructionBorder();
+      } else {
+        this.blueprints[index].shadowFilter.hideConstructionBorder();
+      }
+    }
+  }
+
+  public showRoadsTargets() {
+    const index = this.selectedModule.index;
+
+    for (const module of this.modules) {
+      if (
+        module.moduleType === "Platform" &&
+        index !== undefined &&
+        this.modules[index] !== module
+      ) {
+        let flag = false;
+
+        for (let i = 0; i < module.roads.length; i++) {
+          if (
+            module.roads[i].from === this.modules[index] ||
+            module.roads[i].to === this.modules[index]
+          ) {
+            flag = true;
+          }
+        }
+
+        if (!flag) {
+          module.shadowFilter.createConstructionShadow(module.contentContainer);
+        }
+      }
+    }
+  }
+
+  public hideRoadsTargets() {
+    for (const module of this.modules) {
+      if (module.moduleType === "Platform") {
+        module.shadowFilter.removeConstructionShadow(module.contentContainer);
+      }
+    }
+  }
+
+  public showRecipeSigns() {
+    this.hideRecipeSigns();
     for (const blueprint of this.blueprints) {
       blueprint.showRecipeState();
     }
   }
 
-  public hideCraftSigns() {
+  public hideRecipeSigns() {
     for (const module of this.modules) {
       module.hideRecipeSign();
     }
@@ -498,7 +563,7 @@ class Aircraft extends Container {
 
     aircraft.resetConstructionSource();
     aircraft.deSelectAllModules();
-    aircraft.hideCraftSigns();
+    aircraft.hideRecipeSigns();
 
     constructionManager.hideButton();
     constructionManager.hideMenu();

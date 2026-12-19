@@ -79,7 +79,7 @@ export class Platform extends Module {
   protected onClick(event: FederatedPointerEvent) {
     super.onClick(event, false);
     constructionManager.showButton();
-    aircraft.showCraftSigns();
+    aircraft.showRecipeSigns();
 
     const moduleType = constructionManager.getModuleType();
 
@@ -96,6 +96,9 @@ export class Platform extends Module {
 
           aircraft.resetConstructionSource();
           constructionManager.updateDisplay();
+          aircraft.deSelectAllModules();
+        } else {
+          aircraft.showRoadsTargets();
         }
         constructionManager.hideButton();
         constructionManager.hideMenu();

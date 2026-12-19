@@ -62,7 +62,7 @@ export abstract class Module extends Container {
 
   baseContainer: Container;
 
-  shadowFilter = new shadowFilter();
+  shadowFilter: shadowFilter;
 
   contentContainer: Container;
   static readonly moduleConfig: ModuleConfig;
@@ -119,6 +119,11 @@ export abstract class Module extends Container {
       this.moduleConfig.storageRadius,
     );
     this.taskManager = new TaskManager(this);
+    this.shadowFilter = new shadowFilter(
+      this.moduleConfig.minRoadLength,
+      this.moduleConfig.maxRoadLength,
+      this.moduleConfig.boundsRadius,
+    );
 
     this.healthBar = new HealthBar(
       this.moduleConfig.maxHealth,
@@ -168,7 +173,9 @@ export abstract class Module extends Container {
 
     joystick.hide();
 
-    aircraft.hideCraftSigns();
+    aircraft.hideRecipeSigns();
+    aircraft.hideConstructionBorders();
+    aircraft.hideRoadsTargets();
     aircraft.deSelectAllModules();
 
     constructionManager.hideButton();

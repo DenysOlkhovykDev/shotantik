@@ -204,9 +204,11 @@ export function createTestSituation(worldLayer: Container) {
   createAirCraftByScenario(scenario.aircraft);
   createTestWorld(worldLayer, scenario.worldObjects);
 
-  aircraft.hideCraftSigns();
+  aircraft.hideRecipeSigns();
   aircraft.resetConstructionSource();
   constructionManager.hideButton();
+  aircraft.hideConstructionBorders();
+  aircraft.hideRoadsTargets();
 
   header.updateHeader();
 }
