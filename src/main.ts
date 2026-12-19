@@ -165,9 +165,10 @@ function clickToConstruct(event: FederatedPointerEvent) {
       constructionManager.setModuleType(undefined);
     }
 
+    aircraft.hideConstructionBorders();
     aircraft.resetConstructionSource();
     aircraft.deSelectAllModules();
-    aircraft.hideCraftSigns();
+    aircraft.hideRecipeSigns();
 
     constructionManager.hideButton();
     constructionManager.hideMenu();

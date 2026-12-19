@@ -2,6 +2,8 @@ import { Container } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
+import { aircraft } from "@aircraft/aircraft";
+
 import { ConstructionButton } from "@construction/button";
 import { ConstructionMenu } from "@construction/menu";
 import { ConstructionDisplay } from "@construction/display";
@@ -115,6 +117,10 @@ export class ConstructionManager extends Container {
 
   public updateDisplay() {
     const moduleType = this.getModuleType();
+
+    if (moduleType !== undefined) {
+      aircraft.showConstructionBorders();
+    }
 
     this.display.update(moduleType);
   }
