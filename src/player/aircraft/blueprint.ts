@@ -144,6 +144,10 @@ export class Blueprint extends Module {
 
   public checkAndMove(module: Module, delta: number) {
     this.collider.checkAndMove(module, delta);
+
+    if (this.recipeSign.isShown()) {
+      this.updateRecipeSign();
+    }
   }
 
   public isTooMuchCollisions() {

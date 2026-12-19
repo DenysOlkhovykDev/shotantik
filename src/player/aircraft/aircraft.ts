@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, RenderLayer } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
@@ -101,10 +101,14 @@ class Aircraft extends Container {
   public constructionSource?: number;
   public selectedModule: SelectedModule = {};
 
+  private beforeAllRenderLayer = new RenderLayer();
+
   public airCraftLayer = new Container();
   public workersLayer = new Container();
   public roadsLayer = new Container();
   private DEBUGBoundsRadius = new Graphics();
+
+  private afterAllRenderLayer = new RenderLayer();
 
   public boundsRadius = 0;
 
@@ -123,8 +127,12 @@ class Aircraft extends Container {
     this.airCraftLayer.position.set(0, 0);
     this.workersLayer.position.set(0, 0);
 
+    this.addChild(this.beforeAllRenderLayer);
+
     this.addChild(this.airCraftLayer);
     this.addChild(this.workersLayer);
+
+    this.addChild(this.afterAllRenderLayer);
 
     worldLayer.addChild(this);
   }
@@ -137,7 +145,10 @@ class Aircraft extends Container {
     }
 
     this.modules.push(module);
+
+    this.beforeAllRenderLayer.attach(module.shadowFilter);
     this.airCraftLayer.addChild(module);
+    this.afterAllRenderLayer.attach(module.recipeSign);
 
     const from =
       this.modules.length > 0 && this.constructionSource !== undefined
@@ -179,7 +190,9 @@ class Aircraft extends Container {
     const blueprint = new Blueprint(x, y, ModuleClass, moduleType);
 
     this.blueprints.push(blueprint);
+    this.beforeAllRenderLayer.attach(blueprint.shadowFilter);
     this.airCraftLayer.addChild(blueprint);
+    this.afterAllRenderLayer.attach(blueprint.recipeSign);
 
     const from =
       this.modules.length > 0 && this.constructionSource !== undefined
