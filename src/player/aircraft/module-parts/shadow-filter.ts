@@ -57,8 +57,6 @@ export class shadowFilter extends Container {
 
     this.constructionBorder.eventMode = "none";
 
-    this.constructionBorder.filters = [this.constructionShadowFilter];
-
     this.hideConstructionBorder();
 
     this.addChild(this.constructionBorder);
