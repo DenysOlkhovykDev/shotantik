@@ -208,6 +208,7 @@ export function createTestSituation(worldLayer: Container) {
   aircraft.resetConstructionSource();
   constructionManager.hideButton();
   aircraft.hideConstructionBorders();
+  aircraft.hideRoadsTargets();
 
   header.updateHeader();
 }

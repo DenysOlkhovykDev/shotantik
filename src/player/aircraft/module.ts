@@ -175,6 +175,7 @@ export abstract class Module extends Container {
 
     aircraft.hideRecipeSigns();
     aircraft.hideConstructionBorders();
+    aircraft.hideRoadsTargets();
     aircraft.deSelectAllModules();
 
     constructionManager.hideButton();

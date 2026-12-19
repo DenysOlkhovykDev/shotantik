@@ -386,6 +386,41 @@ class Aircraft extends Container {
     }
   }
 
+  public showRoadsTargets() {
+    const index = this.selectedModule.index;
+
+    for (const module of this.modules) {
+      if (
+        module.moduleType === "Platform" &&
+        index !== undefined &&
+        this.modules[index] !== module
+      ) {
+        let flag = false;
+
+        for (let i = 0; i < module.roads.length; i++) {
+          if (
+            module.roads[i].from === this.modules[index] ||
+            module.roads[i].to === this.modules[index]
+          ) {
+            flag = true;
+          }
+        }
+
+        if (!flag) {
+          module.shadowFilter.createConstructionShadow(module.contentContainer);
+        }
+      }
+    }
+  }
+
+  public hideRoadsTargets() {
+    for (const module of this.modules) {
+      if (module.moduleType === "Platform") {
+        module.shadowFilter.removeConstructionShadow(module.contentContainer);
+      }
+    }
+  }
+
   public showRecipeSigns() {
     this.hideRecipeSigns();
     for (const blueprint of this.blueprints) {

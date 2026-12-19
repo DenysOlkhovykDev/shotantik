@@ -96,6 +96,9 @@ export class Platform extends Module {
 
           aircraft.resetConstructionSource();
           constructionManager.updateDisplay();
+          aircraft.deSelectAllModules();
+        } else {
+          aircraft.showRoadsTargets();
         }
         constructionManager.hideButton();
         constructionManager.hideMenu();

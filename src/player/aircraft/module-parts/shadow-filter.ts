@@ -24,9 +24,9 @@ export class shadowFilter extends Container {
     strokeAlpha: 0.25,
   };
 
-  private constructionBordersShadowFilter = new DropShadowFilter({
+  private constructionShadowFilter = new DropShadowFilter({
     color: "#12dbff",
-    alpha: 0.05,
+    alpha: 0.8,
     offset: { x: 0, y: 0 },
   });
 
@@ -57,7 +57,7 @@ export class shadowFilter extends Container {
 
     this.constructionBorder.eventMode = "none";
 
-    this.constructionBorder.filters = [this.constructionBordersShadowFilter];
+    this.constructionBorder.filters = [this.constructionShadowFilter];
 
     this.hideConstructionBorder();
 
@@ -82,5 +82,13 @@ export class shadowFilter extends Container {
 
   public hideConstructionBorder() {
     this.constructionBorder.visible = false;
+  }
+
+  public createConstructionShadow(source: Container) {
+    source.filters = [this.basicShadowFilter, this.constructionShadowFilter];
+  }
+
+  public removeConstructionShadow(source: Container) {
+    source.filters = [this.basicShadowFilter];
   }
 }

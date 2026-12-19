@@ -166,6 +166,7 @@ function clickToConstruct(event: FederatedPointerEvent) {
     }
 
     aircraft.hideConstructionBorders();
+    aircraft.hideRoadsTargets();
     aircraft.resetConstructionSource();
     aircraft.deSelectAllModules();
     aircraft.hideRecipeSigns();

@@ -119,7 +119,11 @@ export class ConstructionManager extends Container {
     const moduleType = this.getModuleType();
 
     if (moduleType !== undefined) {
-      aircraft.showConstructionBorders();
+      if (moduleType === "Road") {
+        aircraft.showRoadsTargets();
+      } else {
+        aircraft.showConstructionBorders();
+      }
     }
 
     this.display.update(moduleType);
