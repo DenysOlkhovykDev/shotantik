@@ -22,8 +22,15 @@ export class QuestListButton extends Container {
     indicatorColor: "#ff0000",
   };
 
-  constructor() {
+  constructor(private showDisplay: () => void) {
     super();
+
+    this.eventMode = "static";
+
+    this.on("pointerdown", (e) => {
+      this.showDisplay();
+      e.stopPropagation();
+    });
 
     this.button = new Graphics();
 

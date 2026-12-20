@@ -27,10 +27,6 @@ export class ResearchManager extends Container {
       getResearchMenuPosition().y,
     );
 
-    this.menu.eventMode = "static";
-
-    this.menu.on("pointerdown", () => {});
-
     this.hideMenu();
 
     this.addChild(this.menu);

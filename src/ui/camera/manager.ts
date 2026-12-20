@@ -1,6 +1,6 @@
 import { Container, FederatedPointerEvent } from "pixi.js";
 
-import { resetButton } from "@camera/reset-button";
+import { ResetButton } from "@camera/reset-button";
 
 import { getCameraResetButtonPosition } from "@ui-config";
 
@@ -22,7 +22,7 @@ class CameraSettings extends Container {
 
   private isZoomAllowed = true;
 
-  private resetButton = new resetButton();
+  private resetButton: ResetButton;
 
   public offsetX = 0;
   public offsetY = 0;
@@ -41,12 +41,7 @@ class CameraSettings extends Container {
   constructor() {
     super();
 
-    this.resetButton.eventMode = "static";
-
-    this.resetButton.on("pointerdown", (e) => {
-      this.resetCamera();
-      e.stopPropagation();
-    });
+    this.resetButton = new ResetButton(this.resetCamera.bind(this));
 
     this.resetButton.position.set(this.buttonPosition.x, this.buttonPosition.y);
 

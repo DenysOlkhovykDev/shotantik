@@ -49,12 +49,7 @@ class SpeedButton extends Container {
   }
 
   private createSymbol(): void {
-    this.symbol.eventMode = "static";
-
-    this.symbol.on("pointerdown", (e) => {
-      e.stopPropagation();
-      this.toggleSpeed();
-    });
+    this.symbol.eventMode = "none";
 
     this.addChild(this.symbol);
   }

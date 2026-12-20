@@ -56,12 +56,7 @@ class PauseButton extends Container {
   }
 
   private createSymbol() {
-    this.symbol.eventMode = "static";
-
-    this.symbol.on("pointerdown", (e) => {
-      e.stopPropagation();
-      this.togglePause();
-    });
+    this.symbol.eventMode = "none";
 
     this.addChild(this.symbol);
   }

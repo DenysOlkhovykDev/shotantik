@@ -20,14 +20,7 @@ export class QuestListManager extends Container {
   constructor() {
     super();
 
-    this.button = new QuestListButton();
-
-    this.button.eventMode = "static";
-
-    this.button.on("pointerdown", (e) => {
-      this.showDisplay();
-      e.stopPropagation();
-    });
+    this.button = new QuestListButton(this.showDisplay.bind(this));
 
     this.button.position.set(
       getQuestListButtonPosition().x,
