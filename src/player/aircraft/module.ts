@@ -11,7 +11,7 @@ import { ResourceStorage } from "@aircraft/module-parts/resource-storage";
 import { TaskManager } from "@aircraft/module-parts/task-manager";
 import { CraftingProcessor } from "@aircraft/module-parts/crafting-processor";
 import { GeometryCalculator } from "@aircraft/module-parts/geometry-calculator";
-import { shadowFilter } from "@aircraft/module-parts/shadow-filter";
+import { ShadowFilter } from "@aircraft/module-parts/shadow-filter";
 import { HealthBar } from "@aircraft/module-parts/health-bar";
 
 import { Road } from "@roads/road";
@@ -58,7 +58,7 @@ export abstract class Module extends Container {
 
   baseContainer: Container;
 
-  shadowFilter: shadowFilter;
+  shadowFilter: ShadowFilter;
 
   contentContainer: Container;
   static readonly moduleConfig: ModuleConfig;
@@ -115,7 +115,7 @@ export abstract class Module extends Container {
       this.moduleConfig.storageRadius,
     );
     this.taskManager = new TaskManager(this);
-    this.shadowFilter = new shadowFilter(
+    this.shadowFilter = new ShadowFilter(
       this.moduleConfig.minRoadLength,
       this.moduleConfig.maxRoadLength,
       this.moduleConfig.boundsRadius,

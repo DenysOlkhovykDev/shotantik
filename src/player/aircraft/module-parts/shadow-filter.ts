@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import { DropShadowFilter } from "pixi-filters";
 
-export class shadowFilter extends Container {
+export class ShadowFilter extends Container {
   private constructionBorder = new Graphics();
 
   private basicShadowFilter = new DropShadowFilter({
@@ -40,8 +40,8 @@ export class shadowFilter extends Container {
     this.constructionBorder
       .circle(0, 0, maxRoadLength + boundsRadius)
       .fill({
-        color: shadowFilter.constructionBorderParams.mainColor,
-        alpha: shadowFilter.constructionBorderParams.mainAlpha,
+        color: ShadowFilter.constructionBorderParams.mainColor,
+        alpha: ShadowFilter.constructionBorderParams.mainAlpha,
       })
       .circle(0, 0, minRoadLength - boundsRadius)
       .cut();
@@ -50,9 +50,9 @@ export class shadowFilter extends Container {
       .circle(0, 0, maxRoadLength + boundsRadius)
       .circle(0, 0, minRoadLength - boundsRadius)
       .stroke({
-        width: shadowFilter.constructionBorderParams.strokewidth,
-        color: shadowFilter.constructionBorderParams.strokeColor,
-        alpha: shadowFilter.constructionBorderParams.strokeAlpha,
+        width: ShadowFilter.constructionBorderParams.strokewidth,
+        color: ShadowFilter.constructionBorderParams.strokeColor,
+        alpha: ShadowFilter.constructionBorderParams.strokeAlpha,
       });
 
     this.constructionBorder.eventMode = "none";

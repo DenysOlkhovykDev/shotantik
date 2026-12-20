@@ -92,9 +92,13 @@ export class ResearchMenu extends Container {
   ) {
     super();
 
-    this.draw();
-
     this.eventMode = "static";
+
+    this.on("pointerdown", (e) => {
+      e.stopPropagation();
+    });
+
+    this.draw();
 
     this.x = x - this.menuWidth / 2 + ResearchMenu.params.gap;
     this.y = y - this.menuHeight;

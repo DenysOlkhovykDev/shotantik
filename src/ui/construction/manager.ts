@@ -26,15 +26,8 @@ export class ConstructionManager extends Container {
   constructor() {
     super();
 
-    this.button = new ConstructionButton();
+    this.button = new ConstructionButton(this.showMenu.bind(this));
     this.display = new ConstructionDisplay();
-
-    this.button.eventMode = "static";
-
-    this.button.on("pointerdown", (e) => {
-      this.showMenu();
-      e.stopPropagation();
-    });
 
     this.button.position.set(
       getConstructionButtonPosition().x,
@@ -55,19 +48,13 @@ export class ConstructionManager extends Container {
 
   public initialize() {
     this.menu = new ConstructionMenu(
+      this.hideMenu.bind(this),
+      this.updateDisplay.bind(this),
+      eventManager.clickOnConstructionMenuItem.bind(eventManager),
       this.setModuleType,
       getConstructionMenuPosition().x,
       getConstructionMenuPosition().y,
     );
-
-    this.menu.eventMode = "static";
-
-    this.menu.on("pointerdown", (e) => {
-      this.hideMenu();
-      this.updateDisplay();
-      eventManager.clickOnConstructionMenuItem();
-      e.stopPropagation();
-    });
 
     this.hideMenu();
 

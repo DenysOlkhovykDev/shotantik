@@ -51,11 +51,20 @@ export class ConstructionMenu extends Container {
   private menuHeight!: number;
 
   constructor(
+    private hideMenu: () => void,
+    private updateDisplay: () => void,
+    private clickOnConstructionMenuItem: () => void,
     private setModuleType: (type: string | undefined) => void,
     x: number,
     y: number,
   ) {
     super();
+
+    this.eventMode = "static";
+
+    this.on("pointerdown", (e) => {
+      e.stopPropagation();
+    });
 
     this.createMenu(x, y);
   }
@@ -141,6 +150,9 @@ export class ConstructionMenu extends Container {
 
     background.on("pointerdown", () => {
       this.setModuleType(moduleType);
+      this.hideMenu();
+      this.updateDisplay();
+      this.clickOnConstructionMenuItem();
     });
     container.addChild(background);
   }

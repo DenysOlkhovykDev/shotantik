@@ -13,8 +13,15 @@ export class ConstructionButton extends Container {
 
   private graphic = new Graphics();
 
-  constructor() {
+  constructor(private showMenu: () => void) {
     super();
+
+    this.eventMode = "static";
+
+    this.on("pointerdown", (e) => {
+      this.showMenu();
+      e.stopPropagation();
+    });
 
     this.graphic = new Graphics();
 
