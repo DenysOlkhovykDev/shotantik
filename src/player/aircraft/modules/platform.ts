@@ -1,13 +1,13 @@
 import { FederatedPointerEvent, Graphics, Sprite } from "pixi.js";
-import { Module, ModuleConfig } from "@aircraft/module";
-import { aircraft } from "@aircraft/aircraft";
 
-import { constructionManager } from "@construction/manager";
+import { Module, ModuleConfig } from "@aircraft/module";
 
 import {
   generateTextureFromOrigin,
   makeBasicCircle,
 } from "@utils/basic-graphic";
+import { platformOnCLick } from "@ui-coordinator";
+
 import { eventManager } from "@events/manager";
 
 export class Platform extends Module {
@@ -78,34 +78,8 @@ export class Platform extends Module {
 
   protected onClick(event: FederatedPointerEvent) {
     super.onClick(event, false);
-    constructionManager.showButton();
-    aircraft.showRecipeSigns();
 
-    const moduleType = constructionManager.getModuleType();
-
-    if (moduleType === "Road") {
-      const from =
-        aircraft.modules.length > 0 && aircraft.constructionSource !== undefined
-          ? aircraft.modules[aircraft.constructionSource]
-          : undefined;
-
-      if (from && from !== this) {
-        const result = aircraft.addAlternativeBlueprintRoad(from, this);
-        if (result) {
-          constructionManager.setModuleType(undefined);
-
-          aircraft.resetConstructionSource();
-          constructionManager.updateDisplay();
-          aircraft.deSelectAllModules();
-        } else {
-          aircraft.showRoadsTargets();
-        }
-        constructionManager.hideButton();
-        constructionManager.hideMenu();
-      }
-    }
-
-    aircraft.setConstructionSource(this);
+    platformOnCLick(this);
 
     eventManager.platformClicked();
   }

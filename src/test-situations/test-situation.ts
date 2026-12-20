@@ -1,8 +1,5 @@
 import { Container } from "pixi.js";
-import { aircraft } from "@aircraft/aircraft";
 
-import { constructionManager } from "@construction/manager";
-import { header } from "@header/manager";
 import { TargetType } from "@tutorial/tutorial";
 import { JobType } from "@tasks/task";
 
@@ -48,6 +45,7 @@ import { reuseResources } from "@test-scenarios/reuse-resources";
 import { sceneRender } from "@test-scenarios/scene-render";
 import { showingTutorials } from "@test-scenarios/showing-tutorials";
 import { tooMuchBlueprints } from "@test-scenarios/too-much-blueprints";
+import { initializeGame } from "@ui-coordinator";
 
 function getScenarioName() {
   const params = new URLSearchParams(window.location.search);
@@ -204,11 +202,5 @@ export function createTestSituation(worldLayer: Container) {
   createAirCraftByScenario(scenario.aircraft);
   createTestWorld(worldLayer, scenario.worldObjects);
 
-  aircraft.hideRecipeSigns();
-  aircraft.resetConstructionSource();
-  constructionManager.hideButton();
-  aircraft.hideConstructionBorders();
-  aircraft.hideRoadsTargets();
-
-  header.updateHeader();
+  initializeGame();
 }

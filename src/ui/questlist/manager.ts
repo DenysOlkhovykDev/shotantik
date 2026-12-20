@@ -2,9 +2,6 @@ import { Container } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
-import { constructionManager } from "@construction/manager";
-import { researchManager } from "@research/manager";
-import { joystick } from "@joystick/joystick";
 import { QuestListDisplay, Quest } from "@questlist/display";
 import { QuestListButton } from "@questlist/button";
 
@@ -12,6 +9,7 @@ import {
   getQuestListButtonPosition,
   getQuestListMenuPosition,
 } from "@ui-config";
+import { onShowQuests } from "@ui-coordinator";
 
 export class QuestListManager extends Container {
   private display: QuestListDisplay | undefined = undefined;
@@ -54,12 +52,7 @@ export class QuestListManager extends Container {
   }
 
   public showDisplay() {
-    constructionManager.hideButton();
-    constructionManager.hideMenu();
-
-    researchManager.hideMenu();
-
-    joystick.hide();
+    onShowQuests();
 
     const needEvent = !this.isDisplayVisible();
 

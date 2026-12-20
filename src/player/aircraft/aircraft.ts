@@ -27,9 +27,8 @@ import { JobType, Task, TaskStatus } from "@tasks/task";
 import { Resource } from "@resources/resource";
 
 import { researchManager } from "@research/manager";
-import { constructionManager } from "@construction/manager";
-import { joystick } from "@joystick/joystick";
 import { header } from "@header/manager";
+import { onDeleteModule } from "@ui-coordinator";
 
 import { onGroundObjects } from "@objects/research-points/research-points";
 
@@ -337,9 +336,8 @@ class Aircraft extends Container {
         array: "blueprints",
         index: blueprintIndex,
       };
+      header.updateHeader();
     }
-
-    header.updateHeader();
   }
 
   public deSelectAllModules() {
@@ -574,16 +572,7 @@ class Aircraft extends Container {
       );
     }
 
-    aircraft.resetConstructionSource();
-    aircraft.deSelectAllModules();
-    aircraft.hideRecipeSigns();
-
-    constructionManager.hideButton();
-    constructionManager.hideMenu();
-
-    researchManager.hideMenu();
-
-    joystick.hide();
+    onDeleteModule();
 
     module.destroy();
     this.modules.splice(index, 1);

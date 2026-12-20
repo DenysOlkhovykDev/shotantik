@@ -29,6 +29,7 @@ export default defineConfig(({ mode }) => ({
       "@themes": path.resolve(__dirname, "src/ui/themes"),
       "@tutorial": path.resolve(__dirname, "src/ui/tutorial"),
       "@ui-config": path.resolve(__dirname, "src/ui/ui-config"),
+      "@ui-coordinator": path.resolve(__dirname, "src/ui/ui-coordinator"),
       //World
       "@chunks": path.resolve(__dirname, "src/world/chunks"),
       "@objects": path.resolve(__dirname, "src/world/objects"),

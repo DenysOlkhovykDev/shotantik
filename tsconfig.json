@@ -30,6 +30,7 @@
       "@themes/*": ["./src/ui/themes/*"],
       "@tutorial/*": ["./src/ui/tutorial/*"],
       "@ui-config": ["./src/ui/ui-config"],
+      "@ui-coordinator": ["./src/ui/ui-coordinator"],
       //World
       "@chunks/*": ["./src/world/chunks/*"], 
       "@objects/*": ["./src/world/objects/*"],
