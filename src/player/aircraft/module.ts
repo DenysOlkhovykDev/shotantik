@@ -2,7 +2,6 @@ import { FederatedPointerEvent, Container, Texture, Graphics } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
-import { aircraft } from "@aircraft/aircraft";
 import {
   Recipe,
   RecipeIngredient,
@@ -19,14 +18,11 @@ import { Road } from "@roads/road";
 import { Task } from "@tasks/task";
 import { Resource } from "@resources/resource";
 
-import { constructionManager } from "@construction/manager";
-import { joystick } from "@joystick/joystick";
-import { researchManager } from "@research/manager";
 import { cameraSettings } from "@camera/manager";
-import { questList } from "@questlist/manager";
 import { shootingManager } from "@shooting/manager";
 
 import { getRadialPoint } from "@utils/basic-geometry";
+import { moduleOnCLick } from "@ui-coordinator";
 
 export interface ModuleConfig {
   storageCenter: {
@@ -171,31 +167,8 @@ export abstract class Module extends Container {
   ) {
     event.stopPropagation();
 
-    joystick.hide();
+    moduleOnCLick(needResetConstructionSettings, this);
 
-    aircraft.hideRecipeSigns();
-    aircraft.hideConstructionBorders();
-    aircraft.hideRoadsTargets();
-    aircraft.deSelectAllModules();
-
-    constructionManager.hideButton();
-    constructionManager.hideMenu();
-
-    questList.hideDisplay();
-
-    researchManager.hideMenu();
-
-    shootingManager.hideModeButton();
-    shootingManager.hideSettingsMenu();
-
-    if (needResetConstructionSettings) {
-      aircraft.resetConstructionSource();
-
-      constructionManager.setModuleType(undefined);
-      constructionManager.updateDisplay();
-    }
-
-    aircraft.selectModule(this);
     this.shadowFilter.createSelectShadow(this.contentContainer);
     this.showRecipeState();
 

@@ -1,8 +1,6 @@
 import { Container, Graphics } from "pixi.js";
 
-import { aircraft } from "@aircraft/aircraft";
-
-import { constructionManager } from "@construction/manager";
+import { cancelConstruction } from "@ui-coordinator";
 
 import { moduleThemes } from "@themes/module-themes";
 import { createModuleImage, createRoadImage } from "@utils/menu-parts";
@@ -118,16 +116,7 @@ export class ConstructionDisplay extends Container {
 
     cancelButton.eventMode = "static";
     cancelButton.on("pointerdown", () => {
-      constructionManager.setModuleType(undefined);
-
-      aircraft.resetConstructionSource();
-      aircraft.hideConstructionBorders();
-      aircraft.hideRoadsTargets();
-      aircraft.deSelectAllModules();
-
-      constructionManager.hideButton();
-      constructionManager.hideMenu();
-      constructionManager.updateDisplay();
+      cancelConstruction();
     });
 
     this.addChild(cancelButton);

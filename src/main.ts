@@ -23,6 +23,7 @@ import { shootingManager } from "@shooting/manager";
 import { targetsManager } from "@objects/targets/manager";
 import { projectilePool } from "@objects/projectiles/pool";
 import { gameScreen, getGameScreenCenter } from "@ui-config";
+import { emptyClick } from "@ui-coordinator";
 
 import { getIsGameReady, setIsGameReady } from "@test-infra/game-ready";
 import {
@@ -165,24 +166,7 @@ function clickToConstruct(event: FederatedPointerEvent) {
       constructionManager.setModuleType(undefined);
     }
 
-    aircraft.hideConstructionBorders();
-    aircraft.hideRoadsTargets();
-    aircraft.resetConstructionSource();
-    aircraft.deSelectAllModules();
-    aircraft.hideRecipeSigns();
-
-    constructionManager.hideButton();
-    constructionManager.hideMenu();
-    constructionManager.updateDisplay();
-
-    questList.hideDisplay();
-
-    researchManager.hideMenu();
-
-    shootingManager.hideModeButton();
-    shootingManager.hideSettingsMenu();
-
-    joystick.hide();
+    emptyClick();
   }
 }
 
