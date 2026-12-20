@@ -23,22 +23,53 @@ export class Collider extends Container {
     withRoad: 5,
   };
 
+  private prevPosition = {
+    x: 0,
+    y: 0,
+  };
+
   constructor(
     private readonly blueprint: Blueprint,
     private readonly moduleConfig: ModuleConfig,
   ) {
     super();
 
+    this.prevPosition = {
+      x: this.blueprint.getBoundsCenter().x,
+      y: this.blueprint.getBoundsCenter().y,
+    };
+
     this.addChild(this.DEBUGCollisionDisplay);
   }
 
-  public isTooMuchCollisions() {
-    return this.collisions > 500;
+  public isTooMuchCollisions(delta: number) {
+    if (
+      getDistance(
+        this.prevPosition.x,
+        this.prevPosition.y,
+        this.blueprint.getBoundsCenter().x,
+        this.blueprint.getBoundsCenter().y,
+      ) === 0
+    ) {
+      if (this.collisions > 0) {
+        this.collisions -= 5 * delta;
+      }
+      if (this.blueprint.contentContainer.tint !== 0x000000) {
+        this.blueprint.contentContainer.tint = "#000000";
+      }
+    } else if (this.blueprint.contentContainer.tint !== 0xff0000) {
+      this.blueprint.contentContainer.tint = "#ff0000";
+    }
+
+    this.prevPosition = {
+      x: this.blueprint.getBoundsCenter().x,
+      y: this.blueprint.getBoundsCenter().y,
+    };
+
+    return this.collisions > 1000;
   }
 
   public checkAndMove(module: Module, delta: number) {
-    const prevPosition = this.blueprint.getBoundsCenter();
-
     if (
       this.getDistanceToModule(module) <=
       this.moduleConfig.boundsRadius + module.moduleConfig.boundsRadius + 20
@@ -73,27 +104,6 @@ export class Collider extends Container {
     }
 
     this.checkRoadsCollision(module, delta);
-
-    if (
-      getDistance(
-        prevPosition.x,
-        prevPosition.y,
-        this.blueprint.getBoundsCenter().x,
-        this.blueprint.getBoundsCenter().y,
-      ) === 0
-    ) {
-      if (this.collisions > 0) {
-        this.collisions -= 2 * delta;
-      }
-      if (
-        this.collisions < 1 &&
-        this.blueprint.contentContainer.tint !== 0x000000
-      ) {
-        this.blueprint.contentContainer.tint = "#000000";
-      }
-    } else if (this.blueprint.contentContainer.tint !== 0xff0000) {
-      this.blueprint.contentContainer.tint = "#ff0000";
-    }
 
     if (import.meta.env.VITE_IS_DEBUG_BLUEPRINT_COLLISIONS === "true") {
       this.DEBUGCollisionDisplay.text = Math.trunc(this.collisions);
