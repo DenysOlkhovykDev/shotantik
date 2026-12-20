@@ -471,7 +471,7 @@ class Aircraft extends Container {
     }
 
     for (let i = this.blueprints.length - 1; i >= 0; i--) {
-      if (this.blueprints[i].isTooMuchCollisions()) {
+      if (this.blueprints[i].isTooMuchCollisions(delta)) {
         this.deleteBlueprint(this.blueprints[i]);
       }
     }

@@ -67,7 +67,7 @@ test(testName, async ({ page }) => {
     getGameScreenCenter().y,
   );
 
-  await skipFrames(page, 2);
+  await skipFrames(page, 4);
 
   screenshot = await page.locator("canvas").screenshot();
 
@@ -98,7 +98,7 @@ test(testName, async ({ page }) => {
     getGameScreenCenter().y,
   );
 
-  await skipFrames(page, 2);
+  await skipFrames(page, 4);
 
   screenshot = await page.locator("canvas").screenshot();
 
@@ -135,7 +135,7 @@ test(testName, async ({ page }) => {
     getGameScreenCenter().y + 200,
   );
 
-  await skipFrames(page, 2);
+  await skipFrames(page, 4);
 
   screenshot = await page.locator("canvas").screenshot();
 

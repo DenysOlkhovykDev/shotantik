@@ -150,8 +150,8 @@ export class Blueprint extends Module {
     }
   }
 
-  public isTooMuchCollisions() {
-    return this.collider.isTooMuchCollisions();
+  public isTooMuchCollisions(delta: number) {
+    return this.collider.isTooMuchCollisions(delta);
   }
 
   public addConstructionResource(resourceName: string) {
