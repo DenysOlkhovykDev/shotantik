@@ -1,16 +1,13 @@
 import { Container } from "pixi.js";
 
+import { chunkManager } from "@world-context";
+
 import { aircraft } from "@aircraft/aircraft";
-
 import { Engine } from "@aircraft/modules/engine";
-
-import { chunkManager } from "../../main";
 
 import { getGameScreenCenter } from "@ui-config";
 import { rotatePointByCenter } from "@utils/basic-geometry";
 import { enemies } from "@objects/enemies/manager";
-
-const isTest = import.meta.env.MODE === "test";
 
 export function moveCamera(
   cameraLayer: Container,
@@ -49,8 +46,10 @@ export function moveShip(
     turnInput = 0;
   }
 
-  thrustShip(delta, thrustInput);
-  turnShip(delta, turnInput);
+  if (aircraft.modules.length > 0) {
+    thrustShip(delta, thrustInput);
+    turnShip(delta, turnInput);
+  }
 
   enemies.isCollideWithAircraft();
 
@@ -86,18 +85,13 @@ function thrustShip(delta: number, thrustInput: number) {
       Math.cos(aircraft.rotation) *
       delta;
 
-  if (!isTest) {
-    const isCollide = chunkManager.checkAircraftCollision(
-      aircraft.rotation,
-      newX,
-      newY,
-    );
+  const isCollide = chunkManager.checkAircraftCollision(
+    aircraft.rotation,
+    newX,
+    newY,
+  );
 
-    if (!isCollide) {
-      aircraft.x = newX;
-      aircraft.y = newY;
-    }
-  } else {
+  if (!isCollide) {
     aircraft.x = newX;
     aircraft.y = newY;
   }
@@ -123,17 +117,13 @@ function turnShip(delta: number, turnInput: number) {
   const newRotation =
     aircraft.rotation + aircraft.motionParameters.angularVelocity * delta;
 
-  if (!isTest) {
-    const isCollide = chunkManager.checkAircraftCollision(
-      newRotation,
-      aircraft.x,
-      aircraft.y,
-    );
+  const isCollide = chunkManager.checkAircraftCollision(
+    newRotation,
+    aircraft.x,
+    aircraft.y,
+  );
 
-    if (!isCollide) {
-      aircraft.rotation = newRotation;
-    }
-  } else {
+  if (!isCollide) {
     aircraft.rotation = newRotation;
   }
 }

@@ -1,8 +1,11 @@
 import { Container } from "pixi.js";
-import { Enemy } from "./enemy";
+
+import { chunkManager } from "@world-context";
+
+import { Enemy } from "@objects/enemies/enemy";
+
 import { getDistance } from "@utils/basic-geometry";
 import { aircraft } from "@aircraft/aircraft";
-import { chunkManager } from "../../../main";
 
 class activeEnemy {
   constructor(public enemy: Enemy) {}

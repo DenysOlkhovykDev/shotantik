@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js";
 
-import { getGlobalWorldCoordinates } from "../../main";
+import { getGlobalWorldCoordinates } from "@world-context";
 
 import { getDistance } from "@utils/basic-geometry";
 import { getGameScreenCenter } from "@ui-config";

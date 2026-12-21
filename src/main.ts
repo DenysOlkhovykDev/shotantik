@@ -1,11 +1,13 @@
-import { Application, Container, FederatedPointerEvent, Text } from "pixi.js";
+import { Container, FederatedPointerEvent, Text } from "pixi.js";
+
+import { app } from "@app-context";
+import { chunkManager, worldLayer } from "@world-context";
 
 import { aircraft } from "@aircraft/aircraft";
 
 import { onGroundObjects } from "@objects/research-points/research-points";
 import { createTestSituation } from "@test-situations/test-situation";
 import { moveShip, moveCamera } from "@moving/moving";
-import { ChunkManager } from "@chunks/manager";
 import { enemies } from "@objects/enemies/manager";
 
 import { joystick } from "@joystick/joystick";
@@ -22,7 +24,6 @@ import { logo } from "@logo/logo";
 import { shootingManager } from "@shooting/manager";
 import { targetsManager } from "@objects/targets/manager";
 import { projectilePool } from "@objects/projectiles/pool";
-import { gameScreen, getGameScreenCenter } from "@ui-config";
 import { emptyClick } from "@ui-coordinator";
 
 import { getIsGameReady, setIsGameReady } from "@test-infra/game-ready";
@@ -32,16 +33,6 @@ import {
 } from "@utils/tutorial-conditions";
 import { setTestRandom } from "@utils/random";
 import { rotatePointByCenter } from "@utils/basic-geometry";
-
-export const app = new Application();
-
-await app.init({
-  width: gameScreen.width,
-  height: gameScreen.height,
-  background: "#e5ecea",
-  resolution: 2,
-  antialias: false,
-});
 
 window.app = app;
 app.canvas.setAttribute("aria-label", "Shotantik game world");
@@ -68,9 +59,20 @@ const DEBUG_INFO = new Text({
   },
 });
 
-const rect = app.canvas.getBoundingClientRect();
-const scaleX = app.screen.width / rect.width;
-const scaleY = app.screen.height / rect.height;
+let rect = app.canvas.getBoundingClientRect();
+let scaleX = 1;
+let scaleY = 1;
+
+function updateCanvasScale() {
+  rect = app.canvas.getBoundingClientRect();
+
+  scaleX = app.screen.width / rect.width;
+  scaleY = app.screen.height / rect.height;
+
+  cameraSettings.setSensitivity(scaleX);
+}
+
+updateCanvasScale();
 
 UIcontainer.addChild(joystick);
 UIcontainer.addChild(pauseButton);
@@ -89,12 +91,6 @@ UIcontainer.addChild(compasses);
 UIcontainer.addChild(tutorials);
 UIcontainer.addChild(DEBUG_INFO);
 
-const worldLayer = new Container();
-worldLayer.position.set(getGameScreenCenter().x, getGameScreenCenter().y);
-
-export const chunkManager = new ChunkManager();
-worldLayer.addChild(chunkManager);
-
 createTestSituation(worldLayer);
 aircraft.initializeAircraft(worldLayer);
 
@@ -108,6 +104,8 @@ app.stage.addChild(UIcontainer);
 if (import.meta.env.VITE_IS_DEBUG_LOGO === "true") {
   app.stage.addChild(logo);
 }
+
+window.addEventListener("resize", updateCanvasScale);
 
 app.stage.on(
   "wheel",
@@ -255,13 +253,4 @@ function updateGame(deltaTime: number) {
   compasses.updateCompasses();
 
   researchManager.updateResearchProgress(deltaTime);
-}
-
-export function getGlobalWorldCoordinates(x: number, y: number) {
-  const global = worldLayer.toGlobal({
-    x: x,
-    y: y,
-  });
-
-  return { x: global.x, y: global.y };
 }

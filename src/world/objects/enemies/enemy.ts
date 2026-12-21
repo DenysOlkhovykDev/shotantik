@@ -1,11 +1,14 @@
+import { Container, Graphics } from "pixi.js";
+
+import { chunkManager } from "@world-context";
+
 import { aircraft } from "@aircraft/aircraft";
 
-import { Container, Graphics } from "pixi.js";
-import { chunkManager } from "../../../main";
-import { enemies } from "./manager";
-import { getRandomPointInRadius } from "@utils/basic-geometry";
+import { enemies } from "@objects/enemies/manager";
 import { projectilePool } from "@objects/projectiles/pool";
 import { Bullet } from "@objects/projectiles/bullet";
+
+import { getRandomPointInRadius } from "@utils/basic-geometry";
 
 export class Enemy extends Container {
   private body: Graphics;

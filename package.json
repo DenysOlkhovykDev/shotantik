@@ -1,8 +1,7 @@
 {
   "name": "shotantik",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "A resource management game about construction and managing your own ship",
   "scripts": {
     "dev": "vite",
     "lint": "eslint .",
@@ -22,7 +21,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/DenysOlkhovykDev/shotantik/issues"
   },

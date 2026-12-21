@@ -1,4 +1,5 @@
 import { Page } from "@playwright/test";
+import { gameScreen } from "@ui-config";
 
 export const testSettings = {
   threshold: 0,
@@ -22,10 +23,9 @@ export async function skipFrames(page: Page, framesToSkip: number) {
       window.setIsGameReady(true);
 
       let time = 0;
-      const scale = 1;
 
-      for (let i = 0; i < frames / scale; i++) {
-        time += step * scale;
+      for (let i = 0; i < frames; i++) {
+        time += step;
         app.ticker.update(time);
       }
     },
@@ -48,20 +48,9 @@ export async function takeCanvasSnapshot(page: Page) {
 }
 
 export async function clickCanvas(page: Page, x: number, y: number) {
-  const canvas = page.locator("canvas");
-  const box = await canvas.boundingBox();
+  const position = await getCanvasCoordinates(page, x, y);
 
-  if (!box) {
-    throw new Error("Canvas is not visible");
-  }
-
-  const gameWidth = 720;
-  const gameHeight = 1280;
-
-  const scaleX = box.width / gameWidth;
-  const scaleY = box.height / gameHeight;
-
-  await page.mouse.click(box.x + x * scaleX, box.y + y * scaleY);
+  await page.mouse.click(position.x, position.y);
 }
 
 export async function swipeCanvas(
@@ -71,23 +60,13 @@ export async function swipeCanvas(
   xFinish: number,
   yFinish: number,
 ) {
-  const canvas = page.locator("canvas");
-  const box = await canvas.boundingBox();
+  const start = await getCanvasCoordinates(page, xStart, yStart);
+  const finish = await getCanvasCoordinates(page, xFinish, yFinish);
 
-  if (!box) {
-    throw new Error("Canvas is not visible");
-  }
-
-  const gameWidth = 720;
-  const gameHeight = 1280;
-
-  const scaleX = box.width / gameWidth;
-  const scaleY = box.height / gameHeight;
-
-  await page.mouse.move(box.x + xStart * scaleX, box.y + yStart * scaleY);
+  await page.mouse.move(start.x, start.y);
   await page.mouse.down();
 
-  await page.mouse.move(box.x + xFinish * scaleX, box.y + yFinish * scaleY, {
+  await page.mouse.move(finish.x, finish.y, {
     steps: 10,
   });
 }
@@ -98,21 +77,7 @@ export async function zoomCanvas(
   y: number,
   scale: number,
 ) {
-  const canvas = page.locator("canvas");
-  const box = await canvas.boundingBox();
-
-  if (!box) {
-    throw new Error("Canvas is not visible");
-  }
-
-  const gameWidth = 720;
-  const gameHeight = 1280;
-
-  const scaleX = box.width / gameWidth;
-  const scaleY = box.height / gameHeight;
-
-  const centerX = box.x + x * scaleX;
-  const centerY = box.y + y * scaleY;
+  const center = await getCanvasCoordinates(page, x, y);
 
   const distance = 50;
   const startDistance = distance;
@@ -120,28 +85,30 @@ export async function zoomCanvas(
 
   const client = await page.context().newCDPSession(page);
 
-  await client.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: [
-      { x: centerX - startDistance, y: centerY },
-      { x: centerX + startDistance, y: centerY },
-    ],
-  });
+  try {
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [
+        { x: center.x - startDistance, y: center.y },
+        { x: center.x + startDistance, y: center.y },
+      ],
+    });
 
-  await client.send("Input.dispatchTouchEvent", {
-    type: "touchMove",
-    touchPoints: [
-      { x: centerX - endDistance, y: centerY },
-      { x: centerX + endDistance, y: centerY },
-    ],
-  });
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [
+        { x: center.x - endDistance, y: center.y },
+        { x: center.x + endDistance, y: center.y },
+      ],
+    });
 
-  await client.send("Input.dispatchTouchEvent", {
-    type: "touchEnd",
-    touchPoints: [],
-  });
-
-  await client.detach();
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  } finally {
+    await client.detach();
+  }
 }
 
 export async function scrollCanvas(
@@ -151,6 +118,16 @@ export async function scrollCanvas(
   deltaY: number,
   steps = 10,
 ) {
+  const position = await getCanvasCoordinates(page, x, y);
+
+  await page.mouse.move(position.x, position.y);
+
+  for (let i = 0; i < steps; i++) {
+    await page.mouse.wheel(0, deltaY / steps);
+  }
+}
+
+async function getCanvasCoordinates(page: Page, x: number, y: number) {
   const canvas = page.locator("canvas");
   const box = await canvas.boundingBox();
 
@@ -158,17 +135,10 @@ export async function scrollCanvas(
     throw new Error("Canvas is not visible");
   }
 
-  const gameWidth = 720;
-  const gameHeight = 1280;
-
-  const scaleX = box.width / gameWidth;
-  const scaleY = box.height / gameHeight;
-
-  await page.mouse.move(box.x + x * scaleX, box.y + y * scaleY);
-
-  for (let i = 0; i < steps; i++) {
-    await page.mouse.wheel(0, deltaY / steps);
-  }
+  return {
+    x: box.x + x * (box.width / gameScreen.width),
+    y: box.y + y * (box.height / gameScreen.height),
+  };
 }
 
 export async function zoomCanvasByWheel(

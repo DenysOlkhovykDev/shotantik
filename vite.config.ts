@@ -38,6 +38,8 @@ export default defineConfig(({ mode }) => ({
       "@test-situations": path.resolve(__dirname, "src/test-situations"),
       "@test-scenarios": path.resolve(__dirname, "tests/scenarios"),
       "@test-infra": path.resolve(__dirname, "tests/test-infra"),
+      "@app-context": path.resolve(__dirname, "src/app-context"),
+      "@world-context": path.resolve(__dirname, "src/world-context"),
     },
   },
 }));
