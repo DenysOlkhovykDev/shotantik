@@ -34,7 +34,7 @@ test(testName, async ({ page }) => {
 
   await skipFrames(page, 2);
 
-  await clickCanvas(page, getGameScreenCenter().x - 200, 100);
+  await clickCanvas(page, getGameScreenCenter().x - 240, 100);
 
   await skipFrames(page, 47);
 

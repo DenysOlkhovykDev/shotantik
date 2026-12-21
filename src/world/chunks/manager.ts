@@ -15,13 +15,13 @@ export class ChunkManager extends Container {
   private chunksToCreate: [number, number, string][] = [];
   private pendingChunks = new Set<string>();
 
-  constructor() {
+  constructor(seed?: number) {
     super();
 
     this.chunkWidth = Chunk.offsetX * Chunk.gridSize;
     this.chunkHeight = Chunk.offsetY * Chunk.gridSize;
 
-    this.seed = Math.trunc(Math.random() * 250);
+    this.seed = seed ?? Math.trunc(Math.random() * 250);
     this.position.set(-this.chunkWidth / 2, -this.chunkHeight / 2);
 
     for (let x = -1; x <= 1; x++) {

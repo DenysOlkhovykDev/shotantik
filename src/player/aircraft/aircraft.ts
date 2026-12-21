@@ -198,8 +198,6 @@ class Aircraft extends Container {
         ? this.modules[this.constructionSource]
         : undefined;
 
-    if (!from) return;
-
     if (from) {
       blueprint.orientByConstructionDirection(from);
       this.addBlueprintRoad(from, blueprint);

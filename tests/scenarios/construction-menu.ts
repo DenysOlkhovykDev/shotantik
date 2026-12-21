@@ -7,9 +7,9 @@ export const constructionMenu: Scenario = {
       { from: "p0", id: "p1", type: "Platform", x: 0, y: 200 },
     ],
     resources: [
-      { moduleId: "p0", resourceName: "Organic", amount: 2 },
+      { moduleId: "p0", resourceName: "Organic", amount: 1 },
       { moduleId: "p0", resourceName: "Water", amount: 1 },
-      { moduleId: "p0", resourceName: "Metal", amount: 1 },
+      { moduleId: "p0", resourceName: "Metal", amount: 2 },
     ],
   },
 };

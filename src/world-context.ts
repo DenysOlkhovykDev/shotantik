@@ -3,7 +3,9 @@ import { Container } from "pixi.js";
 import { ChunkManager } from "@chunks/manager";
 import { getGameScreenCenter } from "@ui-config";
 
-export const chunkManager = new ChunkManager();
+const isTest = import.meta.env.MODE === "test";
+
+export const chunkManager = new ChunkManager(isTest ? 26 : undefined);
 
 export const worldLayer = new Container();
 worldLayer.position.set(getGameScreenCenter().x, getGameScreenCenter().y);

@@ -22,6 +22,8 @@
   "author": "",
   "license": "ISC",
   "type": "module",
+  "packageManager": "npm@11.6.2",
+  "engines": { "node": ">=24.12.0" },
   "bugs": {
     "url": "https://github.com/DenysOlkhovykDev/shotantik/issues"
   },
