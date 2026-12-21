@@ -39,6 +39,8 @@
       "@test-situations/*": ["./src/test-situations/*"],
       "@test-scenarios/*": ["./tests/scenarios/*"],
       "@test-infra/*": ["./tests/test-infra/*"],
+      "@app-context": ["./src/app-context"],
+      "@world-context": ["./src/world-context"],
     }
   },
 }

@@ -546,19 +546,21 @@ class Aircraft extends Container {
       }
     }
 
-    for (let i = 0; i < this.workers.workers.length; i++) {
-      if (this.workers.workers[i].navigator.currentPlatform === module) {
+    for (let i = this.workers.workers.length - 1; i >= 0; i--) {
+      const worker = this.workers.workers[i];
+
+      if (worker.navigator.currentPlatform === module) {
         if (module.roads.length) {
           const newModule =
             module.roads[0].from === module
               ? module.roads[0].to
               : module.roads[0].from;
 
-          this.workers.workers[i].navigator.currentPlatform = newModule;
-          this.workers.workers[i].teleportTo(newModule.x, newModule.y);
+          worker.navigator.currentPlatform = newModule;
+          worker.teleportTo(newModule.x, newModule.y);
         } else {
-          this.workers.workers[i].destroy();
-          this.workers.workers.slice(i, 1);
+          worker.destroy();
+          this.workers.workers.splice(i, 1);
         }
       }
     }

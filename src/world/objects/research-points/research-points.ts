@@ -5,7 +5,7 @@ import { eventManager } from "@events/manager";
 import { aircraft } from "@aircraft/aircraft";
 import { Researcher } from "@aircraft/modules/researcher";
 
-import { chunkManager } from "../../../main";
+import { chunkManager } from "@world-context";
 
 import { compasses } from "@compass/manager";
 import { researchManager } from "@research/manager";

@@ -1,6 +1,6 @@
 import { Graphics, Container, Rectangle } from "pixi.js";
 
-import { app } from "../main";
+import { app } from "@app-context";
 
 export function generateTextureFromOrigin(target: Container) {
   const bounds = target.getLocalBounds();

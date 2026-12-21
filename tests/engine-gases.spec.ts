@@ -36,7 +36,7 @@ test(testName, async ({ page }) => {
     getJoyStickPosition().y - 10,
   );
 
-  await skipFrames(page, 38);
+  await skipFrames(page, 54);
 
   const screenshot = await page.locator("canvas").screenshot();
 
