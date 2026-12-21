@@ -1,4 +1,4 @@
-import{L as e,Z as t,d as n,n as r,nt as i,r as a}from"./Geometry-P0Ho2FO6.js";import{M as o,T as s}from"./RenderTargetSystem-CkemaJmo.js";var c={name:`local-uniform-bit`,vertex:{header:`
+import{L as e,Z as t,d as n,n as r,nt as i,r as a}from"./Geometry-DELsm-zp.js";import{T as o,g as s}from"./BatchableSprite-1jxphjnB.js";var c={name:`local-uniform-bit`,vertex:{header:`
 
             struct LocalUniforms {
                 uTransformMatrix:mat3x3<f32>,
@@ -132,11 +132,11 @@ import{L as e,Z as t,d as n,n as r,nt as i,r as a}from"./Geometry-P0Ho2FO6.js";i
         var index = 0;
         var name = null;
         var arrayOffset = null;
-    `],a=0;for(let o=0;o<e.length;o++){let s=e[o],c=s.data.name,l=!1,u=0;for(let e=0;e<_.length;e++)if(_[e].test(s.data)){u=s.offset/4,i.push(`name = "${c}";`,`offset += ${u-a};`,_[e][t]||_[e].ubo),l=!0;break}if(!l)if(s.data.size>1)u=s.offset/4,i.push(n(s,u-a));else{let e=r[s.data.type];u=s.offset/4,i.push(`
+    `],a=0;for(let o=0;o<e.length;o++){let s=e[o],c=s.data.name,l=!1,u=0;for(let e=0;e<_.length;e++)if(_[e].test(s.data)){u=s.offset/4,i.push(`name = "${c}";`,`offset += ${u-a};`,_[e][t]||_[e].ubo),l=!0;break}if(!l){if(s.data.size>1)u=s.offset/4,i.push(n(s,u-a));else{let e=r[s.data.type];u=s.offset/4,i.push(`
                     v = uv.${c};
                     offset += ${u-a};
                     ${e};
-                `)}a=u}let o=i.join(`
+                `)}}a=u}let o=i.join(`
 `);return Function(`uv`,`data`,`dataInt32`,`offset`,o)}function y(e,t){return`
         for (let i = 0; i < ${e*t}; i++) {
             data[offset + (((i / ${e})|0) * 4) + (i % ${e})] = v[i];
