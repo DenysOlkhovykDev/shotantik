@@ -24,6 +24,8 @@ export class Enemy extends Container {
 
   private shootingCooldown = 0;
 
+  private isAIEnabled: boolean | undefined;
+
   constructor() {
     super();
 
@@ -70,16 +72,18 @@ export class Enemy extends Container {
   }
 
   public move(delta: number) {
-    if (
-      this.targetPositionX === undefined &&
-      this.targetPositionY === undefined
-    ) {
-      this.findNewTargetPosition();
-    } else {
-      this.step(delta);
-    }
+    if (this.isAIEnabled) {
+      if (
+        this.targetPositionX === undefined &&
+        this.targetPositionY === undefined
+      ) {
+        this.findNewTargetPosition();
+      } else {
+        this.step(delta);
+      }
 
-    this.tryToShoot(delta);
+      this.tryToShoot(delta);
+    }
   }
 
   private findNewTargetPosition() {
@@ -186,5 +190,9 @@ export class Enemy extends Container {
         "enemy",
       );
     }
+  }
+
+  public setIsAIEnabled(value: boolean) {
+    this.isAIEnabled = value;
   }
 }

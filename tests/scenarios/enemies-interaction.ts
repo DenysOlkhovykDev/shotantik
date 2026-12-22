@@ -17,8 +17,8 @@ export const enemiesInteraction: Scenario = {
 
   worldObjects: {
     enemies: [
-      { x: 100, y: -500 },
-      { x: -100, y: -500 },
+      { x: 100, y: -500, aiEnabled: true },
+      { x: -100, y: -500, aiEnabled: true },
     ],
   },
 };

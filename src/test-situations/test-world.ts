@@ -15,7 +15,7 @@ export function createTestWorld(
   }
 
   for (const enemy of worldObjects?.enemies || []) {
-    enemies.summonEnemy(Enemy, enemy.x, enemy.y);
+    enemies.summonEnemy(Enemy, enemy.x, enemy.y, enemy.aiEnabled);
   }
 
   worldLayer.addChild(onGroundObjects);
