@@ -10,7 +10,6 @@ import { getRandomPointInRadius } from "@utils/basic-geometry";
 type ResourceListener = (task: Task, resource: Resource) => void;
 
 export class ResourceStorage extends Container {
-  resourceList: Map<string, number> = new Map<string, number>();
   resources: Resource[] = [];
 
   private resourceListeners: ResourceListener[] = [];
@@ -78,10 +77,6 @@ export class ResourceStorage extends Container {
     this.resources.push(resource);
     this.addChild(resource);
 
-    const resourceName = resource.resourceType;
-    const current = this.resourceList.get(resourceName) ?? 0;
-
-    this.resourceList.set(resourceName, current + 1);
     this.placeResource(resource);
 
     for (const fn of this.resourceListeners) {
@@ -99,15 +94,6 @@ export class ResourceStorage extends Container {
   takeResourceByIndex(resourceIndex: number) {
     if (resourceIndex < 0 || resourceIndex >= this.resources.length) {
       return undefined;
-    }
-
-    const resourceName = this.resources[resourceIndex].resourceType;
-    const current = this.resourceList.get(resourceName) ?? 0;
-
-    if (current > 1) {
-      this.resourceList.set(resourceName, current - 1);
-    } else {
-      this.resourceList.delete(resourceName);
     }
 
     const [resource] = this.resources.splice(resourceIndex, 1);
