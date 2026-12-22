@@ -16,8 +16,15 @@ class EnemiesPool extends Container {
 
   private activeEnemies: activeEnemy[] = [];
 
-  public summonEnemy(enemyClass: new () => Enemy, x: number, y: number) {
+  public summonEnemy(
+    enemyClass: new () => Enemy,
+    x: number,
+    y: number,
+    aiEnabled: boolean,
+  ) {
     const enemy = this.get(enemyClass);
+
+    enemy.setIsAIEnabled(aiEnabled);
 
     const { x: newX, y: newY } = chunkManager.findChunkWithoutIsland(x, y);
 

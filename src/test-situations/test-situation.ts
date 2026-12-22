@@ -13,11 +13,11 @@ import { defaultPlusStageThree } from "@test-scenarios/_default+stage-3";
 
 import { autoConstructionOfModules } from "@test-scenarios/auto-construction-of-modules";
 import { cameraMoving } from "@test-scenarios/camera-moving";
+import { collisionAircraft } from "@test-scenarios/collision-aircraft";
 import { collisionBlueprints } from "@test-scenarios/collision-blueprints";
 import { constructionMenu } from "@test-scenarios/construction-menu";
-import { constructionOfModules } from "@test-scenarios/construction-of-modules";
 import { constructionRoads } from "@test-scenarios/construction-roads";
-import { craftingResourcesForConstruction } from "@test-scenarios/crafting-resources-for-construction";
+import { producingResourcesForConstruction } from "@test-scenarios/producing-resources-for-construction";
 import { craftingResources } from "@test-scenarios/crafting-resources";
 import { deleteBlueprint } from "@test-scenarios/delete-blueprint";
 import { deleteModule } from "@test-scenarios/delete-module";
@@ -134,6 +134,7 @@ export interface WorldObjects {
   enemies?: {
     x: number;
     y: number;
+    aiEnabled: boolean;
   }[];
 }
 
@@ -152,11 +153,11 @@ const scenarios: Record<string, Scenario> = {
   // tests
   "auto-construction-of-modules": autoConstructionOfModules,
   "camera-moving": cameraMoving,
+  "collision-aircraft": collisionAircraft,
   "collision-blueprints": collisionBlueprints,
   "construction-menu": constructionMenu,
-  "construction-of-modules": constructionOfModules,
   "construction-roads": constructionRoads,
-  "crafting-resources-for-construction": craftingResourcesForConstruction,
+  "producing-resources-for-construction": producingResourcesForConstruction,
   "crafting-resources": craftingResources,
   "delete-blueprint": deleteBlueprint,
   "delete-module": deleteModule,
