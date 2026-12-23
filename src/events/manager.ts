@@ -77,6 +77,10 @@ class EventManager {
   public spendResearchPoint() {
     this.updateTutorials();
   }
+
+  public deleteModule() {
+    this.updateTutorials();
+  }
 }
 
 export const eventManager = new EventManager();
