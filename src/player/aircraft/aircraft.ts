@@ -602,6 +602,8 @@ class Aircraft extends Container {
     }
 
     header.updateHeader();
+
+    eventManager.deleteModule();
   }
 
   public deleteSelectedNode() {

@@ -142,3 +142,32 @@ export function isShownCraftSignOn(name: string) {
   }
   return false;
 }
+
+export function notEnoughResourcesToCompleteTutorial() {
+  const resourcesOnModules = aircraft.modules.flatMap(
+    (module) => module.resourceStorage.resources,
+  );
+
+  const resourcesOnWorkers = aircraft.workers.workers
+    .flatMap((worker) => worker.inventory.storage)
+    .filter((resource) => resource !== undefined);
+
+  const resources = [...resourcesOnModules, ...resourcesOnWorkers];
+
+  const hasOrganic = resources.some(
+    (resource) => resource.resourceType === "Organic",
+  );
+  const hasMetal = resources.some(
+    (resource) => resource.resourceType === "Metal",
+  );
+
+  if (!hasBuilt("Collector") && (!hasOrganic || !hasMetal)) {
+    return true;
+  }
+
+  if (!hasBuilt("Farm") && !hasMetal) {
+    return true;
+  }
+
+  return false;
+}

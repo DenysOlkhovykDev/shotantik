@@ -11,7 +11,7 @@ import { JobType } from "@tasks/task";
 export class Worker extends Container {
   public body = new Container();
   public head: Graphics = new Graphics();
-  private inventory: Inventory = new Inventory();
+  public inventory: Inventory = new Inventory();
 
   public legs: Legs = new Legs();
 

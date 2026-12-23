@@ -37,6 +37,7 @@ import {
   hasClosedRecipeSignTutorial,
   closeRecipeSignTutorial,
   isCurrentTargetReached,
+  notEnoughResourcesToCompleteTutorial,
 } from "@utils/tutorial-conditions";
 
 export const defaultScenario: Scenario = {
@@ -333,6 +334,19 @@ to find more research
 points and upgrade 
 your modules`,
         showCondition: () => hasClosedResearchMenu(),
+        hideCondition: () => false,
+        needOkButton: true,
+        target: { type: "none" },
+      },
+      {
+        text: `Game over!
+You can't 
+complete
+the tutorial.
+Try again`,
+        showCondition: () =>
+          notEnoughResourcesToCompleteTutorial() &&
+          hasClosedGameAboutTutorial(),
         hideCondition: () => false,
         needOkButton: true,
         target: { type: "none" },
