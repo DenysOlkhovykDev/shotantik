@@ -9,12 +9,7 @@ import { getRandomPointInRadius } from "@utils/basic-geometry";
 
 const isTest = import.meta.env.MODE === "test";
 
-const NavigationState = {
-  stay: "stay",
-  move: "move",
-} as const;
-
-type NavigationState = (typeof NavigationState)[keyof typeof NavigationState];
+type NavigationState = "stay" | "move";
 
 export class Navigator {
   private path: Module[] = [];

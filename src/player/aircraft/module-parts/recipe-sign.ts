@@ -13,12 +13,7 @@ export interface Recipe {
   duration?: number;
 }
 
-const Layout = {
-  horizontal: "horizontal",
-  vertical: "vertical",
-} as const;
-
-type Layout = (typeof Layout)[keyof typeof Layout];
+type Layout = "horizontal" | "vertical";
 
 export interface RecipeSignOptions {
   layout?: Layout;

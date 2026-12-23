@@ -81,12 +81,7 @@ export function createModule(
   return new ModuleClass(x, y, isDecorative, health);
 }
 
-const InWhichArray = {
-  modules: "modules",
-  blueprints: "blueprints",
-} as const;
-
-type InWhichArray = (typeof InWhichArray)[keyof typeof InWhichArray];
+type InWhichArray = "modules" | "blueprints";
 
 interface SelectedModule {
   array?: InWhichArray;
