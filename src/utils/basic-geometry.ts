@@ -134,3 +134,30 @@ export function getValueFromCoordinates(x: number, y: number, seed: number) {
 
   return value - Math.floor(value);
 }
+
+export function getClosestPointOnSegment(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+) {
+  const abx = bx - ax;
+  const aby = by - ay;
+
+  const lengthSq = abx * abx + aby * aby;
+
+  const t =
+    lengthSq === 0
+      ? 0
+      : Math.max(
+          0,
+          Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lengthSq),
+        );
+
+  return {
+    x: ax + abx * t,
+    y: ay + aby * t,
+  };
+}
