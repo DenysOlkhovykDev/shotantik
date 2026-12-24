@@ -14,8 +14,8 @@ import {
   makeBrighterColor,
 } from "@utils/basic-graphic";
 import {
-  getDistance,
   getValueFromCoordinates,
+  isClose,
   rotatePointByCenter,
   transformCoordinatesByHexOddRows,
 } from "@utils/basic-geometry";
@@ -343,9 +343,13 @@ export class Island extends Container {
     const { x: globalMainTileX, y: globalMainTileY } =
       this.getGLobalTIleCoordinates(mainTileX, mainTileY);
 
-    return (
-      getDistance(x, y, globalMainTileX, globalMainTileY) <=
-      radius + this.mainColliderRadius * this.cellSize
+    return isClose(
+      x,
+      y,
+      radius,
+      globalMainTileX,
+      globalMainTileY,
+      this.mainColliderRadius * this.cellSize,
     );
   }
 
@@ -399,9 +403,7 @@ export class Island extends Container {
       tileY,
     );
 
-    const distance = getDistance(x, y, globalTileX, globalTileY);
-
-    return distance < radius + this.cellSize / 2;
+    return isClose(x, y, radius, globalTileX, globalTileY, this.cellSize / 2);
   }
 
   private getGLobalTIleCoordinates(tileX: number, tileY: number) {

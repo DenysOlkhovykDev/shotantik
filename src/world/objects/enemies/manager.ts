@@ -4,7 +4,7 @@ import { chunkManager } from "@world-context";
 
 import { Enemy } from "@objects/enemies/enemy";
 
-import { getDistance } from "@utils/basic-geometry";
+import { isClose } from "@utils/basic-geometry";
 import { aircraft } from "@aircraft/aircraft";
 
 class activeEnemy {
@@ -35,9 +35,9 @@ class EnemiesPool extends Container {
 
   public isCollideWithProjectile(x: number, y: number, radius: number) {
     for (const enemy of [...this.activeEnemies]) {
-      const distance = getDistance(enemy.enemy.x, enemy.enemy.y, x, y);
-
-      if (distance < enemy.enemy.size + radius) {
+      if (
+        isClose(enemy.enemy.x, enemy.enemy.y, enemy.enemy.size, x, y, radius)
+      ) {
         this.killEnemy(enemy.enemy);
 
         return true;
@@ -49,9 +49,16 @@ class EnemiesPool extends Container {
   public isCollideWithEnemy(x: number, y: number, enemyForCheck: Enemy) {
     for (const enemy of [...this.activeEnemies]) {
       if (enemyForCheck !== enemy.enemy) {
-        const distance = getDistance(enemy.enemy.x, enemy.enemy.y, x, y);
-
-        if (distance < enemy.enemy.size + enemyForCheck.size) {
+        if (
+          isClose(
+            enemy.enemy.x,
+            enemy.enemy.y,
+            enemy.enemy.size,
+            x,
+            y,
+            enemyForCheck.size,
+          )
+        ) {
           return true;
         }
       }

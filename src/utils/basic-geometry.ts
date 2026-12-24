@@ -1,7 +1,40 @@
 export function getDistance(x1: number, y1: number, x2: number, y2: number) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  return Math.sqrt(dx * dx + dy * dy);
+  return Math.sqrt(getDistanceSquared(x1, y1, x2, y2));
+}
+
+export function isClose(
+  x1: number,
+  y1: number,
+  r1: number,
+  x2: number,
+  y2: number,
+  r2: number,
+  margin = 0,
+) {
+  const limit = r1 + r2 + margin;
+
+  return getDistanceSquared(x1, y1, x2, y2) <= limit * limit;
+}
+
+export function isFar(
+  x1: number,
+  y1: number,
+  r1: number,
+  x2: number,
+  y2: number,
+  r2: number,
+  margin = 0,
+) {
+  const limit = r1 + r2 + margin;
+
+  return getDistanceSquared(x1, y1, x2, y2) >= limit * limit;
+}
+
+function getDistanceSquared(x1: number, y1: number, x2: number, y2: number) {
+  const dx = x1 - x2;
+  const dy = y1 - y2;
+
+  return dx * dx + dy * dy;
 }
 
 export function getMiddlePoint(x1: number, y1: number, x2: number, y2: number) {
@@ -100,4 +133,31 @@ export function getValueFromCoordinates(x: number, y: number, seed: number) {
   const value = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
 
   return value - Math.floor(value);
+}
+
+export function getClosestPointOnSegment(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+) {
+  const abx = bx - ax;
+  const aby = by - ay;
+
+  const lengthSq = abx * abx + aby * aby;
+
+  const t =
+    lengthSq === 0
+      ? 0
+      : Math.max(
+          0,
+          Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lengthSq),
+        );
+
+  return {
+    x: ax + abx * t,
+    y: ay + aby * t,
+  };
 }

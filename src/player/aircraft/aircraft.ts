@@ -32,7 +32,11 @@ import { onDeleteModule } from "@ui-coordinator";
 
 import { onGroundObjects } from "@objects/research-points/research-points";
 
-import { getDistance, rotatePointByCenter } from "@utils/basic-geometry";
+import {
+  getDistance,
+  isClose,
+  rotatePointByCenter,
+} from "@utils/basic-geometry";
 
 export function getModuleClass(moduleType: string) {
   switch (moduleType) {
@@ -450,17 +454,47 @@ class Aircraft extends Container {
   }
 
   public movingBlueprints(delta: number) {
-    for (const blueprint of this.blueprints) {
-      for (const module of this.modules) {
-        blueprint.checkAndMove(module, delta);
+    const modules = this.modules.map((module) => {
+      const center = module.getBoundsCenter();
+
+      return {
+        module,
+        x: center.x,
+        y: center.y,
+        r: module.moduleConfig.boundsRadius,
+      };
+    });
+
+    const blueprints = this.blueprints.map((blueprint) => {
+      const center = blueprint.getBoundsCenter();
+
+      return {
+        blueprint,
+        x: center.x,
+        y: center.y,
+        r: blueprint.moduleConfig.boundsRadius,
+      };
+    });
+
+    for (const blueprint of blueprints) {
+      for (const module of modules) {
+        blueprint.blueprint.checkCollisionAndMove(module.module, delta);
       }
     }
-    for (const blueprint of this.blueprints) {
-      for (const blueprintForCheck of this.blueprints) {
+
+    for (const blueprint of blueprints) {
+      for (const blueprintForCheck of blueprints) {
         if (blueprint !== blueprintForCheck) {
-          blueprint.checkAndMove(blueprintForCheck, delta);
+          blueprint.blueprint.checkCollisionAndMove(
+            blueprintForCheck.blueprint,
+            delta,
+          );
         }
       }
+    }
+
+    for (const blueprint of blueprints) {
+      blueprint.blueprint.checkRoadLengthAndMove(delta);
     }
 
     for (let i = this.blueprints.length - 1; i >= 0; i--) {
@@ -638,7 +672,7 @@ class Aircraft extends Container {
   }
 
   private overlapWithAircraftBounds(x: number, y: number, radius: number) {
-    return getDistance(this.x, this.y, x, y) <= aircraft.boundsRadius + radius;
+    return isClose(this.x, this.y, aircraft.boundsRadius, x, y, radius);
   }
 
   private overlapWithModule(
@@ -655,9 +689,13 @@ class Aircraft extends Container {
       aircraft.rotation,
     );
 
-    return (
-      getDistance(moduleCoordinate.x, moduleCoordinate.y, x, y) <=
-      module.moduleConfig.boundsRadius + radius
+    return isClose(
+      moduleCoordinate.x,
+      moduleCoordinate.y,
+      module.moduleConfig.boundsRadius,
+      x,
+      y,
+      radius,
     );
   }
 }
