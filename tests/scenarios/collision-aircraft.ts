@@ -13,6 +13,12 @@ export const collisionAircraft: Scenario = {
       { from: "p0", id: "engine7", type: "Engine", x: -100, y: 0 },
       { from: "p0", id: "engine8", type: "Engine", x: -100, y: 100 },
     ],
+
+    location: {
+      x: 0,
+      y: -1000,
+      rotation: 0,
+    },
   },
 
   worldObjects: {

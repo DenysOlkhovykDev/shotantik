@@ -2,7 +2,7 @@ import { Container, Text } from "pixi.js";
 
 import { Module, ModuleConfig } from "@aircraft/module";
 
-import { getDistance } from "@utils/basic-geometry";
+import { getDistance, isFar, isClose } from "@utils/basic-geometry";
 import { Blueprint } from "@aircraft/blueprint";
 
 export class Collider extends Container {
@@ -70,9 +70,19 @@ export class Collider extends Container {
   }
 
   public checkCollisionAndMove(module: Module, delta: number) {
+    const moduleCenter = module.getBoundsCenter();
+    const blueprintCenter = this.blueprint.getBoundsCenter();
+
     if (
-      this.getDistanceToModule(module) <=
-      this.moduleConfig.boundsRadius + module.moduleConfig.boundsRadius + 20
+      isClose(
+        moduleCenter.x,
+        moduleCenter.y,
+        module.moduleConfig.boundsRadius,
+        blueprintCenter.x,
+        blueprintCenter.y,
+        this.moduleConfig.boundsRadius,
+        20,
+      )
     ) {
       this.collisions += this.collisionPenalty.withModule * delta;
       this.moveAwayFrom(
@@ -91,24 +101,36 @@ export class Collider extends Container {
   }
 
   public checkRoadLengthAndMove(delta: number) {
-    if (this.getDistanceToSource() <= this.moduleConfig.minRoadLength) {
+    const sourceCenter = this.blueprint.roads[0].from.getBaseCenter();
+    const blueprintCenter = this.blueprint.getBaseCenter();
+
+    if (
+      isClose(
+        blueprintCenter.x,
+        blueprintCenter.y,
+        this.moduleConfig.minRoadLength,
+        sourceCenter.x,
+        sourceCenter.y,
+        0,
+      )
+    ) {
       this.collisions += this.collisionPenalty.tooClose * delta;
-      this.moveAwayFrom(
-        this.blueprint.roads[0].from.getBaseCenter().x,
-        this.blueprint.roads[0].from.getBaseCenter().y,
-        delta,
-        2.5,
-      );
+      this.moveAwayFrom(sourceCenter.x, sourceCenter.y, delta, 2.5);
     }
 
-    if (this.getDistanceToSource() >= this.moduleConfig.maxRoadLength) {
+    if (
+      isFar(
+        blueprintCenter.x,
+        blueprintCenter.y,
+        0,
+        sourceCenter.x,
+        sourceCenter.y,
+        0,
+        this.moduleConfig.maxRoadLength,
+      )
+    ) {
       this.collisions += this.collisionPenalty.tooFar * delta;
-      this.moveTowards(
-        this.blueprint.roads[0].from.getBaseCenter().x,
-        this.blueprint.roads[0].from.getBaseCenter().y,
-        delta,
-        2.5,
-      );
+      this.moveTowards(sourceCenter.x, sourceCenter.y, delta, 2.5);
     }
   }
 
@@ -145,19 +167,6 @@ export class Collider extends Container {
     for (const road of this.blueprint.roads) {
       road.draw(road.from, road.to);
     }
-  }
-
-  private getDistanceToModule(module: Module) {
-    return getDistance(
-      module.getBoundsCenter().x,
-      module.getBoundsCenter().y,
-      this.blueprint.getBoundsCenter().x,
-      this.blueprint.getBoundsCenter().y,
-    );
-  }
-
-  private getDistanceToSource() {
-    return this.getDistanceToModule(this.blueprint.roads[0].from);
   }
 
   private checkRoadsCollision(module: Module, delta: number) {

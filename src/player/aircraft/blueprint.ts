@@ -152,6 +152,10 @@ export class Blueprint extends Module {
 
   public checkRoadLengthAndMove(delta: number) {
     this.collider.checkRoadLengthAndMove(delta);
+
+    if (this.recipeSign.isShown()) {
+      this.updateRecipeSign();
+    }
   }
 
   public isTooMuchCollisions(delta: number) {
