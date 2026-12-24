@@ -452,15 +452,19 @@ class Aircraft extends Container {
   public movingBlueprints(delta: number) {
     for (const blueprint of this.blueprints) {
       for (const module of this.modules) {
-        blueprint.checkAndMove(module, delta);
+        blueprint.checkCollisionAndMove(module, delta);
       }
     }
     for (const blueprint of this.blueprints) {
       for (const blueprintForCheck of this.blueprints) {
         if (blueprint !== blueprintForCheck) {
-          blueprint.checkAndMove(blueprintForCheck, delta);
+          blueprint.checkCollisionAndMove(blueprintForCheck, delta);
         }
       }
+    }
+
+    for (const blueprint of this.blueprints) {
+      blueprint.checkRoadLengthAndMove(delta);
     }
 
     for (let i = this.blueprints.length - 1; i >= 0; i--) {

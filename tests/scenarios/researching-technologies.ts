@@ -22,5 +22,5 @@ export const researchingTechnologies: Scenario = {
     ],
   },
 
-  worldObjects: { researchPoints: [{ x: 100, y: -75 }] },
+  worldObjects: { researchPoints: [{ x: 100, y: -55 }] },
 };

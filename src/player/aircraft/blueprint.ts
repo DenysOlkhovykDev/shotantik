@@ -142,12 +142,16 @@ export class Blueprint extends Module {
     graphics.stroke({ width: 4 });
   }
 
-  public checkAndMove(module: Module, delta: number) {
-    this.collider.checkAndMove(module, delta);
+  public checkCollisionAndMove(module: Module, delta: number) {
+    this.collider.checkCollisionAndMove(module, delta);
 
     if (this.recipeSign.isShown()) {
       this.updateRecipeSign();
     }
+  }
+
+  public checkRoadLengthAndMove(delta: number) {
+    this.collider.checkRoadLengthAndMove(delta);
   }
 
   public isTooMuchCollisions(delta: number) {

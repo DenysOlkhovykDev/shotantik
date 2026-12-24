@@ -18,8 +18,8 @@ export class Collider extends Container {
 
   private collisionPenalty = {
     withModule: 5,
-    tooFar: 1,
-    tooClose: 1,
+    tooFar: 8,
+    tooClose: 8,
     withRoad: 5,
   };
 
@@ -69,7 +69,7 @@ export class Collider extends Container {
     return this.collisions > 1000;
   }
 
-  public checkAndMove(module: Module, delta: number) {
+  public checkCollisionAndMove(module: Module, delta: number) {
     if (
       this.getDistanceToModule(module) <=
       this.moduleConfig.boundsRadius + module.moduleConfig.boundsRadius + 20
@@ -83,13 +83,21 @@ export class Collider extends Container {
       );
     }
 
+    this.checkRoadsCollision(module, delta);
+
+    if (import.meta.env.VITE_IS_DEBUG_BLUEPRINT_COLLISIONS === "true") {
+      this.DEBUGCollisionDisplay.text = Math.trunc(this.collisions);
+    }
+  }
+
+  public checkRoadLengthAndMove(delta: number) {
     if (this.getDistanceToSource() <= this.moduleConfig.minRoadLength) {
       this.collisions += this.collisionPenalty.tooClose * delta;
       this.moveAwayFrom(
         this.blueprint.roads[0].from.getBaseCenter().x,
         this.blueprint.roads[0].from.getBaseCenter().y,
         delta,
-        0.5,
+        2.5,
       );
     }
 
@@ -99,14 +107,8 @@ export class Collider extends Container {
         this.blueprint.roads[0].from.getBaseCenter().x,
         this.blueprint.roads[0].from.getBaseCenter().y,
         delta,
-        0.5,
+        2.5,
       );
-    }
-
-    this.checkRoadsCollision(module, delta);
-
-    if (import.meta.env.VITE_IS_DEBUG_BLUEPRINT_COLLISIONS === "true") {
-      this.DEBUGCollisionDisplay.text = Math.trunc(this.collisions);
     }
   }
 
