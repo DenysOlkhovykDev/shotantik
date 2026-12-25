@@ -2,7 +2,7 @@ import { Container, Graphics, Text } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
-import { getModuleClass } from "@aircraft/aircraft";
+import { getModuleClass } from "@aircraft/aircraft-parts/helpers";
 
 import { Worker } from "@workers/worker";
 

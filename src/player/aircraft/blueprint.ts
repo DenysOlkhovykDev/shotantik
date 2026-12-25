@@ -142,6 +142,10 @@ export class Blueprint extends Module {
     graphics.stroke({ width: 4 });
   }
 
+  public getSelectedNodeType() {
+    return this.targetModuleType;
+  }
+
   public checkCollisionAndMove(module: Module, delta: number) {
     this.collider.checkCollisionAndMove(module, delta);
 
@@ -194,7 +198,7 @@ export class Blueprint extends Module {
       aircraft.addModule(this.x, this.y, this.targetModuleType);
       aircraft.deleteBlueprint(this);
       if (oldConstructionSource !== undefined) {
-        aircraft.setConstructionSource(aircraft.modules[oldConstructionSource]);
+        aircraft.setConstructionSource(oldConstructionSource);
       }
     }
   }

@@ -85,11 +85,8 @@ class ShootingManager extends Container {
   public selectTarget(pointerX: number, pointerY: number) {
     const target = targetsManager.addTarget(pointerX, pointerY);
 
-    if (
-      aircraft.selectedModule.index !== undefined &&
-      aircraft.selectedModule.index >= 0
-    ) {
-      const canon = aircraft.modules[aircraft.selectedModule.index];
+    if (aircraft.selectedNode !== undefined) {
+      const canon = aircraft.selectedNode;
 
       const canonX = aircraft.x + canon.positionX;
       const canonY = aircraft.y + canon.positionY;
@@ -155,11 +152,8 @@ class ShootingManager extends Container {
   }
 
   private selectCanonType(canonType: CanonType) {
-    if (
-      aircraft.selectedModule.index !== undefined &&
-      aircraft.selectedModule.index >= 0
-    ) {
-      const canon = aircraft.modules[aircraft.selectedModule.index];
+    if (aircraft.selectedNode !== undefined) {
+      const canon = aircraft.selectedNode;
 
       if (isCanon(canon)) {
         canon.setCanonType(canonType);

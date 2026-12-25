@@ -2,23 +2,11 @@ import { Container, Graphics, RenderLayer } from "pixi.js";
 
 import { eventManager } from "@events/manager";
 
-import { Module } from "@aircraft/module";
-import { Platform } from "@aircraft/modules/platform";
-import { Assembler } from "@aircraft/modules/assembler";
-import { Canon } from "@aircraft/modules/canon";
-import { Collector } from "@aircraft/modules/collector";
-import { Farm } from "@aircraft/modules/farm";
-import { Extractor } from "@aircraft/modules/extractor";
-import { Junkyard } from "@aircraft/modules/junkyard";
-import { House } from "@aircraft/modules/house";
-import { Mixer } from "@aircraft/modules/mixer";
-import { Grinder } from "@aircraft/modules/grinder";
-import { Engine } from "@aircraft/modules/engine";
-import { Blueprint } from "@aircraft/blueprint";
-import { GlassMaker } from "@aircraft/modules/glassMaker";
-import { Portal } from "@aircraft/modules/portal";
-import { Researcher } from "@aircraft/modules/researcher";
+import { Collider } from "@aircraft/aircraft-parts/collider";
+import { getModuleClass } from "@aircraft/aircraft-parts/helpers";
 
+import { Module } from "@aircraft/module";
+import { Blueprint } from "@aircraft/blueprint";
 import { Road } from "@roads/road";
 import { BlueprintRoad } from "@roads/blueprint-road";
 
@@ -32,46 +20,7 @@ import { onDeleteModule } from "@ui-coordinator";
 
 import { onGroundObjects } from "@objects/research-points/research-points";
 
-import {
-  getDistance,
-  isClose,
-  rotatePointByCenter,
-} from "@utils/basic-geometry";
-
-export function getModuleClass(moduleType: string) {
-  switch (moduleType) {
-    case "Extractor":
-      return Extractor;
-    case "Platform":
-      return Platform;
-    case "Canon":
-      return Canon;
-    case "Farm":
-      return Farm;
-    case "Junkyard":
-      return Junkyard;
-    case "House":
-      return House;
-    case "Mixer":
-      return Mixer;
-    case "Grinder":
-      return Grinder;
-    case "Engine":
-      return Engine;
-    case "GlassMaker":
-      return GlassMaker;
-    case "Portal":
-      return Portal;
-    case "Researcher":
-      return Researcher;
-    case "Assembler":
-      return Assembler;
-    case "Collector":
-      return Collector;
-    default:
-      throw new Error(`Unknown module: ${moduleType}`);
-  }
-}
+import { getDistance } from "@utils/basic-geometry";
 
 export function createModule(
   moduleType: string,
@@ -85,28 +34,31 @@ export function createModule(
   return new ModuleClass(x, y, isDecorative, health);
 }
 
-type InWhichArray = "modules" | "blueprints";
-
-interface SelectedModule {
-  array?: InWhichArray;
-  index?: number;
-}
-
 class Aircraft extends Container {
-  public modules: Module[] = [];
-  public blueprints: Blueprint[] = [];
-  public workers: Workers = new Workers();
-  public constructionSource?: number;
-  public selectedModule: SelectedModule = {};
+  // ├── beforeAllRenderLayer
+  //     ├── roadsLayer
+  //     ├── airCraftLayer
+  //         ├── DEBUGBoundsRadius
+  //     ├── workersLayer
+  // ├── afterAllRenderLayer
 
   private beforeAllRenderLayer = new RenderLayer();
 
-  public airCraftLayer = new Container();
-  public workersLayer = new Container();
   public roadsLayer = new Container();
+  public airCraftLayer = new Container();
   private DEBUGBoundsRadius = new Graphics();
+  public workersLayer = new Container();
 
   private afterAllRenderLayer = new RenderLayer();
+
+  public modules: Module[] = [];
+  public blueprints: Blueprint[] = [];
+  public workers: Workers = new Workers();
+
+  public constructionSource?: Module | Blueprint;
+  public selectedNode?: Module | Blueprint;
+
+  public collider = new Collider();
 
   public boundsRadius = 0;
 
@@ -120,13 +72,12 @@ class Aircraft extends Container {
       this.airCraftLayer.addChild(this.DEBUGBoundsRadius);
     }
 
-    this.airCraftLayer.addChildAt(this.roadsLayer, 0);
-
     this.airCraftLayer.position.set(0, 0);
     this.workersLayer.position.set(0, 0);
 
     this.addChild(this.beforeAllRenderLayer);
 
+    this.addChild(this.roadsLayer);
     this.addChild(this.airCraftLayer);
     this.addChild(this.workersLayer);
 
@@ -134,6 +85,8 @@ class Aircraft extends Container {
 
     worldLayer.addChild(this);
   }
+
+  // Addition
 
   public addModule(x: number, y: number, moduleType: string, health?: number) {
     const module = createModule(moduleType, x, y, false, health);
@@ -150,7 +103,7 @@ class Aircraft extends Container {
 
     const from =
       this.modules.length > 0 && this.constructionSource !== undefined
-        ? this.modules[this.constructionSource]
+        ? this.constructionSource
         : undefined;
 
     if (from) {
@@ -188,13 +141,14 @@ class Aircraft extends Container {
     const blueprint = new Blueprint(x, y, ModuleClass, moduleType);
 
     this.blueprints.push(blueprint);
+
     this.beforeAllRenderLayer.attach(blueprint.shadowFilter);
     this.airCraftLayer.addChild(blueprint);
     this.afterAllRenderLayer.attach(blueprint.recipeSign);
 
     const from =
       this.modules.length > 0 && this.constructionSource !== undefined
-        ? this.modules[this.constructionSource]
+        ? this.constructionSource
         : undefined;
 
     if (from) {
@@ -308,8 +262,10 @@ class Aircraft extends Container {
     }
   }
 
+  // Selectors
+
   public setConstructionSource(node: Module) {
-    this.constructionSource = this.modules.indexOf(node);
+    this.constructionSource = node;
   }
 
   public resetConstructionSource() {
@@ -317,107 +273,62 @@ class Aircraft extends Container {
   }
 
   public selectModule(node: Module | Blueprint) {
-    const moduleIndex = this.modules.indexOf(node as Module);
-
-    if (moduleIndex >= 0) {
-      this.selectedModule = {
-        array: "modules",
-        index: moduleIndex,
-      };
-      header.updateHeader();
-      return;
-    }
-
-    const blueprintIndex = this.blueprints.indexOf(node as Blueprint);
-
-    if (blueprintIndex >= 0) {
-      this.selectedModule = {
-        array: "blueprints",
-        index: blueprintIndex,
-      };
-      header.updateHeader();
-    }
+    this.selectedNode = node;
+    header.updateHeader();
   }
 
   public deSelectAllModules() {
-    const index = this.selectedModule.index;
+    if (this.selectedNode !== undefined) {
+      this.selectedNode.shadowFilter.removeSelectShadow(
+        this.selectedNode.contentContainer,
+      );
 
-    if (index !== undefined) {
-      if (this.selectedModule.array === "modules") {
-        this.modules[index].shadowFilter.removeSelectShadow(
-          this.modules[index].contentContainer,
-        );
-      } else {
-        this.blueprints[index].shadowFilter.removeSelectShadow(
-          this.blueprints[index].contentContainer,
-        );
-      }
+      this.selectedNode = undefined;
     }
-
-    this.selectedModule.index = undefined;
 
     header.updateHeader();
   }
 
   public getSelectedNodeType() {
-    if (
-      this.selectedModule.index !== undefined &&
-      this.selectedModule.index >= 0
-    ) {
-      if (this.selectedModule.array === "modules") {
-        return aircraft.modules[this.selectedModule.index].moduleType;
-      } else {
-        return aircraft.blueprints[this.selectedModule.index].targetModuleType;
-      }
+    if (this.selectedNode !== undefined) {
+      return this.selectedNode.getSelectedNodeType();
     }
   }
 
-  public showConstructionBorders() {
-    const index = this.selectedModule.index;
+  // Ui
 
-    if (index !== undefined) {
-      if (this.selectedModule.array === "modules") {
-        this.modules[index].shadowFilter.showConstructionBorder();
-      } else {
-        this.blueprints[index].shadowFilter.showConstructionBorder();
-      }
+  public showConstructionBorders() {
+    if (this.selectedNode !== undefined) {
+      this.selectedNode.shadowFilter.showConstructionBorder();
     }
   }
 
   public hideConstructionBorders() {
-    const index = this.selectedModule.index;
-
-    if (index !== undefined) {
-      if (this.selectedModule.array === "modules") {
-        this.modules[index].shadowFilter.hideConstructionBorder();
-      } else {
-        this.blueprints[index].shadowFilter.hideConstructionBorder();
-      }
+    if (this.selectedNode !== undefined) {
+      this.selectedNode.shadowFilter.hideConstructionBorder();
     }
   }
 
   public showRoadsTargets() {
-    const index = this.selectedModule.index;
+    if (this.selectedNode !== undefined) {
+      for (const module of this.modules) {
+        if (module.moduleType === "Platform" && this.selectedNode !== module) {
+          let flag = false;
 
-    for (const module of this.modules) {
-      if (
-        module.moduleType === "Platform" &&
-        index !== undefined &&
-        this.modules[index] !== module
-      ) {
-        let flag = false;
-
-        for (let i = 0; i < module.roads.length; i++) {
-          if (
-            module.roads[i].from === this.modules[index] ||
-            module.roads[i].to === this.modules[index]
-          ) {
-            flag = true;
+          for (let i = 0; i < module.roads.length; i++) {
+            if (
+              module.roads[i].from === this.selectedNode ||
+              module.roads[i].to === this.selectedNode
+            ) {
+              flag = true;
+            }
           }
-        }
 
-        if (!flag) {
-          module.shadowFilter.createConstructionShadow(module.contentContainer);
+          if (!flag) {
+            module.shadowFilter.createConstructionShadow(
+              module.contentContainer,
+            );
+          }
         }
       }
     }
@@ -431,14 +342,14 @@ class Aircraft extends Container {
     }
   }
 
-  public showRecipeSigns() {
-    this.hideRecipeSigns();
+  public showBlueprintsRecipeSigns() {
+    this.hideAllRecipeSigns();
     for (const blueprint of this.blueprints) {
       blueprint.showRecipeState();
     }
   }
 
-  public hideRecipeSigns() {
+  public hideAllRecipeSigns() {
     for (const module of this.modules) {
       module.hideRecipeSign();
     }
@@ -446,6 +357,8 @@ class Aircraft extends Container {
       blueprint.hideRecipeSign();
     }
   }
+
+  // Every tick activity
 
   public moduleAnimations(delta: number, movingAngle?: number) {
     for (const module of this.modules) {
@@ -504,9 +417,25 @@ class Aircraft extends Container {
     }
   }
 
+  // Resources
+
   public findWhereToReuseUselessResource(resource: Resource) {
     for (const blueprint of [...this.blueprints]) {
       blueprint.reuseUselessResource(resource);
+    }
+  }
+
+  // Deletion
+
+  public deleteSelectedNode() {
+    if (this.selectedNode !== undefined) {
+      if (this.selectedNode instanceof Blueprint) {
+        this.deleteBlueprint(this.selectedNode);
+      } else {
+        this.deleteModule(this.selectedNode);
+      }
+
+      header.updateHeader();
     }
   }
 
@@ -548,20 +477,9 @@ class Aircraft extends Container {
 
     this.blueprints.splice(index, 1);
 
-    if (
-      this.selectedModule.array === "blueprints" &&
-      this.selectedModule.index === index
-    ) {
-      this.selectedModule.index = undefined;
-    } else if (
-      this.selectedModule.array === "blueprints" &&
-      this.selectedModule.index !== undefined &&
-      this.selectedModule.index > index
-    ) {
-      this.selectedModule.index--;
+    if (this.selectedNode === blueprint) {
+      this.selectedNode = undefined;
     }
-
-    header.updateHeader();
   }
 
   public deleteModule(module: Module) {
@@ -608,94 +526,40 @@ class Aircraft extends Container {
     module.destroy();
     this.modules.splice(index, 1);
 
-    if (this.constructionSource === index) {
+    if (this.constructionSource === module) {
       this.resetConstructionSource();
-    } else if (
-      this.constructionSource !== undefined &&
-      this.constructionSource > index
-    ) {
-      this.constructionSource--;
     }
 
-    if (
-      this.selectedModule.array === "modules" &&
-      this.selectedModule.index === index
-    ) {
-      this.selectedModule.index = undefined;
-    } else if (
-      this.selectedModule.array === "modules" &&
-      this.selectedModule.index !== undefined &&
-      this.selectedModule.index > index
-    ) {
-      this.selectedModule.index--;
+    if (this.selectedNode === module) {
+      this.selectedNode = undefined;
     }
-
-    header.updateHeader();
 
     eventManager.deleteModule();
   }
 
-  public deleteSelectedNode() {
-    if (
-      this.selectedModule.index !== undefined &&
-      this.selectedModule.index >= 0
-    ) {
-      if (this.selectedModule.array === "modules") {
-        this.deleteModule(aircraft.modules[this.selectedModule.index]);
-      } else {
-        this.deleteBlueprint(aircraft.blueprints[this.selectedModule.index]);
-      }
-    }
-  }
+  // Collider
 
   public isCollideWithProjectile(x: number, y: number, radius: number) {
-    const result = this.checkCollisionWithAircraft(x, y, radius);
-
-    if (result.result && result.module !== undefined) {
-      result.module.takeDamage(1);
-    }
-
-    return result.result;
-  }
-
-  public checkCollisionWithAircraft(x: number, y: number, radius: number) {
-    if (this.overlapWithAircraftBounds(x, y, radius)) {
-      for (const module of aircraft.modules) {
-        const result = this.overlapWithModule(x, y, radius, module);
-
-        if (result) {
-          return { result: true, module: module };
-        }
-      }
-    }
-    return { result: false, module: undefined };
-  }
-
-  private overlapWithAircraftBounds(x: number, y: number, radius: number) {
-    return isClose(this.x, this.y, aircraft.boundsRadius, x, y, radius);
-  }
-
-  private overlapWithModule(
-    x: number,
-    y: number,
-    radius: number,
-    module: Module,
-  ) {
-    const moduleCoordinate = rotatePointByCenter(
-      aircraft.x + module.getBoundsCenter().x,
-      aircraft.y + module.getBoundsCenter().y,
-      aircraft.x,
-      aircraft.y,
-      aircraft.rotation,
-    );
-
-    return isClose(
-      moduleCoordinate.x,
-      moduleCoordinate.y,
-      module.moduleConfig.boundsRadius,
+    return this.collider.isCollideWithProjectile(
       x,
       y,
       radius,
+      this.x,
+      this.y,
+      this.boundsRadius,
+      this.modules,
+    );
+  }
+
+  public checkCollisionWithAircraft(x: number, y: number, radius: number) {
+    return this.collider.checkCollisionWithAircraft(
+      x,
+      y,
+      radius,
+      this.x,
+      this.y,
+      this.boundsRadius,
+      this.modules,
     );
   }
 }

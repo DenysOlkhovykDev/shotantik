@@ -1,4 +1,6 @@
+import { aircraft } from "@aircraft/aircraft";
 import { Module } from "@aircraft/module";
+import { isClose, rotatePointByCenter } from "@utils/basic-geometry";
 
 export class GeometryCalculator {
   orientation = 0;
@@ -17,6 +19,16 @@ export class GeometryCalculator {
       x: this.module.x + this.module.moduleConfig.boundsCenter.x,
       y: this.module.y + this.module.moduleConfig.boundsCenter.y,
     };
+  }
+
+  public getBoundsCenterInWorld() {
+    return rotatePointByCenter(
+      aircraft.x + this.getBoundsCenter().x,
+      aircraft.y + this.getBoundsCenter().y,
+      aircraft.x,
+      aircraft.y,
+      aircraft.rotation,
+    );
   }
 
   public getBoundsRadius() {
@@ -64,5 +76,18 @@ export class GeometryCalculator {
     );
 
     this.module.baseContainer.rotation = this.orientation;
+  }
+
+  public overlapWithModuleBounds(x: number, y: number, radius: number) {
+    const moduleCoordinate = this.getBoundsCenterInWorld();
+
+    return isClose(
+      moduleCoordinate.x,
+      moduleCoordinate.y,
+      this.module.moduleConfig.boundsRadius,
+      x,
+      y,
+      radius,
+    );
   }
 }

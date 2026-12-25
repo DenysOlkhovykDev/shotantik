@@ -37,8 +37,7 @@ class Header extends Container {
 
   updateHeader() {
     if (
-      aircraft.selectedModule.index !== undefined &&
-      aircraft.selectedModule.index >= 0 &&
+      aircraft.selectedNode !== undefined &&
       !constructionManager.getModuleType()
     ) {
       const moduleType = aircraft.getSelectedNodeType();
