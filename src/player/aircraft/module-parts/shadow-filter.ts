@@ -89,4 +89,9 @@ export class ShadowFilter extends Container {
   public removeConstructionShadow(source: Container) {
     source.filters = [this.basicShadowFilter];
   }
+
+  public removeAllShadows(source: Container) {
+    source.filters = [];
+    this.constructionBorder.visible = false;
+  }
 }
