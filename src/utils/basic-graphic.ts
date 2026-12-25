@@ -1,4 +1,4 @@
-import { Graphics, Container, Rectangle } from "pixi.js";
+import { Graphics, Container, Rectangle, Texture } from "pixi.js";
 
 import { app } from "@app-context";
 
@@ -176,4 +176,75 @@ export function makeStar(
     .poly(points)
     .fill(baseColor)
     .stroke({ width: strokeWidth, color: "#000000" });
+}
+
+export function extractObjectOutline(container: Container): Texture {
+  const bounds = container.getLocalBounds();
+
+  const left = Math.floor(bounds.minX);
+  const top = Math.floor(bounds.minY);
+
+  const width = Math.max(Math.ceil(bounds.maxX) - left, 1);
+  const height = Math.max(Math.ceil(bounds.maxY) - top, 1);
+
+  const canvas = app.renderer.extract.canvas({
+    target: container,
+    frame: new Rectangle(left, top, width, height),
+    resolution: 1,
+  });
+  const context = canvas.getContext("2d");
+
+  if (!context) {
+    throw new Error("Could not get canvas context");
+  }
+
+  const imageData = context.getImageData(0, 0, width, height);
+  const pixels = imageData.data;
+
+  const originalPixels = new Uint8ClampedArray(pixels);
+
+  const isTransparent = (x: number, y: number): boolean => {
+    if (x < 0 || x >= width || y < 0 || y >= height) {
+      return true;
+    }
+
+    const index = (y * width + x) * 4;
+    return originalPixels[index + 3] < 64;
+  };
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const index = (y * width + x) * 4;
+
+      if (isTransparent(x, y)) continue;
+
+      const hasTransparentNeighbor =
+        isTransparent(x - 1, y) ||
+        isTransparent(x + 1, y) ||
+        isTransparent(x, y - 1) ||
+        isTransparent(x, y + 1);
+
+      if (hasTransparentNeighbor) {
+        pixels[index] = 0;
+        pixels[index + 1] = 0;
+        pixels[index + 2] = 0;
+        pixels[index + 3] = 255;
+      } else {
+        pixels[index] = 0;
+        pixels[index + 1] = 0;
+        pixels[index + 2] = 0;
+        pixels[index + 3] = 0;
+      }
+    }
+  }
+
+  context.putImageData(imageData, 0, 0);
+
+  return new Texture({
+    source: Texture.from(canvas).source,
+    defaultAnchor: {
+      x: -left / width,
+      y: -top / height,
+    },
+  });
 }

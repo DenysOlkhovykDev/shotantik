@@ -1,13 +1,14 @@
-import { Graphics } from "pixi.js";
+import { Sprite } from "pixi.js";
 
 import { Module, ModuleConfig } from "@aircraft/module";
-import { aircraft } from "@aircraft/aircraft";
+import { aircraft, createModule } from "@aircraft/aircraft";
 import { RecipeIngredient } from "@aircraft/module-parts/recipe-sign";
 import { Collider } from "@aircraft/blueprint-parts/collider";
 import { ResourceObserver } from "@aircraft/blueprint-parts/resource-observer";
 
 import { Resource } from "@resources/resource";
 import { Task } from "@tasks/task";
+import { extractObjectOutline } from "@utils/basic-graphic";
 
 type ModuleClass = {
   new (x: number, y: number, isDecorative?: boolean): Module;
@@ -84,63 +85,18 @@ export class Blueprint extends Module {
   }
 
   private createBaseTexture() {
-    const baseGraphics = new Graphics();
+    const a = createModule(this.targetModuleType, 0, 0, true);
 
-    baseGraphics
-      .circle(
-        this.targetModule.moduleConfig.boundsCenter.x,
-        this.targetModule.moduleConfig.boundsCenter.y,
-        this.targetModule.moduleConfig.boundsRadius,
-      )
-      .fill({ alpha: 0 });
+    a.shadowFilter.removeAllShadows(a.contentContainer);
 
-    this.drawDashedCircle(
-      baseGraphics,
-      this.targetModule.moduleConfig.boundsCenter.x,
-      this.targetModule.moduleConfig.boundsCenter.y,
-      this.targetModule.moduleConfig.boundsRadius,
-    );
+    const b = extractObjectOutline(a.contentContainer);
 
-    this.contentContainer.addChild(baseGraphics);
+    const c = new Sprite(b);
+
+    this.contentContainer.addChild(c);
   }
 
   animation() {}
-
-  private drawDashedCircle(
-    graphics: Graphics,
-    centerX: number,
-    centerY: number,
-    radius: number,
-    dash = 8,
-    gap = 8,
-  ) {
-    const circumference = 2 * Math.PI * radius;
-    const desiredStep = dash + gap;
-    const dashRatio = dash / (dash + gap);
-
-    const amount = Math.round(circumference / desiredStep);
-
-    const step = circumference / amount;
-
-    const dashLength = step * dashRatio;
-
-    const stepAngle = step / radius;
-    const dashAngle = dashLength / radius;
-
-    for (let i = 0; i < amount; i++) {
-      const startAngle = i * stepAngle;
-      const endAngle = startAngle + dashAngle;
-
-      const startX = centerX + Math.cos(startAngle) * radius;
-      const startY = centerY + Math.sin(startAngle) * radius;
-
-      graphics.moveTo(startX, startY);
-
-      graphics.arc(centerX, centerY, radius, startAngle, endAngle);
-    }
-
-    graphics.stroke({ width: 4 });
-  }
 
   public checkCollisionAndMove(module: Module, delta: number) {
     this.collider.checkCollisionAndMove(module, delta);
