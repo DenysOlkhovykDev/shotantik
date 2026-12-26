@@ -1,6 +1,8 @@
 import { Module } from "@aircraft/module";
 import { Blueprint } from "@aircraft/blueprint";
 
+import { BlueprintRoad } from "@roads/blueprint-road";
+
 import { Task, JobType, TaskStatus } from "@tasks/task";
 import { dashboard } from "@tasks/dashboard";
 
@@ -16,7 +18,7 @@ export class TaskManager {
     priority: number,
     resource?: string,
     amount = 1,
-    blueprint?: Blueprint,
+    blueprint?: Blueprint | BlueprintRoad,
   ) {
     const taskCount = resource ? amount : 1;
     const tasks: Task[] = [];

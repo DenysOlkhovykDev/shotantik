@@ -2,6 +2,8 @@ import { aircraft } from "@aircraft/aircraft";
 import { Module } from "@aircraft/module";
 import { Blueprint } from "@aircraft/blueprint";
 
+import { BlueprintRoad } from "@roads/blueprint-road";
+
 import { Resource } from "@resources/resource";
 
 import { aStar, dijkstra, buildPath } from "@utils/algorithms";
@@ -32,7 +34,7 @@ export class Task {
     public jobType: JobType,
     public priority: number,
     public resource?: string,
-    public blueprint?: Blueprint,
+    public blueprint?: Blueprint | BlueprintRoad,
   ) {}
 
   public getRouteForTarget(current: Module): Module[] {

@@ -18,7 +18,7 @@ export class BlueprintRoad {
   graphic: Graphics;
 
   reservedConstructionResource: Resource | undefined = undefined;
-  task: Task | undefined;
+  tasks: Task[] = [];
 
   constructor(
     public from: Module,
@@ -109,9 +109,10 @@ export class BlueprintRoad {
 
   public onBlueprintResourceAdded(task: Task, resource: Resource) {
     if (task.resource) {
-      if (task === this.task) {
+      const index = this.tasks.indexOf(task);
+      if (index !== -1) {
         task.status = TaskStatus.completed;
-        this.task = undefined;
+        this.tasks.splice(index, 1);
         this.reserveConstructionResource(resource);
       }
     }
@@ -126,7 +127,7 @@ export class BlueprintRoad {
           this.reservedConstructionResource,
         );
 
-      if (this.task === undefined && hasAllReservedResources) {
+      if (this.tasks.length === 0 && hasAllReservedResources) {
         this.from.takeResourceByTypeWithoutRefresh(
           this.reservedConstructionResource,
         );

@@ -60,14 +60,14 @@ export function moduleOnCLick(
 
 export function platformOnCLick(module: Module) {
   constructionManager.showButton();
-  aircraft.showRecipeSigns();
+  aircraft.showBlueprintsRecipeSigns();
 
   const moduleType = constructionManager.getModuleType();
 
   if (moduleType === "Road") {
     const from =
       aircraft.modules.length > 0 && aircraft.constructionSource !== undefined
-        ? aircraft.modules[aircraft.constructionSource]
+        ? aircraft.constructionSource
         : undefined;
 
     if (from && from !== module) {
@@ -111,7 +111,7 @@ function hideConstructionUI() {
 }
 
 function hideAircraftUI() {
-  aircraft.hideRecipeSigns();
+  aircraft.hideAllRecipeSigns();
   aircraft.hideConstructionBorders();
   aircraft.hideRoadsTargets();
 }
@@ -130,5 +130,5 @@ function hideAdditionalUI() {
 function resetAircraftSelection() {
   aircraft.resetConstructionSource();
   aircraft.deSelectAllModules();
-  aircraft.hideRecipeSigns();
+  aircraft.hideAllRecipeSigns();
 }

@@ -175,6 +175,10 @@ export abstract class Module extends Container {
     eventManager.moduleClicked();
   }
 
+  public getSelectedNodeType() {
+    return this.moduleType;
+  }
+
   // Geometry
 
   public orientByConstructionDirection(from: Module) {
@@ -189,8 +193,12 @@ export abstract class Module extends Container {
     return this.geometry.getBoundsCenter();
   }
 
-  addRoad(road: Road) {
+  public addRoad(road: Road) {
     this.roads.push(road);
+  }
+
+  public overlapWithModuleBounds(x: number, y: number, radius: number) {
+    return this.geometry.overlapWithModuleBounds(x, y, radius);
   }
 
   // HealthBar
