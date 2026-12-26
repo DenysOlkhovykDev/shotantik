@@ -11,7 +11,7 @@ import { Road } from "@roads/road";
 import { BlueprintRoad } from "@roads/blueprint-road";
 
 import { Workers } from "@workers/manager";
-import { JobType, Task, TaskStatus } from "@tasks/task";
+import { JobType, Task } from "@tasks/task";
 import { Resource } from "@resources/resource";
 
 import { researchManager } from "@research/manager";
@@ -19,8 +19,6 @@ import { header } from "@header/manager";
 import { onDeleteModule } from "@ui-coordinator";
 
 import { onGroundObjects } from "@objects/research-points/research-points";
-
-import { getDistance } from "@utils/basic-geometry";
 
 export function createModule(
   moduleType: string,
@@ -91,42 +89,25 @@ class Aircraft extends Container {
   public addModule(x: number, y: number, moduleType: string, health?: number) {
     const module = createModule(moduleType, x, y, false, health);
 
-    if (moduleType === "Researcher") {
-      researchManager.researchProgress.amountOfResearchers++;
-    }
-
     this.modules.push(module);
 
     this.beforeAllRenderLayer.attach(module.shadowFilter);
     this.airCraftLayer.addChild(module);
     this.afterAllRenderLayer.attach(module.recipeSign);
 
-    const from =
-      this.modules.length > 0 && this.constructionSource !== undefined
-        ? this.constructionSource
-        : undefined;
-
-    if (from) {
-      module.orientByConstructionDirection(from);
-      this.addRoad(from, module);
+    if (this.constructionSource) {
+      module.orientByConstructionDirection(this.constructionSource);
+      this.addRoad(this.constructionSource, module);
     }
 
-    for (let i = 0; i < this.modules.length; i++) {
-      const distanceFromCenter =
-        getDistance(0, 0, this.modules[i].x, this.modules[i].y) +
-        this.modules[i].moduleConfig.boundsRadius;
+    this.boundsRadius = this.collider.setBoundsRadius(
+      this.boundsRadius,
+      this.modules,
+      this.DEBUGBoundsRadius,
+    );
 
-      if (distanceFromCenter > this.boundsRadius) {
-        this.boundsRadius = distanceFromCenter;
-        if (import.meta.env.VITE_IS_DEBUG_AIRCRAFT_BOUNDS === "true") {
-          this.DEBUGBoundsRadius.clear();
-
-          this.DEBUGBoundsRadius.circle(0, 0, this.boundsRadius).stroke({
-            width: 4,
-            color: "#ff0000",
-          });
-        }
-      }
+    if (moduleType === "Researcher") {
+      researchManager.researchProgress.amountOfResearchers++;
     }
 
     onGroundObjects.checkCollision();
@@ -146,53 +127,29 @@ class Aircraft extends Container {
     this.airCraftLayer.addChild(blueprint);
     this.afterAllRenderLayer.attach(blueprint.recipeSign);
 
-    const from =
-      this.modules.length > 0 && this.constructionSource !== undefined
-        ? this.constructionSource
-        : undefined;
-
-    if (from) {
-      blueprint.orientByConstructionDirection(from);
-      this.addBlueprintRoad(from, blueprint);
+    if (this.constructionSource) {
+      blueprint.orientByConstructionDirection(this.constructionSource);
+      this.addBlueprintRoad(this.constructionSource, blueprint);
 
       const constructionRecipe = ModuleClass.constructionRecipe;
 
       for (let i = 0; i < constructionRecipe.length; i++) {
         for (let j = 0; j < constructionRecipe[i].amount; j++) {
-          const availableResource = from.resourceStorage.resources.find(
-            (resource) =>
-              resource.resourceType === constructionRecipe[i].resourceName &&
-              !resource.isReserved,
+          this.reserveResourceOrMakeTaskForResource(
+            this.constructionSource,
+            constructionRecipe[i].resourceName,
+            blueprint,
           );
-
-          if (availableResource) {
-            blueprint.reserveConstructionResource(availableResource);
-          } else {
-            const [task] = from.taskManager.addTasks(
-              JobType.construction,
-              5,
-              constructionRecipe[i].resourceName,
-              1,
-              blueprint,
-            );
-            from.refreshTasks();
-            if (task) {
-              blueprint.tasks.push(task);
-            }
-          }
 
           blueprint.addConstructionResource(constructionRecipe[i].resourceName);
         }
       }
 
-      const unsubscribe = from.unsubscribeResourceListeners(
-        (task: Task, resource: Resource) => {
-          blueprint.onBlueprintResourceAdded(task, resource);
-        },
+      this.initializeBlueprintSubscribers(
+        this.constructionSource,
+        blueprint,
+        () => blueprint.blueprintToModule(),
       );
-
-      blueprint.unsubscribe = unsubscribe;
-      blueprint.blueprintToModule();
     }
 
     eventManager.blueprintConstructed();
@@ -229,37 +186,60 @@ class Aircraft extends Container {
     if (alreadyHaveRoad.length === 0) {
       const blueprintRoad = this.addBlueprintRoad(from, to);
 
-      const availableResource = from.resourceStorage.resources.find(
-        (resource) => resource.resourceType === "Metal" && !resource.isReserved,
+      this.reserveResourceOrMakeTaskForResource(from, "Metal", blueprintRoad);
+
+      this.initializeBlueprintSubscribers(from, blueprintRoad, () =>
+        blueprintRoad.blueprintRoadToRoad(),
       );
-
-      if (availableResource) {
-        blueprintRoad.reserveConstructionResource(availableResource);
-      } else {
-        const [task] = from.taskManager.addTasks(
-          JobType.construction,
-          5,
-          "Metal",
-        );
-        from.refreshTasks();
-        if (task) {
-          blueprintRoad.task = task;
-        }
-      }
-
-      const unsubscribe = from.unsubscribeResourceListeners(
-        (task: Task, resource: Resource) => {
-          blueprintRoad.onBlueprintResourceAdded(task, resource);
-        },
-      );
-
-      blueprintRoad.unsubscribe = unsubscribe;
-      blueprintRoad.blueprintRoadToRoad();
 
       return true;
     } else {
       return false;
     }
+  }
+
+  private reserveResourceOrMakeTaskForResource(
+    from: Module,
+    resourceName: string,
+    blueprint: Blueprint | BlueprintRoad,
+  ) {
+    const availableResource = from.resourceStorage.resources.find(
+      (resource) =>
+        resource.resourceType === resourceName && !resource.isReserved,
+    );
+
+    if (availableResource) {
+      blueprint.reserveConstructionResource(availableResource);
+    } else {
+      const [task] = from.taskManager.addTasks(
+        JobType.construction,
+        5,
+        resourceName,
+        1,
+        blueprint,
+      );
+
+      from.refreshTasks();
+
+      if (task) {
+        blueprint.tasks.push(task);
+      }
+    }
+  }
+
+  private initializeBlueprintSubscribers(
+    from: Module,
+    blueprint: Blueprint | BlueprintRoad,
+    onInitialized: () => void,
+  ) {
+    const unsubscribe = from.unsubscribeResourceListeners(
+      (task: Task, resource: Resource) => {
+        blueprint.onBlueprintResourceAdded(task, resource);
+      },
+    );
+
+    blueprint.unsubscribe = unsubscribe;
+    onInitialized();
   }
 
   // Selectors
@@ -313,18 +293,12 @@ class Aircraft extends Container {
     if (this.selectedNode !== undefined) {
       for (const module of this.modules) {
         if (module.moduleType === "Platform" && this.selectedNode !== module) {
-          let flag = false;
+          const hasRoad = module.roads.some(
+            (road) =>
+              road.from === this.selectedNode || road.to === this.selectedNode,
+          );
 
-          for (let i = 0; i < module.roads.length; i++) {
-            if (
-              module.roads[i].from === this.selectedNode ||
-              module.roads[i].to === this.selectedNode
-            ) {
-              flag = true;
-            }
-          }
-
-          if (!flag) {
+          if (!hasRoad) {
             module.shadowFilter.createConstructionShadow(
               module.contentContainer,
             );
@@ -444,15 +418,7 @@ class Aircraft extends Container {
 
     if (index === -1) return;
 
-    for (let i = 0; i < blueprint.tasks.length; i++) {
-      const resource = blueprint.tasks[i].reservedResource;
-
-      if (resource !== undefined) {
-        resource.isReserved = false;
-      }
-
-      blueprint.tasks[i].status = TaskStatus.completed;
-    }
+    blueprint.releaseResources();
 
     const sourceModule =
       blueprint.roads[0].from === blueprint
@@ -470,11 +436,9 @@ class Aircraft extends Container {
       }
     }
 
-    for (const road of blueprint.roads) {
-      road.graphic.destroy();
-    }
-    blueprint.destroy();
+    blueprint.removeRoads();
 
+    blueprint.destroy();
     this.blueprints.splice(index, 1);
 
     if (this.selectedNode === blueprint) {
@@ -487,12 +451,37 @@ class Aircraft extends Container {
 
     if (index === -1) return;
 
+    this.deleteConnectedBlueprints(module);
+
+    this.relocateOrDeleteWorkers(module);
+
+    this.removeModuleRoads(module);
+
+    onDeleteModule();
+
+    module.destroy();
+    this.modules.splice(index, 1);
+
+    if (this.constructionSource === module) {
+      this.resetConstructionSource();
+    }
+
+    if (this.selectedNode === module) {
+      this.selectedNode = undefined;
+    }
+
+    eventManager.deleteModule();
+  }
+
+  private deleteConnectedBlueprints(module: Module) {
     for (const blueprint of [...this.blueprints]) {
       if (blueprint.roads.some((road) => road.from === module)) {
         this.deleteBlueprint(blueprint);
       }
     }
+  }
 
+  private relocateOrDeleteWorkers(module: Module) {
     for (let i = this.workers.workers.length - 1; i >= 0; i--) {
       const worker = this.workers.workers[i];
 
@@ -511,7 +500,9 @@ class Aircraft extends Container {
         }
       }
     }
+  }
 
+  private removeModuleRoads(module: Module) {
     for (const road of module.roads) {
       road.graphic.destroy();
 
@@ -520,21 +511,6 @@ class Aircraft extends Container {
         (connectedModuleRoad) => connectedModuleRoad !== road,
       );
     }
-
-    onDeleteModule();
-
-    module.destroy();
-    this.modules.splice(index, 1);
-
-    if (this.constructionSource === module) {
-      this.resetConstructionSource();
-    }
-
-    if (this.selectedNode === module) {
-      this.selectedNode = undefined;
-    }
-
-    eventManager.deleteModule();
   }
 
   // Collider

@@ -7,7 +7,7 @@ import { Collider } from "@aircraft/blueprint-parts/collider";
 import { ResourceObserver } from "@aircraft/blueprint-parts/resource-observer";
 
 import { Resource } from "@resources/resource";
-import { Task } from "@tasks/task";
+import { Task, TaskStatus } from "@tasks/task";
 
 type ModuleClass = {
   new (x: number, y: number, isDecorative?: boolean): Module;
@@ -203,6 +203,16 @@ export class Blueprint extends Module {
     }
   }
 
+  public releaseResources() {
+    for (const task of this.tasks) {
+      if (task.reservedResource) {
+        task.reservedResource.isReserved = false;
+      }
+
+      task.status = TaskStatus.completed;
+    }
+  }
+
   public cleanDataAfterDelete() {
     const source = this.roads[0]?.from;
 
@@ -215,6 +225,12 @@ export class Blueprint extends Module {
       source?.taskManager.cancelTask(task);
     }
     this.tasks = [];
+  }
+
+  public removeRoads() {
+    for (const road of this.roads) {
+      road.graphic.destroy();
+    }
   }
 
   public unsubscribe?: () => void;

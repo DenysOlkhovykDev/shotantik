@@ -1,5 +1,8 @@
+import { Graphics } from "pixi.js";
+
 import { Module } from "@aircraft/module";
-import { isClose } from "@utils/basic-geometry";
+
+import { getDistance, isClose } from "@utils/basic-geometry";
 
 export class Collider {
   public isCollideWithProjectile(
@@ -67,5 +70,31 @@ export class Collider {
     aircraftBoundsRadius: number,
   ) {
     return isClose(aircraftX, aircraftY, aircraftBoundsRadius, x, y, radius);
+  }
+
+  public setBoundsRadius(
+    aircraftBoundsRadius: number,
+    aircraftModules: Module[],
+    DEBUGBoundsRadius: Graphics,
+  ) {
+    for (let i = 0; i < aircraftModules.length; i++) {
+      const distanceFromCenter =
+        getDistance(0, 0, aircraftModules[i].x, aircraftModules[i].y) +
+        aircraftModules[i].moduleConfig.boundsRadius;
+
+      if (distanceFromCenter > aircraftBoundsRadius) {
+        aircraftBoundsRadius = distanceFromCenter;
+        if (import.meta.env.VITE_IS_DEBUG_AIRCRAFT_BOUNDS === "true") {
+          DEBUGBoundsRadius.clear();
+
+          DEBUGBoundsRadius.circle(0, 0, aircraftBoundsRadius).stroke({
+            width: 4,
+            color: "#ff0000",
+          });
+        }
+      }
+    }
+
+    return aircraftBoundsRadius;
   }
 }
