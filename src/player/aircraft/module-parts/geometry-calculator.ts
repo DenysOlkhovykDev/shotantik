@@ -1,90 +1,87 @@
+import { Container } from "pixi.js";
+
 import { aircraft } from "@aircraft/aircraft";
-import { Module } from "@aircraft/module";
 import { isClose, rotatePointByCenter } from "@utils/basic-geometry";
 
 export class GeometryCalculator {
   orientation = 0;
 
-  constructor(private readonly module: Module) {}
+  constructor() {}
 
-  public getBaseCenter() {
-    return {
-      x: this.module.x,
-      y: this.module.y,
-    };
-  }
-
-  public getBoundsCenter() {
-    return {
-      x: this.module.x + this.module.moduleConfig.boundsCenter.x,
-      y: this.module.y + this.module.moduleConfig.boundsCenter.y,
-    };
-  }
-
-  public getBoundsCenterInWorld() {
+  public getBoundsCenterInWorld(module: { x: number; y: number }) {
     return rotatePointByCenter(
-      aircraft.x + this.getBoundsCenter().x,
-      aircraft.y + this.getBoundsCenter().y,
+      aircraft.x + module.x,
+      aircraft.y + module.y,
       aircraft.x,
       aircraft.y,
       aircraft.rotation,
     );
   }
 
-  public getBoundsRadius() {
-    return this.module.moduleConfig.boundsRadius;
-  }
-
-  public getStorageRadius() {
-    return this.module.moduleConfig.storageRadius;
-  }
-
-  public orientByConstructionDirection(from: Module) {
-    const fromCenter = from.geometry.getBaseCenter();
-    const toCenter = this.getBaseCenter();
-
+  public orientByConstructionDirection(
+    fromCenter: { x: number; y: number },
+    toCenter: { x: number; y: number },
+    boundsCenter: { x: number; y: number },
+    storageCenter: { x: number; y: number },
+    boundsRadius: number,
+    shadowFilter: Container,
+    resourceStorage: Container,
+    recipeSign: Container,
+    healthBar: Container,
+    baseContainer: Container,
+  ) {
     const dx = toCenter.x - fromCenter.x;
     const dy = toCenter.y - fromCenter.y;
 
     if (dx === 0 && dy === 0) return;
 
     this.orientation = Math.atan2(dy, dx);
-    this.applyGeometryTransform();
+    this.applyGeometryTransform(
+      boundsCenter,
+      storageCenter,
+      boundsRadius,
+      shadowFilter,
+      resourceStorage,
+      recipeSign,
+      healthBar,
+      baseContainer,
+    );
   }
 
-  public applyGeometryTransform() {
-    this.module.shadowFilter.position.set(
-      this.module.moduleConfig.boundsCenter.x,
-      this.module.moduleConfig.boundsCenter.y,
-    );
+  public applyGeometryTransform(
+    boundsCenter: { x: number; y: number },
+    storageCenter: { x: number; y: number },
+    boundsRadius: number,
+    shadowFilter: Container,
+    resourceStorage: Container,
+    recipeSign: Container,
+    healthBar: Container,
+    baseContainer: Container,
+  ) {
+    shadowFilter.position.set(boundsCenter.x, boundsCenter.y);
 
-    this.module.resourceStorage.position.set(
-      this.module.moduleConfig.storageCenter.x,
-      this.module.moduleConfig.storageCenter.y,
-    );
+    resourceStorage.position.set(storageCenter.x, storageCenter.y);
 
-    this.module.recipeSign.position.set(
-      this.module.moduleConfig.boundsCenter.x,
-      this.module.moduleConfig.boundsCenter.y -
-        this.module.moduleConfig.boundsRadius -
-        15,
-    );
+    recipeSign.position.set(boundsCenter.x, boundsCenter.y - boundsRadius - 15);
 
-    this.module.healthBar.position.set(
-      this.module.moduleConfig.boundsCenter.x,
-      this.module.moduleConfig.boundsCenter.y,
-    );
+    healthBar.position.set(boundsCenter.x, boundsCenter.y);
 
-    this.module.baseContainer.rotation = this.orientation;
+    baseContainer.rotation = this.orientation;
   }
 
-  public overlapWithModuleBounds(x: number, y: number, radius: number) {
-    const moduleCoordinate = this.getBoundsCenterInWorld();
+  public overlapWithModuleBounds(
+    module: { x: number; y: number },
+    boundsRadius: number,
+    x: number,
+    y: number,
+    radius: number,
+  ) {
+    const moduleCoordinate = this.getBoundsCenterInWorld(module);
 
     return isClose(
       moduleCoordinate.x,
       moduleCoordinate.y,
-      this.module.moduleConfig.boundsRadius,
+      boundsRadius,
       x,
       y,
       radius,

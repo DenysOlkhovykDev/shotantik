@@ -108,7 +108,7 @@ export abstract class Module extends Container {
     this.baseContainer = new Container();
     this.contentContainer = new Container();
 
-    this.geometry = new GeometryCalculator(this);
+    this.geometry = new GeometryCalculator();
     this.craftingProcessor = new CraftingProcessor(this);
     this.resourceStorage = new ResourceStorage(
       this.moduleConfig.inventorySize,
@@ -138,7 +138,16 @@ export abstract class Module extends Container {
     this.addChild(this.baseContainer);
     this.addChild(this.recipeSign);
 
-    this.geometry.applyGeometryTransform();
+    this.geometry.applyGeometryTransform(
+      this.moduleConfig.boundsCenter,
+      this.moduleConfig.storageCenter,
+      this.moduleConfig.boundsRadius,
+      this.shadowFilter,
+      this.resourceStorage,
+      this.recipeSign,
+      this.healthBar,
+      this.baseContainer,
+    );
   }
 
   protected abstract draw(): void;
@@ -179,26 +188,49 @@ export abstract class Module extends Container {
     return this.moduleType;
   }
 
-  // Geometry
-
-  public orientByConstructionDirection(from: Module) {
-    this.geometry.orientByConstructionDirection(from);
-  }
-
-  public getBaseCenter() {
-    return this.geometry.getBaseCenter();
-  }
-
-  public getBoundsCenter() {
-    return this.geometry.getBoundsCenter();
-  }
-
   public addRoad(road: Road) {
     this.roads.push(road);
   }
 
+  // Geometry
+
+  public orientByConstructionDirection(from: Module) {
+    this.geometry.orientByConstructionDirection(
+      from.getBaseCenter(),
+      this.getBaseCenter(),
+      this.moduleConfig.boundsCenter,
+      this.moduleConfig.storageCenter,
+      this.moduleConfig.boundsRadius,
+      this.shadowFilter,
+      this.resourceStorage,
+      this.recipeSign,
+      this.healthBar,
+      this.baseContainer,
+    );
+  }
+
+  public getBaseCenter() {
+    return {
+      x: this.x,
+      y: this.y,
+    };
+  }
+
+  public getBoundsCenter() {
+    return {
+      x: this.x + this.moduleConfig.boundsCenter.x,
+      y: this.y + this.moduleConfig.boundsCenter.y,
+    };
+  }
+
   public overlapWithModuleBounds(x: number, y: number, radius: number) {
-    return this.geometry.overlapWithModuleBounds(x, y, radius);
+    return this.geometry.overlapWithModuleBounds(
+      this.getBaseCenter(),
+      this.moduleConfig.boundsRadius,
+      x,
+      y,
+      radius,
+    );
   }
 
   // HealthBar
@@ -262,7 +294,7 @@ export abstract class Module extends Container {
 
   public tryToDoProduction() {
     if (!this.isDecorative) {
-      return this.craftingProcessor.tryToDoProduction();
+      return this.craftingProcessor.tryToDoProduction(this.craftRecipe);
     }
   }
 

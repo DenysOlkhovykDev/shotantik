@@ -81,7 +81,9 @@ export class TaskManager {
 
   private syncDeliveryTasks() {
     const requiredResources =
-      this.module.craftingProcessor.getRequiredResourceCounts();
+      this.module.craftingProcessor.getRequiredResourceCounts(
+        this.module.craftRecipe,
+      );
     const missingResources = [...requiredResources].map(
       ([resourceName, requiredCount]) => ({
         resourceName,
@@ -137,7 +139,7 @@ export class TaskManager {
   }
 
   private syncProductionTask() {
-    if (!this.module.craftingProcessor.canProduce()) {
+    if (!this.module.craftingProcessor.canProduce(this.module.craftRecipe)) {
       for (const task of [...this.productionTasks]) {
         if (task.status === TaskStatus.available) {
           this.removeTask(task);
