@@ -1,4 +1,3 @@
-import { Blueprint } from "@aircraft/blueprint";
 import { Module } from "@aircraft/module";
 
 import { Resource } from "@resources/resource";
@@ -8,7 +7,10 @@ export class ResourceObserver {
   private constructionResources: string[] = [];
   private reservedConstructionResources: Resource[] = [];
 
-  constructor(private readonly blueprint: Blueprint) {}
+  constructor(
+    private readonly updateRecipeSign: () => void,
+    private readonly blueprintToModule: () => void,
+  ) {}
 
   public addConstructionResource(resourceName: string) {
     this.constructionResources.push(resourceName);
@@ -19,25 +21,34 @@ export class ResourceObserver {
     this.reservedConstructionResources.push(resource);
   }
 
-  public onBlueprintResourceAdded(task: Task, resource: Resource) {
+  public onBlueprintResourceAdded(
+    task: Task,
+    allTasks: Task[],
+    isShown: boolean,
+    resource: Resource,
+  ) {
     if (task.resource) {
-      const index = this.blueprint.tasks.indexOf(task);
+      const index = allTasks.indexOf(task);
       if (index !== -1) {
         task.status = TaskStatus.completed;
-        this.blueprint.tasks.splice(index, 1);
+        allTasks.splice(index, 1);
         this.reserveConstructionResource(resource);
       }
     }
 
-    if (this.blueprint.recipeSign.isShown()) {
-      this.blueprint.updateRecipeSign();
+    if (isShown) {
+      this.updateRecipeSign();
     }
 
-    this.blueprint.blueprintToModule();
+    this.blueprintToModule();
   }
 
-  public reuseUselessResource(resource: Resource) {
-    const taskWithNeededResource = this.blueprint.tasks.find(
+  public reuseUselessResource(
+    allTasks: Task[],
+    isShown: boolean,
+    resource: Resource,
+  ) {
+    const taskWithNeededResource = allTasks.find(
       (task) => task.resource === resource.resourceType,
     );
 
@@ -46,7 +57,12 @@ export class ResourceObserver {
       !resource.isReserved &&
       taskWithNeededResource.target.resourceStorage.resources.includes(resource)
     ) {
-      this.onBlueprintResourceAdded(taskWithNeededResource, resource);
+      this.onBlueprintResourceAdded(
+        taskWithNeededResource,
+        allTasks,
+        isShown,
+        resource,
+      );
     }
   }
 

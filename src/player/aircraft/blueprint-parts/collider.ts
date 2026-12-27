@@ -3,7 +3,7 @@ import { Container, Text } from "pixi.js";
 import { Module, ModuleConfig } from "@aircraft/module";
 
 import { getDistance, isFar, isClose } from "@utils/basic-geometry";
-import { Blueprint } from "@aircraft/blueprint";
+import { Road } from "@roads/road";
 
 export class Collider extends Container {
   private collisions = 0;
@@ -29,49 +29,58 @@ export class Collider extends Container {
   };
 
   constructor(
-    private readonly blueprint: Blueprint,
-    private readonly moduleConfig: ModuleConfig,
+    blueprintCenter: { x: number; y: number },
+    private readonly updatePosition: (newX: number, newY: number) => void,
   ) {
     super();
 
     this.prevPosition = {
-      x: this.blueprint.getBoundsCenter().x,
-      y: this.blueprint.getBoundsCenter().y,
+      x: blueprintCenter.x,
+      y: blueprintCenter.y,
     };
 
     this.addChild(this.DEBUGCollisionDisplay);
   }
 
-  public isTooMuchCollisions(delta: number) {
+  public isTooMuchCollisions(
+    blueprintCenter: { x: number; y: number },
+    contentContainer: Container,
+    delta: number,
+  ) {
     if (
       getDistance(
         this.prevPosition.x,
         this.prevPosition.y,
-        this.blueprint.getBoundsCenter().x,
-        this.blueprint.getBoundsCenter().y,
+        blueprintCenter.x,
+        blueprintCenter.y,
       ) === 0
     ) {
       if (this.collisions > 0) {
         this.collisions -= 5 * delta;
       }
-      if (this.blueprint.contentContainer.tint !== 0x000000) {
-        this.blueprint.contentContainer.tint = "#000000";
+      if (contentContainer.tint !== 0x000000) {
+        contentContainer.tint = "#000000";
       }
-    } else if (this.blueprint.contentContainer.tint !== 0xff0000) {
-      this.blueprint.contentContainer.tint = "#ff0000";
+    } else if (contentContainer.tint !== 0xff0000) {
+      contentContainer.tint = "#ff0000";
     }
 
     this.prevPosition = {
-      x: this.blueprint.getBoundsCenter().x,
-      y: this.blueprint.getBoundsCenter().y,
+      x: blueprintCenter.x,
+      y: blueprintCenter.y,
     };
 
     return this.collisions > 1000;
   }
 
-  public checkCollisionAndMove(module: Module, delta: number) {
+  public checkCollisionAndMove(
+    module: Module,
+    blueprintCenter: { x: number; y: number },
+    moduleConfig: ModuleConfig,
+    roads: Road[],
+    delta: number,
+  ) {
     const moduleCenter = module.getBoundsCenter();
-    const blueprintCenter = this.blueprint.getBoundsCenter();
 
     if (
       isClose(
@@ -80,42 +89,45 @@ export class Collider extends Container {
         module.moduleConfig.boundsRadius,
         blueprintCenter.x,
         blueprintCenter.y,
-        this.moduleConfig.boundsRadius,
+        moduleConfig.boundsRadius,
         20,
       )
     ) {
       this.collisions += this.collisionPenalty.withModule * delta;
-      this.moveAwayFrom(
-        module.getBoundsCenter().x,
-        module.getBoundsCenter().y,
-        delta,
-        2,
-      );
+      this.moveAwayFrom(blueprintCenter, moduleCenter, delta, 2);
     }
 
-    this.checkRoadsCollision(module, delta);
+    this.checkRoadsCollision(
+      module,
+      blueprintCenter,
+      moduleConfig,
+      roads,
+      delta,
+    );
 
     if (import.meta.env.VITE_IS_DEBUG_BLUEPRINT_COLLISIONS === "true") {
       this.DEBUGCollisionDisplay.text = Math.trunc(this.collisions);
     }
   }
 
-  public checkRoadLengthAndMove(delta: number) {
-    const sourceCenter = this.blueprint.roads[0].from.getBaseCenter();
-    const blueprintCenter = this.blueprint.getBaseCenter();
-
+  public checkRoadLengthAndMove(
+    sourceCenter: { x: number; y: number },
+    blueprintCenter: { x: number; y: number },
+    moduleConfig: ModuleConfig,
+    delta: number,
+  ) {
     if (
       isClose(
         blueprintCenter.x,
         blueprintCenter.y,
-        this.moduleConfig.minRoadLength,
+        moduleConfig.minRoadLength,
         sourceCenter.x,
         sourceCenter.y,
         0,
       )
     ) {
       this.collisions += this.collisionPenalty.tooClose * delta;
-      this.moveAwayFrom(sourceCenter.x, sourceCenter.y, delta, 2.5);
+      this.moveAwayFrom(blueprintCenter, sourceCenter, delta, 2.5);
     }
 
     if (
@@ -126,135 +138,165 @@ export class Collider extends Container {
         sourceCenter.x,
         sourceCenter.y,
         0,
-        this.moduleConfig.maxRoadLength,
+        moduleConfig.maxRoadLength,
       )
     ) {
       this.collisions += this.collisionPenalty.tooFar * delta;
-      this.moveTowards(sourceCenter.x, sourceCenter.y, delta, 2.5);
+      this.moveTowards(blueprintCenter, sourceCenter, delta, 2.5);
     }
   }
 
-  private moveAwayFrom(x: number, y: number, delta: number, speed: number) {
-    this.move(x, y, delta, speed, -1);
+  private moveAwayFrom(
+    blueprintCenter: { x: number; y: number },
+    target: { x: number; y: number },
+    delta: number,
+    speed: number,
+  ) {
+    this.move(blueprintCenter, target, delta, speed, -1);
   }
 
-  private moveTowards(x: number, y: number, delta: number, speed: number) {
-    this.move(x, y, delta, speed, 1);
+  private moveTowards(
+    blueprintCenter: { x: number; y: number },
+    target: { x: number; y: number },
+    delta: number,
+    speed: number,
+  ) {
+    this.move(blueprintCenter, target, delta, speed, 1);
   }
 
   private move(
-    x: number,
-    y: number,
+    blueprintCenter: { x: number; y: number },
+    target: { x: number; y: number },
     delta: number,
     speed: number,
     direction: 1 | -1,
   ) {
-    const center = this.blueprint.getBaseCenter();
-
-    const dx = x - center.x;
-    const dy = y - center.y;
+    const dx = target.x - blueprintCenter.x;
+    const dy = target.y - blueprintCenter.y;
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
 
     const nx = (dx / len) * direction;
     const ny = (dy / len) * direction;
 
-    this.blueprint.x += nx * speed * delta;
-    this.blueprint.y += ny * speed * delta;
+    blueprintCenter.x += nx * speed * delta;
+    blueprintCenter.y += ny * speed * delta;
 
-    this.blueprint.position.set(this.blueprint.x, this.blueprint.y);
-    this.blueprint.orientByConstructionDirection(this.blueprint.roads[0].from);
-
-    for (const road of this.blueprint.roads) {
-      road.draw(road.from, road.to);
-    }
+    this.updatePosition(blueprintCenter.x, blueprintCenter.y);
   }
 
-  private checkRoadsCollision(module: Module, delta: number) {
-    this.checkModuleRoadsWithBlueprint(module, delta);
-    this.checkBlueprintRoadsWithModule(module, delta);
+  private checkRoadsCollision(
+    module: Module,
+    blueprintCenter: { x: number; y: number },
+    moduleConfig: ModuleConfig,
+    roads: Road[],
+    delta: number,
+  ) {
+    this.checkModuleRoadsWithBlueprint(
+      module,
+      blueprintCenter,
+      moduleConfig,
+      delta,
+    );
+    this.checkBlueprintRoadsWithModule(module, blueprintCenter, roads, delta);
   }
 
-  private checkModuleRoadsWithBlueprint(module: Module, delta: number) {
-    const minDist = this.moduleConfig.boundsRadius + 25;
-
-    const { x: px, y: py } = this.blueprint.getBoundsCenter();
+  private checkModuleRoadsWithBlueprint(
+    module: Module,
+    blueprintCenter: { x: number; y: number },
+    moduleConfig: ModuleConfig,
+    delta: number,
+  ) {
+    const minDist = moduleConfig.boundsRadius + 25;
 
     for (const road of module.roads) {
       const from = road.from.getBaseCenter();
       const to = road.to.getBaseCenter();
 
-      const closest = this.getClosestPointOnSegment(
-        px,
-        py,
-        from.x,
-        from.y,
-        to.x,
-        to.y,
-      );
+      const closest = this.getClosestPointOnSegment(blueprintCenter, from, to);
 
-      if (isClose(px, py, 0, closest.x, closest.y, minDist)) {
+      if (
+        isClose(
+          blueprintCenter.x,
+          blueprintCenter.y,
+          0,
+          closest.x,
+          closest.y,
+          minDist,
+        )
+      ) {
         this.collisions += this.collisionPenalty.withRoad * delta;
-        this.moveAwayFrom(closest.x, closest.y, delta, 2);
+        this.moveAwayFrom(blueprintCenter, closest, delta, 2);
       }
     }
   }
 
-  private checkBlueprintRoadsWithModule(module: Module, delta: number) {
+  private checkBlueprintRoadsWithModule(
+    module: Module,
+    blueprintCenter: { x: number; y: number },
+    roads: Road[],
+    delta: number,
+  ) {
     const minDist = module.moduleConfig.boundsRadius + 5;
 
-    const { x: px, y: py } = module.getBoundsCenter();
+    const moduleCenter = module.getBoundsCenter();
 
-    for (const road of this.blueprint.roads) {
+    for (const road of roads) {
       if (road.from === module) continue;
 
       const from = road.from.getBaseCenter();
       const to = road.to.getBaseCenter();
 
-      const closest = this.getClosestPointOnSegment(
-        px,
-        py,
-        from.x,
-        from.y,
-        to.x,
-        to.y,
-      );
+      const closest = this.getClosestPointOnSegment(moduleCenter, from, to);
 
       const direction =
-        (px - closest.x) * -closest.aby + (py - closest.y) * closest.abx;
+        (moduleCenter.x - closest.x) * -closest.aby +
+        (moduleCenter.y - closest.y) * closest.abx;
 
       const sign = direction >= 0 ? 1 : -1;
 
       const normalX = -closest.aby * sign;
       const normalY = closest.abx * sign;
 
-      if (isClose(px, py, 0, closest.x, closest.y, minDist)) {
+      if (
+        isClose(
+          moduleCenter.x,
+          moduleCenter.y,
+          0,
+          closest.x,
+          closest.y,
+          minDist,
+        )
+      ) {
         this.collisions += this.collisionPenalty.withRoad * delta;
-        this.moveAwayFrom(px + normalX, py + normalY, delta, 2);
+
+        const target = {
+          x: moduleCenter.x + normalX,
+          y: moduleCenter.y + normalY,
+        };
+
+        this.moveAwayFrom(blueprintCenter, target, delta, 2);
       }
     }
   }
 
   private getClosestPointOnSegment(
-    px: number,
-    py: number,
-    ax: number,
-    ay: number,
-    bx: number,
-    by: number,
+    p: { x: number; y: number },
+    a: { x: number; y: number },
+    b: { x: number; y: number },
   ) {
-    const abx = bx - ax;
-    const aby = by - ay;
+    const abx = b.x - a.x;
+    const aby = b.y - a.y;
 
-    const apx = px - ax;
-    const apy = py - ay;
+    const apx = p.x - a.x;
+    const apy = p.y - a.y;
 
     const abLenSq = abx * abx + aby * aby || 1;
 
     const t = Math.max(0, Math.min(1, (apx * abx + apy * aby) / abLenSq));
 
     return {
-      x: ax + abx * t,
-      y: ay + aby * t,
+      x: a.x + abx * t,
+      y: a.y + aby * t,
       abx,
       aby,
     };
