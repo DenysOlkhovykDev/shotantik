@@ -53,8 +53,26 @@ export class Blueprint extends Module {
 
     this.targetModule = targetModule;
 
-    this.collider = new Collider(this, this.targetModule.moduleConfig);
-    this.resourceObserver = new ResourceObserver(this);
+    this.collider = new Collider(
+      this.getBoundsCenter(),
+      (newX: number, newY: number) => {
+        this.position.set(newX, newY);
+
+        this.orientByConstructionDirection(this.roads[0].from);
+
+        for (const road of this.roads) {
+          road.draw(road.from, road.to);
+        }
+      },
+    );
+    this.resourceObserver = new ResourceObserver(
+      () => {
+        this.updateRecipeSign();
+      },
+      () => {
+        this.blueprintToModule();
+      },
+    );
 
     this.draw();
 
@@ -147,7 +165,13 @@ export class Blueprint extends Module {
   }
 
   public checkCollisionAndMove(module: Module, delta: number) {
-    this.collider.checkCollisionAndMove(module, delta);
+    this.collider.checkCollisionAndMove(
+      module,
+      this.getBaseCenter(),
+      this.targetModule.moduleConfig,
+      this.roads,
+      delta,
+    );
 
     if (this.recipeSign.isShown()) {
       this.updateRecipeSign();
@@ -155,7 +179,12 @@ export class Blueprint extends Module {
   }
 
   public checkRoadLengthAndMove(delta: number) {
-    this.collider.checkRoadLengthAndMove(delta);
+    this.collider.checkRoadLengthAndMove(
+      this.roads[0].from.getBaseCenter(),
+      this.getBaseCenter(),
+      this.targetModule.moduleConfig,
+      delta,
+    );
 
     if (this.recipeSign.isShown()) {
       this.updateRecipeSign();
@@ -163,7 +192,11 @@ export class Blueprint extends Module {
   }
 
   public isTooMuchCollisions(delta: number) {
-    return this.collider.isTooMuchCollisions(delta);
+    return this.collider.isTooMuchCollisions(
+      this.getBoundsCenter(),
+      this.contentContainer,
+      delta,
+    );
   }
 
   public addConstructionResource(resourceName: string) {
@@ -175,11 +208,20 @@ export class Blueprint extends Module {
   }
 
   public onBlueprintResourceAdded(task: Task, resource: Resource) {
-    this.resourceObserver.onBlueprintResourceAdded(task, resource);
+    this.resourceObserver.onBlueprintResourceAdded(
+      task,
+      this.tasks,
+      this.recipeSign.isShown(),
+      resource,
+    );
   }
 
   public reuseUselessResource(resource: Resource) {
-    this.resourceObserver.reuseUselessResource(resource);
+    this.resourceObserver.reuseUselessResource(
+      this.tasks,
+      this.recipeSign.isShown(),
+      resource,
+    );
   }
 
   public blueprintToModule() {
